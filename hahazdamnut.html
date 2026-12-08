@@ -549,7 +549,13 @@ footer{background:#060E1C;color:rgba(255,255,255,.75)}
       <div class="plan-name">תוכנית פיתוח למשוחרר</div>
       <div class="plan-div"></div>
       <ul class="plan-features" style="gap:0">
-        <li class="plan-feat"><span class="plan-feat-ic">✓</span><span>3 מפגשי 1 על 1 מלאים</span></li>
+        <li class="plan-feat"><span class="plan-feat-ic">✓</span><span>4 מפגשים 1 על 1</span></li>
+        <li class="plan-feat pro-expand-item" onclick="toggleProItem(this)" style="flex-direction:column;align-items:flex-start;cursor:pointer">
+          <div style="display:flex;align-items:center;gap:10px;width:100%">
+            <span class="plan-feat-ic">✓</span><span style="flex:1">חזון, מפת דרכים ותוכנית פעולה ל-3 שנים</span><span class="pro-chevron">›</span>
+          </div>
+          <div class="pro-expand-body">נגדיר יחד לאן אתה הולך — בקריירה, בכסף ובחיים. נבנה תוכנית פעולה ברורה עם יעדים ל-3 שנים.</div>
+        </li>
         <li class="plan-feat pro-expand-item" onclick="toggleProItem(this)" style="flex-direction:column;align-items:flex-start;cursor:pointer">
           <div style="display:flex;align-items:center;gap:10px;width:100%">
             <span class="plan-feat-ic">✓</span><span style="flex:1">מיפוי תעסוקתי מלא</span><span class="pro-chevron">›</span>
@@ -558,7 +564,7 @@ footer{background:#060E1C;color:rgba(255,255,255,.75)}
         </li>
         <li class="plan-feat pro-expand-item" onclick="toggleProItem(this)" style="flex-direction:column;align-items:flex-start;cursor:pointer">
           <div style="display:flex;align-items:center;gap:10px;width:100%">
-            <span class="plan-feat-ic">✓</span><span style="flex:1">פיתוח כלכלי מלא</span><span class="pro-chevron">›</span>
+            <span class="plan-feat-ic">✓</span><span style="flex:1">מיפוי כלכלי מלא</span><span class="pro-chevron">›</span>
           </div>
           <div class="pro-expand-body">מיפוי מצב כלכלי, תוכנית עם יעדים אישיים, אסטרטגיית השקעות מותאמת, ופתיחת חשבון מסחר.</div>
         </li>
@@ -568,7 +574,7 @@ footer{background:#060E1C;color:rgba(255,255,255,.75)}
           </div>
           <div class="pro-expand-body">שאלוני אישיות מקצועיים, סגנונות תקשורת, וכלים לניהול עצמי מתקדם.</div>
         </li>
-        <li class="plan-feat" style="flex-direction:column;align-items:flex-start"><span class="plan-feat-ic" style="align-self:flex-start;margin-top:2px">✓</span><span style="flex:1"><span style="display:flex;align-items:center;gap:4px">מפגש דיוק אחת לארבעה חודשים — עד שמספיק לך <button id="diyukBtn" onclick="var e=document.getElementById('diyukExp');var open=e.style.display==='block';e.style.display=open?'none':'block';this.textContent=open?'‹':'›'" style="background:none;border:none;color:var(--primary);font-size:1rem;cursor:pointer;padding:0;line-height:1;font-family:inherit">‹</button></span><span id="diyukExp" style="display:none;margin-top:6px;font-size:.85rem;color:var(--muted);line-height:1.6;font-weight:400">מההרשמה לתוכנית תהיה לך האופציה למפגש דיוק כל 4 חודשים — כמה זמן שתרצה. אנחנו כאן לטווח הארוך, לא עוד תהליך קצר וסדנה. אנחנו רצים ביחד.</span></span></li>
+        <li class="plan-feat" style="flex-direction:column;align-items:flex-start"><span class="plan-feat-ic" style="align-self:flex-start;margin-top:2px">✓</span><span style="flex:1"><span style="display:flex;align-items:center;gap:4px">מפגשי דיוק כל שבוע, חודש ו-4 חודשים — עד שמספיק לך <button id="diyukBtn" onclick="var e=document.getElementById('diyukExp');var open=e.style.display==='block';e.style.display=open?'none':'block';this.textContent=open?'‹':'›'" style="background:none;border:none;color:var(--primary);font-size:1rem;cursor:pointer;padding:0;line-height:1;font-family:inherit">‹</button></span><span id="diyukExp" style="display:none;margin-top:6px;font-size:.85rem;color:var(--muted);line-height:1.6;font-weight:400">🗓️ <strong>פעם בשבוע</strong> — בלוז דוח מצב עם עצמך: מה עשית, מה עצר אותך, מה הצעד הבא.<br>🤝 <strong>פעם בחודש</strong> — מפגש עם חבר מחויבות: עוד צעיר כמוך על התוכנית שלו. תדחפו אחד את השני.<br>📍 <strong>פעם ב-4 חודשים</strong> — מפגש איתנו: דיוק מהיר וצלילה לעומק לפי הצורך.<br><br>אנחנו איתך לאורך כל הדרך — גם כמה שנים קדימה.</span></span></li>
       </ul>
       <button onclick="openQuickModal()" class="btn btn-primary plan-cta">התחל את המסע</button>
       <div style="text-align:center;margin-top:10px;font-size:.78rem;color:#EF4444;font-weight:700">🔴 מוגבל ל־15 מקומות בחודש</div>
