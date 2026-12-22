@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZE5D7Y3LFM"></script>
@@ -197,7 +197,6 @@ footer a{color:rgba(255,255,255,.75);font-weight:600}
     <a href="personal.html#youth" class="back-link">→ חזרה לתוכניות צעירים</a>
     <span class="hdr-emoji">🚀</span>
     <div class="hdr-badge">🆓 חינמי לחלוטין</div>
-    <div class="hdr-badge" style="background:linear-gradient(135deg,#1A56A0,#2066C0);color:#fff;border:none;margin-top:6px">👥 1,247+ משוחררים כבר השתמשו במדריך הזה</div>
     <h1 class="hdr-title">המדריך למשוחרר</h1>
     <p class="hdr-sub">הצעדים הראשונים בדרך לשחרור מוצלח — כל הבירוקרטיה, הזכויות והמהלכים החכמים שכל משוחרר חייב לדעת כמה שיותר מוקדם.</p>
     <div style="margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:8px">
@@ -206,6 +205,124 @@ footer a{color:rgba(255,255,255,.75);font-weight:600}
     </div>
   </div>
 </header>
+
+<!-- BEFORE / AFTER -->
+<style>
+.fork-wrap{background:#fff;padding:30px 0 24px;border-bottom:1px solid #E9E4F7}
+.fork-title{text-align:center;font-size:1.35rem;font-weight:900;color:#0F172A;line-height:1.3}
+.fork-sub{text-align:center;color:#64748B;font-size:.88rem;margin:4px 0 16px}
+.cmp{position:relative;max-width:460px;margin:0 auto;aspect-ratio:4/3;border-radius:22px;overflow:hidden;box-shadow:0 8px 30px rgba(15,23,42,.15);user-select:none;-webkit-user-select:none;background:#CBD5E1}
+.cmp-layer{position:absolute;inset:0}
+.cmp-layer svg,.cmp-layer img{width:100%;height:100%;display:block;object-fit:cover}
+.cmp-top{clip-path:inset(0 calc(100% - var(--p,50%)) 0 0)}
+.cmp-line{position:absolute;top:0;bottom:0;left:var(--p,50%);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.3);pointer-events:none}
+.cmp-handle{position:absolute;top:50%;left:var(--p,50%);width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff;box-shadow:0 3px 14px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-weight:900;color:#1A56A0;font-size:1.1rem;pointer-events:none;letter-spacing:-2px}
+.cmp-lab{position:absolute;bottom:12px;padding:7px 15px;border-radius:50px;font-size:.82rem;font-weight:800;pointer-events:none}
+.cmp-lab.l{left:12px;background:#fff;color:#7F1D1D}
+.cmp-lab.r{right:12px;background:#F59E0B;color:#fff}
+.cmp-range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.fork-card{max-width:460px;margin:14px auto 0;border-radius:18px;padding:16px 18px;text-align:right;transition:background .35s,color .35s}
+.fork-card.bad{background:#FEF2F2;color:#7F1D1D}
+.fork-card.good{background:#ECFDF5;color:#064E3B}
+.fork-h{font-size:1.05rem;font-weight:900;margin-bottom:8px}
+.fork-list{list-style:none;margin:0;padding:0;display:none;flex-direction:column;gap:7px;font-size:.9rem;line-height:1.5;font-weight:600}
+.fork-list li{display:flex;gap:9px}
+.fork-list li span{flex-shrink:0;font-weight:900}
+.fork-card.bad #forkBadList,.fork-card.good #forkGoodList{display:flex}
+.fork-end{text-align:center;margin-top:14px;font-size:.98rem;font-weight:900;color:#1A56A0}
+</style>
+<section class="fork-wrap">
+  <div class="container">
+    <div class="fork-title">משוחרר מבולבל — או משוחרר עם תכנון?</div>
+    <div class="fork-sub">גרור ימינה ושמאלה וראה את ההבדל</div>
+    <div class="cmp" id="cmp" dir="ltr" style="--p:70%">
+      <div class="cmp-layer" id="cmpGood">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><linearGradient id="gBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="#DCFCE7"/></linearGradient></defs>
+          <rect width="400" height="300" fill="url(#gBg)"/>
+          <circle cx="330" cy="60" r="28" fill="#FDE68A"/>
+          <text x="60" y="80" font-size="34">✈️</text><text x="300" y="150" font-size="30">🗺️</text><text x="70" y="170" font-size="28">📈</text><text x="330" y="230" font-size="26">⭐</text>
+          <path d="M70 300 Q70 215 140 205 L260 205 Q330 215 330 300 Z" fill="#3B82F6"/>
+          <path d="M175 205 L200 235 L225 205 Z" fill="#fff"/>
+          <rect x="175" y="170" width="50" height="42" rx="12" fill="#E0A97C"/>
+          <ellipse cx="200" cy="132" rx="52" ry="60" fill="#EDB98A"/>
+          <path d="M146 128 Q144 66 200 64 Q256 66 254 128 Q244 92 200 92 Q156 92 146 128 Z" fill="#2B1B12"/>
+          <circle cx="180" cy="138" r="5.5" fill="#1F2937"/><circle cx="220" cy="138" r="5.5" fill="#1F2937"/>
+          <path d="M170 124 Q180 119 190 124 M210 124 Q220 119 230 124" stroke="#2B1B12" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M178 160 Q200 184 222 160" stroke="#7C2D12" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="cmp-layer cmp-top" id="cmpBad">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><linearGradient id="bBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94A3B8"/><stop offset="1" stop-color="#CBD5E1"/></linearGradient></defs>
+          <rect width="400" height="300" fill="url(#bBg)"/>
+          <text x="60" y="80" font-size="44" fill="#475569" font-weight="900">?</text><text x="310" y="110" font-size="56" fill="#475569" font-weight="900">?</text><text x="90" y="200" font-size="32" fill="#64748B" font-weight="900">?</text><text x="320" y="230" font-size="30">💸</text>
+          <g transform="rotate(-5 200 215)">
+            <path d="M70 300 Q70 220 140 210 L260 210 Q330 220 330 300 Z" fill="#6B7440"/>
+            <rect x="175" y="172" width="50" height="44" rx="12" fill="#C99A72"/>
+            <ellipse cx="200" cy="134" rx="52" ry="60" fill="#D8A97F"/>
+            <path d="M146 130 Q144 68 200 66 Q256 68 254 130 Q244 94 200 94 Q156 94 146 130 Z" fill="#2B1B12"/>
+            <circle cx="180" cy="142" r="5" fill="#1F2937"/><circle cx="220" cy="142" r="5" fill="#1F2937"/>
+            <path d="M168 126 L190 132 M232 126 L210 132" stroke="#2B1B12" stroke-width="4" stroke-linecap="round"/>
+            <path d="M182 170 Q200 160 218 170" stroke="#7C2D12" stroke-width="5" fill="none" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="cmp-line"></div><div class="cmp-handle">‹ ›</div>
+      <div class="cmp-lab l">בלי תכנון</div><div class="cmp-lab r">עם תכנון</div>
+      <input type="range" class="cmp-range" id="cmpRange" min="0" max="100" value="70" aria-label="השוואה בין משוחרר מבולבל למשוחרר עם תכנון">
+    </div>
+    <div class="fork-card bad" id="forkCard">
+      <div class="fork-h" id="forkH">משוחרר בלי תכנון</div>
+      <ul class="fork-list" id="forkBadList">
+        <li><span style="color:#DC2626">✗</span>עבד בעבודות זמניות רק כדי לממן את הטיסה</li>
+        <li><span style="color:#DC2626">✗</span>טס בלי תכנון וחזר בלי כסף ובלי חיסכון</li>
+        <li><span style="color:#DC2626">✗</span>עדיין לא מצא את הכיוון שלו</li>
+        <li><span style="color:#DC2626">✗</span>מרגיש שכולם התקדמו חוץ ממנו</li>
+      </ul>
+      <ul class="fork-list" id="forkGoodList">
+        <li><span style="color:#059669">✓</span>יצא לטיול לפי תוכנית וחזר לשגרה מסודרת</li>
+        <li><span style="color:#059669">✓</span>חזון מדויק, והוא מגשים את החלומות שלו</li>
+        <li><span style="color:#059669">✓</span>משקיע מאות אלפי שקלים עם תוכנית מסודרת</li>
+        <li><span style="color:#059669">✓</span>קריירה שמרגשת אותו — ולא רק משלמת</li>
+      </ul>
+    </div>
+    <div class="fork-end">אותו גיל. אותו שחרור. ההבדל — מי עצר לתכנן. 👇</div>
+  </div>
+</section>
+<script>
+(function(){
+  var cmp = document.getElementById('cmp'), r = document.getElementById('cmpRange'), card = document.getElementById('forkCard'), h = document.getElementById('forkH');
+  var touched = false;
+  function paint(v) {
+    cmp.style.setProperty('--p', v + '%');
+    var bad = v > 50;
+    card.className = 'fork-card ' + (bad ? 'bad' : 'good');
+    h.textContent = bad ? 'משוחרר בלי תכנון' : 'משוחרר עם תכנון';
+  }
+  r.addEventListener('input', function(){ touched = true; paint(+r.value); });
+  paint(70);
+  setTimeout(function(){
+    var start = null;
+    (function step(ts){
+      if (touched) return;
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / 1800);
+      r.value = Math.round(70 - p * 45);
+      paint(+r.value);
+      if (p < 1) requestAnimationFrame(step);
+    })(performance.now());
+  }, 1400);
+  var a = new Image(), b = new Image(), ok = 0;
+  function swap() {
+    if (++ok < 2) return;
+    document.querySelector('#cmpGood').innerHTML = '<img src="images/fork-after.jpg" alt="">';
+    document.querySelector('#cmpBad').innerHTML = '<img src="images/fork-before.jpg" alt="">';
+  }
+  a.onload = swap; b.onload = swap;
+  a.src = 'images/fork-after.jpg'; b.src = 'images/fork-before.jpg';
+})();
+</script>
 
 
 <!-- PROGRESS BAR -->
@@ -228,10 +345,6 @@ footer a{color:rgba(255,255,255,.75);font-weight:600}
 <!-- MAIN -->
 <main style="padding-bottom:40px">
   <div class="container">
-    <!-- FILTER CHIPS -->
-    <div class="filter-bar">
-      <div class="filter-chips" id="filterChips"></div>
-    </div>
     <!-- STEPS LIST -->
     <div class="steps-list" id="stepsList"></div>
   </div>
@@ -308,7 +421,7 @@ var STEPS = [
 
   {id:4, cat:'כסף', emoji:'🏦', title:'חשבון בנק מסודר — תתמקח כמו מנכ"ל',
    desc:'רוב הצעירים פשוט ממשיכים עם הבנק שהיו בו מהצבא מבלי לנהל משא ומתן. טעות יקרה!\n\n<strong>📋 תעודת זהות בנקאית — חובה לבדוק</strong>\nבאפליקציית הבנק שלך יש מסמך שנקרא "תעודת זהות בנקאית". שם מופיעות בדיוק כל העמלות שאתה משלם. פתח אותה, בדוק מה גובים ממך, ואז התקשר לשירות לקוחות ותבקש הפחתה.\n<strong>מה לבקש:</strong> "אני רוצה לראות את תדפיס התעריפים שלי ולדון בהפחתת עמלות" — משפט אחד שחוסך מאות שקלים בשנה.\n\n<strong>🏦 הבנקים הכי טובים לצעירים:</strong>\n• <strong>ONE ZERO</strong> — בנק דיגיטלי, אפס עמלות, תיק השקעות מובנה. <a href="https://www.onezerobank.com/" target="_blank" style="color:#1A56A0">לפתיחת חשבון ←</a>\n• <strong>Pepper (פפר)</strong> — בנק דיגיטלי של לאומי, אפס עמלות, חוויית משתמש מעולה. <a href="https://www.pepper.co.il/#footer" target="_blank" style="color:#1A56A0">לפתיחת חשבון ←</a>\n• <strong>בנק מזרחי טפחות</strong> — הטבות מיוחדות לכספים חדשים ולצעירים — שווה להתמקח איתם.',
-   tip:'💡 יש המון הטבות לכספים חדשים בבנקים — ריביות גבוהות, עמלות מופחתות ומתנות פתיחה. תמיד שאל "מה ההטבה לכספים חדשים?" לפני שאתה עובר. וגם: בנקים רבים מציעים הטבת "חבר מביא חבר" — שאל אותנו ואנחנו נעביר לך.</p>',
+   tip:'💡 יש המון הטבות לכספים חדשים בבנקים — ריביות גבוהות, עמלות מופחתות ומתנות פתיחה. תמיד שאל "מה ההטבה לכספים חדשים?" לפני שאתה עובר. וגם: בנקים רבים מציעים הטבת "חבר מביא חבר" — שאל אותנו ואנחנו נעביר לך.',
    links:[{text:'ONE ZERO — בנק דיגיטלי ←', url:'https://www.onezerobank.com/'},{text:'Pepper — בנק לאומי דיגיטלי ←', url:'https://www.pepper.co.il/#footer'}]},
 
   {id:5, cat:'כסף', emoji:'💳', title:'כרטיסי אשראי — הטבות, הנחות וטיולים בחו"ל',
@@ -316,25 +429,33 @@ var STEPS = [
    tip:'💡 בהצדעה לחיסכון יומיומי, ישראכרט BASIC לטיול ארוך, I NEED IT למי שלא בטוח.',
    links:[{text:'מועדון בהצדעה ←', url:'https://www.max.co.il/cards/behatsdaa'},{text:'מקס I NEED IT ←', url:'https://www.max.co.il/cards/i-need-it-executive'},{text:'ישראכרט BASIC ←', url:'https://www.isracard.co.il/blog/abroad/basic/private'}]},
 
-  {id:6, cat:'כסף', emoji:'🏛️', title:'סדר בפנסיה, ביטוחים והשתלמות',
-   desc:'כל עובד חייב לפתוח קרן פנסיה וקרן השתלמות — ולוודא שהוא לא משלם דמי ניהול מיותרים. בנוסף, כדאי לבדוק אילו ביטוחים רשומים על שמך — הרבה אנשים מגלים ביטוחים כפולים או ישנים שעולים להם כסף.\n\n<strong>🏆 הדרך הקלה ביותר:</strong> הורד את <strong>Cover</strong> — אפליקציה שמרכזת במקום אחד את כל הפנסיות, הביטוחים וקרנות ההשתלמות שלך, עם השוואת דמי ניהול ומה כדאי לשנות.\n\n<strong>🔍 או בדוק בנפרד:</strong>\n• <strong>הר הכסף</strong> — לאיתור כספים שאולי שכחת: חשבונות גמל, פנסיות ישנות וכספים אבודים\n• <strong>הר הביטוח</strong> — לראות את כל פוליסות הביטוח הרשומות על שמך',
-   tip:'💡 אל תקח את קרן ברירת המחדל של המעסיק — Cover יגיד לך בדיוק כמה אתה משלם ואיפה ניתן לחסוך.',
-   links:[{text:'Cover — כל הכספים במקום אחד ←', url:'https://cover.co.il/'},{text:'הר הכסף ←', url:'https://itur.mof.gov.il/'},{text:'הר הביטוח ←', url:'https://www.gov.il/he/departments/guides/insurance-mountain'},{text:'לייעוץ פנסיוני דרכנו ←', url:'https://wa.me/972523960215?text=היי, אני מעוניין בייעוץ פנסיוני'}]},
+  {id:6, cat:'כסף', emoji:'🏛️', title:'סדר בפנסיה, ביטוחים, השתלמות ופיננסים',
+   desc:'<strong>💎 הדבר הזה שווה זהב.</strong> פנסיה, ביטוחים וקרן השתלמות הם הכסף הגדול שנבנה לך ברקע — ודמי ניהול גבוהים או ביטוחים כפולים אוכלים ממנו כל שנה בלי שתרגיש.\n\n<strong>🔍 מתחילים בבדיקה — לא עולה כלום:</strong>\n• <strong>הר הכסף</strong> — לאיתור כספים שאולי שכחת: חשבונות גמל, פנסיות ישנות וכספים אבודים\n• <strong>הר הביטוח</strong> — לראות את כל פוליסות הביטוח הרשומות על שמך ולגלות כפילויות\n\n<strong>🧮 ואז תראה כמה כל זה שווה:</strong> המחשבון למטה מראה מה קורה לכסף שלך עם הזמן — ומה המחיר של לחכות.',
+   calc:true,
+   links:[{text:'הר הכסף', url:'https://itur.mof.gov.il/'},{text:'הר הביטוח', url:'https://www.gov.il/he/departments/guides/insurance-mountain'},{text:'לייעוץ פיננסי דרכנו', url:'https://wa.me/972523960215?text=היי, אני מעוניין בייעוץ פיננסי'}]},
 
-  {id:7, cat:'כסף', emoji:'📈', title:'יצירת תוכנית השקעות אישית — תיק מסחר עצמאי, קופת גמל או קופת חיסכון',
-   desc:'אחד הדברים הכי חשובים שתוכל לעשות הוא להתחיל להשקיע מוקדם ולבנות את הרגל ההשקעה. כסף שיושב בעו"ש מפסיד כסף כל יום בגלל אינפלציה — וכל שנה שמחכים עולה אלפי שקלים בעתיד.\n\n<strong>🏆 האפשרויות שלך:</strong>\n• <strong>תיק מסחר עצמאי</strong> — להשקיע בעצמך בשוק ההון (מניות, קרנות מחקות)\n• <strong>קופת גמל להשקעה</strong> — פטורה ממס על רווחים עד גיל פרישה, גמישה\n• <strong>קופת חיסכון</strong> — מסלולים סולידיים יותר עם ניהול מקצועי\n\n<strong>💡 הכלים המומלצים:</strong>\n• <strong>Interactive Brokers</strong> — עמלות הנמוכות בעולם לשוק האמריקאי\n• <strong>מיגמל.נט (MyGamel)</strong> — לניהול קופות גמל והשוואה בין מסלולים\n• <strong>ONE ZERO</strong> — בנק דיגיטלי עם תיק השקעות משולב בלי עמלות מיותרות\n\n<strong>🚀 איך פותחים תיק ב-Interactive Brokers ב-3 צעדים:</strong>\n<strong>1.</strong> נכנסים לאתר ← לוחצים "Open Account"\n<strong>2.</strong> ממלאים פרטים אישיים + העלאת ת.ז ודף חשבון בנק\n<strong>3.</strong> מאשרים מייל + מעבירים כסף ראשוני (מינימום $0) — ומתחילים לסחור',
-   tip:'💡 קרן מחקה S&P 500 (VOO / SPY) היא אחת ההשקעות הכי חכמות לטווח ארוך. ההרגל חשוב יותר מהסכום — גם ₪200 בחודש זה התחלה.',
-   links:[{text:'פתיחת תיק Interactive Brokers ←', url:'https://www.interactivebrokers.co.il/'},{text:'מיגמל.נט ←', url:'https://www.mygamel.net/'},{text:'ONE ZERO ←', url:'https://www.onezero.bank/'}]},
+  {id:7, cat:'כסף', emoji:'📈', title:'יצירת תוכנית השקעות אישית',
+   desc:'<strong>תוכנית השקעות והוראת קבע — זה הדבר הכי משמעותי שתעשו.</strong> בין אם זה לתיק מסחר עצמאי, לקופת גמל או לקופת חיסכון. כסף שיושב בעו"ש מפסיד ערך כל יום, ומי שבונה הרגל השקעה מוקדם — מרוויח מהזמן.\n\n<strong>🏆 האפשרויות שלך:</strong>\n• <strong>קופת גמל להשקעה</strong> — פטורה ממס על רווחים עד גיל פרישה, גמישה\n• <strong>תיק מסחר עצמאי</strong> — להשקיע בעצמך בשוק ההון (מניות, קרנות מחקות)\n• <strong>קופת חיסכון</strong> — מסלולים סולידיים יותר עם ניהול מקצועי\n• ועוד\n\n<strong>🛠️ כלים מומלצים:</strong>\n• <strong>MyGamel.net</strong> — להשוואה בין קופות גמל\n• <strong>IBI</strong> — להשקעות בחו"ל ולתיק מסחר עצמאי\n\n<strong>📋 ככה זה נראה בפועל:</strong> הוראת קבע חודשית (למשל ₪500) שנכנסת אוטומטית — חלק לקופת גמל להשקעה, חלק לתיק מסחר עצמאי, וקצת לקופת חיסכון. מגדירים פעם אחת, והכסף עובד בשבילך.',
+   links:[{text:'IBI — תיק מסחר עצמאי', url:'https://www.ibi.co.il/'},{text:'מיגמל.נט — השוואת קופות גמל', url:'https://www.mygamel.net/'}]},
 
   {id:8, cat:'כסף', emoji:'🛡️', title:'ביטוח לאומי — ראש שקט מחובות',
    desc:'מיד לאחר השחרור עליך לעדכן את המוסד לביטוח לאומי לגבי סטטוסך — שכיר, סטודנט, מטייל, עצמאי. אם לא תעדכן, תצבור חוב שריבית תנפח אותו. התשלום המינימלי כשאתה לא עובד הוא נמוך מאוד — אבל חובה לשלם.',
    tip:'💡 אל תחכה עם זה! ביטוח לאומי ממש קפדני על עדכון סטטוס ורטרואקטיבי.',
    links:[{text:'המוסד לביטוח לאומי', url:'https://www.btl.gov.il/Pages/default.aspx'}]},
 
+  {id:16, cat:'ניהול עצמי', emoji:'🔭', title:'חזון — לאן אתה הולך?', lock:'1000', widget:'vision',
+   desc:'לפני שרצים לעשות — עוצרים ושואלים: <strong>איך אני רוצה שהחיים שלי ייראו בעוד 3 שנים?</strong> קריירה, כסף, יחסים, מקום מגורים, תחושה כללית.\n\nמי שיש לו חזון ברור לא מתפזר — כל החלטה (עבודה, לימודים, השקעה, טיול) נבדקת מולו. כתוב בחופשיות, גם אם זה לא מושלם. תמיד אפשר לחדד.',
+   tip:'💡 חזון טוב נכתב בזמן הווה, כאילו כבר קרה: "אני עובד ב..., מרוויח..., גר ב...".',
+   links:[]},
+
+  {id:17, cat:'ניהול עצמי', emoji:'🗺️', title:'מפת דרכים — 3 השנים הקרובות', lock:'1000', widget:'roadmap',
+   desc:'חזון בלי תוכנית הוא חלום. מפרקים את 3 השנים לקוביות — <strong>מה אני רוצה להשיג בכל שנה</strong>. כתוב נקודות קצרות וברורות עם הדברים המשמעותיים ביותר שתרצה להשיג בכל שנה — כדי להכניס את עצמנו למסגרת בריאה.',
+   tip:'💡 השנה הראשונה היא הכי חשובה — היא קובעת את הקצב לשתי האחרות. תהיה ספציפי: מספרים ותאריכים.',
+   links:[]},
+
   {id:9, cat:'טיול', emoji:'✈️', title:'תכנון הטיול הגדול — לעשות סדר בתקופת השחרור',
-   desc:'אחד הדברים הראשונים שכדאי לקבוע הוא <strong>מתי הטיול הגדול שלך</strong> — ברגע שיש תאריך, אפשר לתכנן את כל השאר סביבו: מתי מתחילים לחסוך, מתי מסיימים עבודה, מתי מזמינים כרטיסים.\n\nהתכוננות נכונה לטיול חוסכת אלפי שקלים — לפני ובמהלכו. יש מדריך מלא שנוגע בכל השלבים:\n• ביטוחי נסיעות ובריאות\n• ויזות לכל יעד\n• רשימות ציוד מפורטות\n• המלצות על חנויות וציוד\n• כל הטיפים שיחסכו לך כסף וטעויות\n\nהכל במקום אחד, בלי לעשות טעויות.',
-   tip:'💡 קבע תאריך טיסה לפני שאתה עושה כל תוכנית אחרת — זה מה שגורם לדברים לקרות.',
-   links:[{text:'המדריך המלא לטיול הגדול ←', url:'https://the-smart-traveller.com/guide.html'},{text:'אינסטגרם המטייל החכם ←', url:'https://www.instagram.com/the_smart_traveler_il?igsh=NHp5cm5sMnk2Z2M3'}]},
+   desc:'הטיול הגדול הוא אחד הדברים הכי משמעותיים שתעשו — כנראה ה"קורס" הכי משתלם שתעברו בחיים. ויש דרך חכמה וטובה להתכונן אליו.\n\n<strong>🧳 המדריך המלא לטיול</strong> — כולל צ\'קליסט שמותאם לך אישית. כל מה שצריך במקום אחד, ויחסוך לך אלפי שקלים.\n\n<strong>📸 המטייל החכם באינסטגרם</strong> — מטיילים שהקימו את החנות שהלוואי שהייתה להם. סוגרים הכל במקום אחד, בלי טעויות ובחצי מחיר.',
+   links:[{text:'המדריך המלא לטיול הגדול', url:'https://the-smart-traveller.com/guide.html'},{text:'אינסטגרם המטייל החכם', url:'https://www.instagram.com/the_smart_traveler_il?igsh=NHp5cm5sMnk2Z2M3'}]},
 
   {id:10, cat:'לימודים', emoji:'🎓', title:'לימודים — מלגות, קורסים ופסיכומטרי',
    desc:'כמשוחרר יש לך גישה למגוון זכויות ומלגות שרוב האנשים לא מודעים אליהן — מלגות מהמדינה, מעיריות, מקרנות פרטיות, קורסים חינמיים ועוד. כדאי להגיש מועמדות לכמה שיותר — גם מלגת ₪3,000 שנה שווה את הזמן.\n\n<strong>📚 כלים ומשאבים לימודיים:</strong>\n• <strong>לימודים בישראל</strong> — פורטל השוואת מוסדות לימוד, תוכניות ועלויות\n• <strong>מלגה פה</strong> — ריכוז מלגות שמרכז מאות מלגות למשוחררים במקום אחד\n• <strong>קמפוס IL</strong> — קורסים מקצועיים מסובסדים ואף חינמיים מטעם הממשלה\n• <strong>הישגים</strong> — פסיכומטרי עם ציוני שיפור גבוהים, כדאי לבדוק הטבות למשוחררים\n\n<strong>📐 שוקל פסיכומטרי?</strong>\nהישגים הם אחד המקומות הטובים בארץ לשיפור ציון.',
@@ -348,41 +469,30 @@ var STEPS = [
      {text:'זכויות למשתחרר ←', url:'https://www.hachvana.mod.gov.il/ConsultationAndDirection/PublicRights/Pages/default.aspx'}
    ]},
 
-  {id:11, cat:'קריירה', emoji:'🤝', title:'תוכניות משוחררים והזדמנויות למשוחררים',
-   desc:'תוכניות צעירים הן הדרך המהירה ביותר לבנות רשת קשרים, לצבור ניסיון ולהיחשף להזדמנויות שרוב האנשים לא מכירים — מינהל, מנהיגות, הייטק, גיאוגרפיה ועוד. בנוסף, הקשרים שלך מהצבא הם נכס אדיר — שמור עליהם.',
-   links:[{text:'תוכניות צעירים — ההזדמנות שלי', url:'personal.html'}]},
+  {id:12, cat:'קריירה', emoji:'💼', title:'מציאת עבודה שתקדם אותי — לא רק כסף',
+   desc:'<strong>הטעות הכי גדולה היא להיות בלי מטרה.</strong> יש מצב שנבחר לעבוד בשביל הכסף לשנה, ויש מצב שנעדיף ניסיון וצמיחה — ושתי הדרכים לגיטימיות.\n\nהדבר החשוב הוא לראות את האופציות הכי טובות שיש. יש עבודות שהן פשוט הרבה יותר שוות מהעבודות הרגילות, ולא כולם מכירים אותן — אנחנו דואגים שלא תפספסו.',
+   links:[{text:'לוח העבודות שלנו', url:'employment.html'}]},
 
-  {id:12, cat:'קריירה', emoji:'💬', title:'הצטרף לקבוצת הוואטסאפ של ההזדמנות שלי',
-   desc:'קבוצת הוואטסאפ השקטה שלנו היא המקום שבו אנחנו שולחים עדכונים על הזדמנויות חדשות — משרות, מלגות, תוכניות צעירים, ואירועים שרלוונטיים למשוחררים. שקטה = מינימום הודעות, מקסימום ערך.\n\n<strong>מה תקבלו?</strong>\n• הזדמנויות תעסוקתיות חדשות\n• מלגות ומענקים שנפתחים\n• תוכניות צעירים ותאריכי הגשה\n• טיפים ועדכונים שחשוב להכיר',
-   tip:'💡 קבוצה שקטה — לא תפריע, רק תועיל.',
-   links:[{text:'הצטרפות לקבוצת הוואטסאפ ←', url:'https://chat.whatsapp.com/FsKgM13aHzV2uFIsUA23dY?s=cl&p=a&iam=2'}]},
+  {id:13, cat:'קריירה', emoji:'📄', title:'בניית קורות חיים — השיווק שלך', lock:'1000', widget:'cv',
+   desc:'קורות חיים הם הכרטיס הראשון שלך — לרוב יש לך כמה שניות להרשים. כמה כללים שעובדים:\n\n• <strong>עמוד אחד</strong> — קצר, ברור וקל לסריקה\n• <strong>תרגם את הצבא לשפה אזרחית</strong> — "קמ"ן" הופך ל"מנהל פרויקטים בצוות של 30 אנשים"\n• <strong>כל נקודה = פעולה + תוצאה</strong> — מה עשית ומה יצא מזה\n• <strong>התאם לכל משרה</strong> — שנה את הכותרת וההדגשים לפי מה שמחפשים\n• <strong>שלח כ-PDF</strong> עם שם קובץ ברור\n\nבנינו לך מחולל שעושה את כל זה בשבילך — בחינם ובלי הרשמה 👇',
+   links:[]},
 
-  {id:13, cat:'ניהול עצמי', emoji:'📅', title:'בניית לו"ז ויצירת שגרת חיים',
-   desc:'בצבא הלו"ז ניתן לך. באזרחות — אתה אחראי על עצמך. אחד הקשיים הגדולים של משוחררים הוא המעבר מסדר יום מוכתב לחופש מוחלט. צור לעצמך מסגרת: שעות קבועות לעבודה/לימוד, זמן לכושר, זמן חברתי. ג\'וגל קלנדר הוא כלי מינימלי להתחיל איתו.',
-   tip:'💡 שגרה בריאה = 30 דק׳ ספורט בבוקר + מטרה יומית אחת ברורה. זה ההתחלה.',
-   links:[{text:'Google Calendar', url:'https://calendar.google.com'}]},
-
-  {id:14, cat:'קריירה', emoji:'💼', title:'מציאת עבודה שתקדם אותי — לא רק כסף',
-   desc:'הטעות הכי גדולה היא לקחת כל עבודה "בשביל הכסף" מבלי לשים לב לניסיון ולצמיחה המקצועית. בחר עבודה שבה אתה לומד משהו חדש, צובר ניסיון שיאפשר לך להרוויח יותר בעוד 2-3 שנים. השאל את עצמך: "האם בעוד שנה אהיה שווה יותר?"',
-   links:[{text:'לוח עבודות — ההזדמנות שלי', url:'employment.html'}]},
-
-  {id:15, cat:'קריירה', emoji:'📄', title:'בניית קורות חיים — השיווק שלך',
-   desc:'הצבא נתן לך ניסיון שאזרחים לא מבינים — תפעול צוותים, עבודה תחת לחץ, למידה עצמאית, אחריות. המפתח הוא לתרגם את השפה הצבאית לשפה אזרחית. "קמ"ן" הופך ל"מנהל פרויקטים בצוות של 30 אנשים".\n\n<strong>📄 כלים מומלצים לבניית קורות חיים:</strong>\n• <strong>Canva</strong> — תבניות מקצועיות וחינמיות, מהיר ונוח\n• <strong>LinkedIn</strong> — פרופיל מקצועי שמשדרג את החיפוש\n• <strong>ChatGPT / Gemini</strong> — כתוב להם את תפקידיך הצבאיים ותבקש לנסח בשפה אזרחית. חוסך שעות.',
-   tip:'💡 התאם כל קורות חיים לכל משרה — שנה את הכותרת, ההדגשים ורשימת הניסיון לפי דרישות המשרה. AI יכול לעזור לך לעשות את זה מהר.',
-   links:[{text:'Canva — קורות חיים ←', url:'https://www.canva.com/resumes/'},{text:'LinkedIn ←', url:'https://www.linkedin.com'},{text:'ChatGPT ←', url:'https://chat.openai.com'},{text:'Gemini ←', url:'https://gemini.google.com'}]},
-
-  {id:16, cat:'ניהול עצמי', emoji:'⚠️', title:'10 הטעויות ששיפרו לך את החיים',
+  {id:14, cat:'ניהול עצמי', emoji:'⚠️', title:'10 הטעויות ששיפרו לך את החיים',
    desc:'המשוחררים שמתקדמים הכי מהר הם אלה שלמדו מהטעויות של אחרים — לא מהטעויות שלהם. 10 הטעויות הנפוצות ביותר שגורמות לצעירים לאבד שנים יקרות:\n\n<strong>1.</strong> לא להשקיע מוקדם — ריבית דריבית עובדת נגדך כל שנה שמחכים\n<strong>2.</strong> לא לקבוע מטרה ל-3 שנים — ומתעוררים בגיל 25 בלי כיוון\n<strong>3.</strong> לא לנהל משא ומתן — על שכר, עמלות, שכר דירה\n<strong>4.</strong> לא לבדוק זכויות — ומפסידים אלפי שקלים שמגיעים\n<strong>5.</strong> לקחת עבודה רק בשביל כסף — בלי לחשוב על הצמיחה המקצועית\n<strong>6.</strong> לא לבנות רשת קשרים — בעוד שרוב ההזדמנויות מגיעות דרך אנשים\n<strong>7.</strong> לא לקבוע תאריך טיסה — ולדחות את הטיול הגדול לנצח\n<strong>8.</strong> לא להשקיע בעצמי — קורסים, ספרים, חוויות שמשנות פרספקטיבה\n<strong>9.</strong> לא לסדר ביטוח לאומי בזמן — ולהתעורר עם חוב\n<strong>10.</strong> לא לדעת להגיד לא — ולבזבז זמן על דברים שלא מקדמים אותך',
    tip:'💡 כל אחת מהטעויות האלה עולה כסף, זמן או שניהם. הקדם תרופה למכה.',
    links:[]},
 
-  {id:17, cat:'ניהול עצמי', emoji:'📊', title:'דוח מצב אישי — לעשות סדר כל כמה חודשים',
+  {id:15, cat:'ניהול עצמי', emoji:'📊', title:'דוח מצב אישי — לעשות סדר כל כמה חודשים',
    desc:'כל כמה חודשים עצור ושאל את עצמך: האם אני מתקדם?\n\n<strong>✅ מה לבדוק בדוח המצב:</strong>\n• כסף — האם אני חוסך ומשקיע? האם ביטוח לאומי מסודר?\n• קריירה — האם אני לומד ומתפתח? האם השכר עלה?\n• מטרות — האם קבעתי תאריך לטיול? האם יש לי תוכנית ל-3 שנים?\n• ביורוקרטיה — האם כל הדברים ברשימה הזו עשויים?\n\nדוח מצב עם עצמך אחת לרבעון חוסך לך שנים של סחרור.',
    tip:'💡 קבע תזכורת ביומן: "דוח מצב" — פעם ב-3 חודשים. 30 דקות שמשנות כיוון.',
+   links:[]},
+
+  {id:18, cat:'ניהול עצמי', emoji:'🎁', title:'ההצעה שלנו', lock:'1001', lockTitle:'השלב האחרון נעול', widget:'offer',
+   desc:'אם הגעת עד לכאן — כנראה שאתה בדיוק מי שהתוכנית שלנו נבנתה בשבילו.',
    links:[]}
 ];
 
-var TOTAL = STEPS.length; // 17 checkable steps
+var TOTAL = STEPS.length; // checkable steps
 
 var FILTERS = ['הכל','💊 בריאות','💰 כסף','💼 קריירה','🎓 לימודים','✈️ טיול','📅 ניהול עצמי'];
 var CAT_MAP = {'בריאות':'💊 בריאות','כסף':'💰 כסף','קריירה':'💼 קריירה','לימודים':'🎓 לימודים','טיול':'✈️ טיול','ניהול עצמי':'📅 ניהול עצמי'};
@@ -423,6 +533,81 @@ function toggleOpen(id) {
   el.classList.toggle('open');
 }
 
+function buildCalc(id) {
+  var inp = 'width:100%;padding:10px 12px;border:1.5px solid #CBD5E1;border-radius:10px;font-family:inherit;font-size:.95rem;text-align:right;box-sizing:border-box';
+  function field(key, label, val, step) {
+    return '<label style="display:block;font-size:.78rem;font-weight:700;color:#475569">' + label +
+      '<input id="calc-' + key + '-' + id + '" type="number" inputmode="decimal" min="0" step="' + step + '" value="' + val + '" oninput="calcRun(' + id + ')" style="' + inp + ';margin-top:4px;font-weight:600;color:#0F172A"></label>';
+  }
+  var h = 'font-weight:800;font-size:.88rem;color:#0F172A;margin:14px 0 8px';
+  return '<div style="margin-top:16px;background:linear-gradient(160deg,#F5F8FF,#EAF1FD);border:1.5px solid rgba(26,86,160,.25);border-radius:16px;padding:18px">' +
+    '<div style="font-weight:900;font-size:1.05rem;color:#1A56A0;margin-bottom:4px">🧮 מחשבון ריבית דריבית — כמה יהיה לך?</div>' +
+    '<div style="font-size:.82rem;color:#64748B;margin-bottom:4px">תשחק עם המספרים ותראה מה קורה לכסף כשנותנים לו זמן.</div>' +
+    '<div style="' + h + '">💰 סכום התחלתי — מה יש לך היום?</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+      field('g', 'מענק שחרור (₪)', 10000, 1000) +
+      field('c', 'עו"ש (₪)', 0, 1000) +
+      field('k', 'חיסכון לכל ילד (₪)', 0, 1000) +
+      field('s', 'חסכונות (₪)', 0, 1000) +
+      field('v', 'השקעות (₪)', 0, 1000) +
+      '<div id="calc-total-' + id + '" style="display:flex;flex-direction:column;justify-content:flex-end;background:#fff;border:1.5px solid rgba(26,86,160,.25);border-radius:10px;padding:8px 12px;text-align:center"></div>' +
+    '</div>' +
+    '<div style="' + h + '">📅 הפקדה ותשואה</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+      field('monthly', 'הפקדה חודשית (₪)', 500, 100) +
+      field('rate', 'תשואה שנתית (%)', 7, 0.5) +
+      field('years', 'מספר שנים', 35, 1) +
+    '</div>' +
+    '<div id="calc-out-' + id + '" style="margin-top:14px"></div>' +
+  '</div>';
+}
+
+function calcFV(init, monthly, rate, years) {
+  var n = Math.round(years * 12), r = rate / 100 / 12;
+  if (n <= 0) return init;
+  if (r === 0) return init + monthly * n;
+  var g = Math.pow(1 + r, n);
+  return init * g + monthly * ((g - 1) / r);
+}
+
+function calcRun(id) {
+  function val(k) { return Math.max(0, parseFloat(document.getElementById('calc-' + k + '-' + id).value) || 0); }
+  var fmt = function(x) { return '₪' + Math.round(x).toLocaleString('he-IL'); };
+  var init = val('g') + val('c') + val('k') + val('s') + val('v');
+  var monthly = val('monthly'), rate = val('rate'), years = Math.min(val('years'), 70);
+  document.getElementById('calc-total-' + id).innerHTML =
+    '<div style="font-size:.72rem;font-weight:700;color:#64748B">סך הכל סכום התחלתי</div>' +
+    '<div style="font-size:1.1rem;font-weight:900;color:#1A56A0">' + fmt(init) + '</div>';
+  var total = calcFV(init, monthly, rate, years);
+  var deposited = init + monthly * Math.round(years * 12);
+  var profit = total - deposited;
+  var html =
+    '<div style="background:#1A56A0;color:#fff;border-radius:14px;padding:16px;text-align:center">' +
+      '<div style="font-size:.8rem;opacity:.85">בעוד ' + years + ' שנים יהיה לך</div>' +
+      '<div style="font-size:1.9rem;font-weight:900;line-height:1.2;margin:2px 0">' + fmt(total) + '</div>' +
+      '<div style="font-size:.82rem;opacity:.9">הפקדת ' + fmt(deposited) + ' · הריבית עבדה בשבילך <strong>' + fmt(profit) + '</strong></div>' +
+    '</div>';
+  if (years > 1 && total > 0) {
+    var names = ['שנה', 'שנתיים', '3 שנים', '4 שנים', '5 שנים'], rows = '';
+    for (var d = 1; d <= 5 && d < years; d++) {
+      var lost = total - calcFV(init, monthly, rate, years - d);
+      rows += '<div style="display:flex;justify-content:space-between;padding:5px 0;' + (d < 5 && d + 1 < years ? 'border-bottom:1px dashed #FCA5A5;' : '') + (d === 5 ? 'font-weight:900;font-size:.95rem' : '') + '"><span>אם תחכה ' + names[d - 1] + '</span><span>−' + fmt(lost) + '</span></div>';
+    }
+    html += '<div style="margin-top:10px;background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:14px;padding:12px 16px;font-size:.88rem;color:#7F1D1D;line-height:1.6">' +
+      '<div style="font-weight:900;margin-bottom:4px">⏳ מחיר ההמתנה — כמה תפסיד על כל שנה שתחכה</div>' + rows + '</div>' +
+      '<div style="text-align:center;margin-top:12px"><button onclick="goToCta()" class="step-link-btn" style="border:none;cursor:pointer;font-family:inherit">רוצה תוכנית השקעות מדויקת שבנויה עליך? שיחת התאמה ←</button></div>';
+  }
+  document.getElementById('calc-out-' + id).innerHTML = html;
+}
+
+function goToCta() {
+  if (!document.getElementById('guideName')) { activeCat = 'הכל'; renderSteps(); }
+  var el = document.getElementById('guideName');
+  if (!el) return;
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  setTimeout(function() { el.focus(); }, 600);
+}
+
 function renderSteps() {
   var done = getDone();
   var list = document.getElementById('stepsList');
@@ -451,82 +636,37 @@ function renderSteps() {
       if (!l.url) {
         return '<span class="step-link-btn" style="opacity:.45;cursor:default">' + l.text + ' — בקרוב</span>';
       }
-      return '<a href="' + l.url + '" target="_blank" rel="noopener" class="step-link-btn">' + l.text + ' ←</a>';
+      return '<a href="' + l.url + '" target="_blank" rel="noopener" class="step-link-btn">' + l.text.replace(/\s*←\s*$/, '') + ' ←</a>';
     }).join('');
 
     var tipHtml = s.tip ? '<div class="step-tip"><strong>טיפ:</strong> ' + s.tip.replace(/^💡 /,'') + '</div>' : '';
 
+    var locked = s.lock && !isUnlocked(s.lock);
+    if (locked) item.classList.remove('done');
+    var bodyHtml = locked ? lockHtml(s.id, s.lock, s.lockTitle) :
+      '<div class="step-desc">' + s.desc.replace(/\n/g,'<br>') + '</div>' +
+      tipHtml +
+      (s.widget ? buildWidget(s.widget) : '') +
+      (s.calc ? buildCalc(s.id) : '') +
+      (linksHtml ? '<div class="step-links">' + linksHtml + '</div>' : '');
+
     item.innerHTML =
       '<div class="step-header" onclick="toggleOpen(' + s.id + ')">' +
-        '<div class="step-check" onclick="toggleDone(' + s.id + ', event)">' + (isDone ? '✓' : '') + '</div>' +
-        '<div class="step-num">' + s.id + '</div>' +
+        (locked ? '<div class="step-check" style="border-color:transparent;background:none;font-size:1.05rem;cursor:default">🔒</div>'
+                : '<div class="step-check" onclick="toggleDone(' + s.id + ', event)">' + (isDone ? '✓' : '') + '</div>') +
+        '<div class="step-num">' + (STEPS.indexOf(s) + 1) + '</div>' +
         '<div class="step-info">' +
           '<span class="step-cat-badge">' + CAT_MAP[s.cat] + '</span>' +
           '<div class="step-title">' + s.emoji + ' ' + s.title + '</div>' +
         '</div>' +
         '<div class="step-arrow">▼</div>' +
       '</div>' +
-      '<div class="step-body">' +
-        '<div class="step-desc">' + s.desc.replace(/\n/g,'<br>') + '</div>' +
-        tipHtml +
-        (linksHtml ? '<div class="step-links">' + linksHtml + '</div>' : '') +
-      '</div>';
+      '<div class="step-body">' + bodyHtml + '</div>';
 
     list.appendChild(item);
+    if (s.calc && !locked) calcRun(s.id);
 
-    // Social proof insight labels after specific steps
-    var insights = {
-      3: '⚡ 68% מהמשוחררים מדלגים על השלב הזה — ומשלמים על זה אחר כך',
-      6: '💡 מי שסוגר את הבירוקרטיה בחודש הראשון — מתחיל להרוויח מהר יותר',
-      7: '📊 משוחרר שמתחיל להשקיע בגיל 21 צובר בממוצע פי 3 יותר מאשר בגיל 27',
-      11: '🎯 73% מהמשוחררים מדלגים על תוכניות הצעירים — ומפספסים עשרות אלפי שקלים'
-    };
-    if (insights[s.id] && activeCat === 'הכל') {
-      var insight = document.createElement('div');
-      insight.style.cssText = 'text-align:center;padding:8px 16px;margin:2px 0;font-size:.8rem;font-weight:700;color:#1A56A0;background:linear-gradient(135deg,rgba(26,86,160,.06),rgba(26,86,160,.03));border-radius:50px;border:1px dashed rgba(26,86,160,.2);display:inline-block;width:fit-content;margin:4px auto;display:flex;justify-content:center;align-items:center';
-      insight.textContent = insights[s.id];
-      var wrapper = document.createElement('div');
-      wrapper.style.cssText = 'display:flex;justify-content:center;margin:4px 0 2px';
-      wrapper.appendChild(insight);
-      list.appendChild(wrapper);
-    }
   });
-
-  // Danger section — 10 mistakes
-  if (activeCat === 'הכל' || activeCat === '📅 ניהול עצמי') {
-    var danger = document.createElement('div');
-    danger.className = 'step-item fade-up';
-    danger.style.animationDelay = ((filtered.length) * 0.04) + 's';
-    danger.style.opacity = '0';
-    danger.innerHTML =
-      '<div class="step-header" onclick="this.parentElement.classList.toggle(\'open\')">' +
-        '<div class="step-check" style="visibility:hidden"></div>' +
-        '<div class="step-num" style="background:#FEE2E2;border-color:#FCA5A5;color:#DC2626">⚠️</div>' +
-        '<div class="step-info">' +
-          '<span class="step-cat-badge">⚠️ מוקשים</span>' +
-          '<div class="step-title">⚠️ 10 הטעויות שישרפו לך את השחרור</div>' +
-        '</div>' +
-        '<div class="step-arrow">▼</div>' +
-      '</div>' +
-      '<div class="step-body">' +
-        '<div class="danger-card">' +
-          '<div class="danger-title">⚠️ 10 הטעויות הכי יקרות של משוחררים</div>' +
-          '<ul class="danger-list">' +
-          '<li><strong>1.</strong> לקנות קורסים יקרים (שוק ההון, שיווק וכו׳) — כולם זמינים בחינם או מסובסדים למשוחררים</li>' +
-          '<li><strong>2.</strong> ללכת לעבודה שלא תקדם אותך לעבר היעדים שלך בשביל עוד ₪10 לשעה</li>' +
-          '<li><strong>3.</strong> לא לקבוע תאריך טיסה ביומן — אם רוצים לטייל, תתכננו את השחרור סביב זה ולא תמרחו</li>' +
-          '<li><strong>4.</strong> לא להשקיע מוקדם — הפרש של מאות אלפי שקלים בין מי שמתחיל בגיל 21 למי שמחכה לגיל 30</li>' +
-          '<li><strong>5.</strong> לא להכיר את הזכויות שלך — ולהפסיד הרבה כסף שמגיע לך</li>' +
-          '<li><strong>6.</strong> לא לבדוק חובות — ולהתעורר עם חיוב מביטוח לאומי או גופים אחרים</li>' +
-          '<li><strong>7.</strong> לא להשתתף בתוכניות צעירים ופיתוח — מפסידים רשת קשרים שתשפיע על כל הקריירה</li>' +
-          '<li><strong>8.</strong> לא להשקיע בעצמי ולא להכיר את עצמי — כי מזה הכל מתחיל</li>' +
-          '<li><strong>9.</strong> לא לעשות חזון ותוכנית פעולה ל-3 שנים — ולהתעורר בגיל 25 בלי להתקדם</li>' +
-          '<li><strong>10.</strong> לא לקחת ליווי או מורה דרך — גם אם לא מאיתנו, כל ליווי מקצועי חוסך תסכול, כסף וזמן בתקופה הכי קריטית בחיים</li>' +
-          '</ul>' +
-        '</div>' +
-      '</div>';
-    list.appendChild(danger);
-  }
 
   // CTA — ייעוץ וליווי
   if (activeCat === 'הכל') {
@@ -562,23 +702,119 @@ function renderSteps() {
         '</div>' +
       '</div>';
     list.appendChild(cta);
+
   }
 }
 
-function renderFilters() {
-  var bar = document.getElementById('filterChips');
-  bar.innerHTML = '';
-  FILTERS.forEach(function(f) {
-    var btn = document.createElement('button');
-    btn.className = 'filter-chip' + (activeCat === f ? ' active' : '');
-    btn.textContent = f;
-    btn.onclick = function() { activeCat = f; renderFilters(); renderSteps(); };
-    bar.appendChild(btn);
-  });
+function esc(t) {
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function getUnlocked() {
+  try { return JSON.parse(localStorage.getItem('hahizd_unlocked') || '[]'); } catch(e) { return []; }
+}
+function isUnlocked(code) { return getUnlocked().indexOf(code) > -1; }
+
+function lockHtml(key, code, title) {
+  return '<div style="text-align:center;padding:18px 6px">' +
+    '<div style="font-size:2rem">🔒</div>' +
+    '<div style="font-weight:900;font-size:1.05rem;color:#0F172A;margin:6px 0 4px">' + (title || 'השלב הזה נעול') + '</div>' +
+    '<div style="font-size:.85rem;color:#64748B;margin-bottom:12px">הקוד נמסר בשיחה איתנו. יש לך קוד? הכנס אותו כדי לפתוח.</div>' +
+    '<div style="display:flex;gap:8px;justify-content:center;max-width:300px;margin:0 auto">' +
+      '<input id="lock-in-' + key + '" type="tel" inputmode="numeric" maxlength="8" placeholder="קוד גישה" onkeydown="if(event.key===\'Enter\')tryUnlock(' + key + ',\'' + code + '\')" style="flex:1;min-width:0;padding:10px 14px;border:1.5px solid #CBD5E1;border-radius:50px;font-family:inherit;font-size:1rem;text-align:center">' +
+      '<button onclick="tryUnlock(' + key + ',\'' + code + '\')" class="step-link-btn" style="border:none;cursor:pointer;font-family:inherit">פתח</button>' +
+    '</div>' +
+    '<div id="lock-err-' + key + '" style="display:none;color:#DC2626;font-size:.8rem;font-weight:700;margin-top:8px">קוד שגוי, נסה שוב</div>' +
+    '<div style="margin-top:12px"><a href="https://wa.me/972523960215?text=' + encodeURIComponent('היי, אשמח לקבל קוד גישה למדריך') + '" target="_blank" rel="noopener" style="font-size:.8rem;color:#1A56A0;font-weight:700">אין לך קוד? בקש בוואטסאפ ←</a></div>' +
+  '</div>';
+}
+
+function tryUnlock(key, code) {
+  var inp = document.getElementById('lock-in-' + key);
+  if (!inp) return;
+  if (inp.value.trim() !== code) {
+    inp.style.borderColor = '#DC2626';
+    document.getElementById('lock-err-' + key).style.display = 'block';
+    return;
+  }
+  var u = getUnlocked();
+  if (u.indexOf(code) < 0) u.push(code);
+  localStorage.setItem('hahizd_unlocked', JSON.stringify(u));
+  renderSteps();
+  var el = document.getElementById('step-' + key);
+  if (el) {
+    el.classList.add('open');
+    el.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+}
+
+function offerHtml() {
+  var feat = function(ic, title, text) {
+    return '<div style="display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px 14px;text-align:right">' +
+      '<div style="font-size:1.5rem;line-height:1">' + ic + '</div>' +
+      '<div><div style="font-weight:800;font-size:.98rem">' + title + '</div><div style="font-size:.85rem;opacity:.88;line-height:1.55;margin-top:2px">' + text + '</div></div></div>';
+  };
+  var inp = 'padding:12px 16px;border-radius:50px;border:2px solid rgba(255,255,255,.5);background:#fff;color:#0F172A;font-size:.95rem;font-family:inherit;outline:none;text-align:right';
+  return '<div style="background:linear-gradient(135deg,#0F3D7A,#1A56A0 60%,#2A7CE0);color:#fff;border-radius:20px;padding:26px 18px;text-align:center;margin-top:14px">' +
+    '<div style="font-size:.75rem;font-weight:800;letter-spacing:.06em;opacity:.8">🔓 ההצעה שלנו</div>' +
+    '<div style="font-size:1.45rem;font-weight:900;line-height:1.3;margin:8px 0">3 מפגשים אישיים. תוכנית אחת שבנויה עליך.</div>' +
+    '<div style="font-size:.92rem;opacity:.92;line-height:1.7;margin-bottom:16px">עברת על המדריך, פתחת את כל השלבים וכבר זזת קדימה. עכשיו במקום לנסות להבין לבד מה מכל זה רלוונטי אליך — נעבור על הכל ביחד, אחד על אחד, ונסגור כל נושא עד הסוף.</div>' +
+    '<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px">' +
+      feat('💼', 'מפגש 1 — תעסוקה', 'מיפוי תעסוקתי מלא: כיוון מקצועי, קורות חיים, אסטרטגיה למציאת עבודה שתקדם אותך והגעה להזדמנויות שנבחרו בקפידה.') +
+      feat('💰', 'מפגש 2 — כלכלה', 'מיפוי כלכלי מלא: מענק ופיקדון, פנסיה, תוכנית השקעות אישית ופתיחת חשבון מסחר — עם מספרים אמיתיים שלך.') +
+      feat('🧭', 'מפגש 3 — אישי', 'מיפוי אישי: חזון, מפת דרכים ל-3 שנים ותוכנית פעולה, וכלים לניהול עצמי.') +
+    '</div>' +
+    '<div style="font-size:.9rem;opacity:.92;margin-bottom:6px;line-height:1.7">נעבור יחד על כל מה שיש ב"ההזדמנות שלי" ונתאים אותו בדיוק אליך. יוצאים עם תוכנית כתובה — לא עוד המלצות כלליות. ואחרי שלושת המפגשים אפשר להמשיך איתנו לאורך זמן: מפגשי דיוק עד שמספיק לך.</div>' +
+    '<div style="margin:16px 0 4px;font-size:.95rem"><span style="text-decoration:line-through;opacity:.65">שווי ₪4,900</span> &nbsp;·&nbsp; <span style="text-decoration:line-through;opacity:.65">מחיר רגיל ₪3,700</span></div>' +
+    '<div style="font-size:2.4rem;font-weight:900;line-height:1.1">₪1,920</div>' +
+    '<div style="font-size:.8rem;opacity:.85;margin:4px 0 18px">מחיר מיוחד למי שהגיע עד לכאן ופתח את ההצעה</div>' +
+    '<div id="offerForm" style="display:flex;flex-direction:column;gap:10px;max-width:420px;margin:0 auto">' +
+      '<input id="offerName" type="text" placeholder="שם מלא" autocomplete="name" style="' + inp + '">' +
+      '<input id="offerPhone" type="tel" placeholder="טלפון" autocomplete="tel" style="' + inp + '">' +
+      '<textarea id="offerNotes" placeholder="הערות (לא חובה)" rows="2" style="' + inp + ';border-radius:16px;resize:none"></textarea>' +
+      '<button class="cta-btn" onclick="submitGuideForm(this,\'offer\')" style="background:#fff;color:#1A56A0;font-weight:900">השאר פרטים ונחזור אליך לשיחת התאמה ←</button>' +
+      '<a href="https://calendly.com/giladunna/30min" target="_blank" rel="noopener" style="color:#fff;font-size:.85rem;font-weight:700;text-decoration:underline">או קבע ישירות פגישה ביומן ←</a>' +
+    '</div>' +
+    '<div id="offerSuccess" style="display:none;background:#16a34a;border-radius:16px;padding:16px;text-align:center;color:#fff;font-weight:700;border:2px solid #4ade80">✅ הפרטים נשלחו!<br><span style="font-size:.85rem;font-weight:400;opacity:.9">נחזור אליך בהקדם 🙏</span></div>' +
+  '</div>';
+}
+
+function buildWidget(type) {
+  if (type === 'offer') return offerHtml();
+  if (type === 'cv') {
+    return '<div style="margin-top:16px;background:linear-gradient(160deg,#F5F8FF,#EAF1FD);border:1.5px solid rgba(26,86,160,.25);border-radius:16px;padding:20px;text-align:center">' +
+      '<div style="font-size:2rem">📄</div>' +
+      '<div style="font-weight:900;font-size:1.1rem;color:#1A56A0;margin:4px 0">מחולל קורות חיים — בחינם, בלי הרשמה</div>' +
+      '<div style="font-size:.85rem;color:#64748B;line-height:1.6;margin-bottom:14px">ממלאים פרטים, רואים את קורות החיים נבנים בזמן אמת, ומורידים כ-PDF מוכן לשליחה. כולל תמונה, המלצות ושתי תבניות מקצועיות.</div>' +
+      '<button onclick="openCvBuilder()" class="step-link-btn" style="border:none;cursor:pointer;font-family:inherit;font-size:.95rem;padding:12px 26px">🚀 פתח את המחולל</button>' +
+    '</div>';
+  }
+  var ta = 'width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #CBD5E1;border-radius:12px;font-family:inherit;font-size:.92rem;line-height:1.7;text-align:right;resize:vertical;background:#fff;color:#0F172A';
+  var note = '<div style="font-size:.72rem;color:#94A3B8;margin-top:6px">נשמר אוטומטית במכשיר שלך בלבד.</div>';
+  if (type === 'vision') {
+    return '<div style="margin-top:14px"><label style="display:block;font-weight:800;font-size:.9rem;color:#1A56A0;margin-bottom:6px">✍️ החזון שלי לעוד 3 שנים</label>' +
+      '<textarea id="w-vision" rows="6" placeholder="אני עובד ב... מרוויח... גר ב... מרגיש..." oninput="saveWidget(\'vision\',this)" style="' + ta + '">' + esc(localStorage.getItem('hahizd_w_vision') || '') + '</textarea>' + note + '</div>';
+  }
+  var y = new Date().getFullYear();
+  var labels = ['השנה הנוכחית', 'השנה הבאה', 'עוד שנה'];
+  var cols = labels.map(function(lb, i) {
+    var key = 'road' + i;
+    return '<div><div style="background:#1A56A0;color:#fff;border-radius:12px 12px 0 0;padding:8px 10px;text-align:center;font-weight:800;font-size:.85rem">' + (y + i) + '<div style="font-size:.7rem;font-weight:600;opacity:.85">' + lb + '</div></div>' +
+      '<textarea id="w-' + key + '" rows="7" placeholder="• '+ ['לדוגמה: לעבוד','לדוגמה: לטייל','לדוגמה: ללמוד'][i] +'" onfocus="bulletFocus(this)" onblur="bulletBlur(this,\'' + key + '\')" onkeydown="bulletKey(event,this,\'' + key + '\')" oninput="saveWidget(\'' + key + '\',this)" style="' + ta + ';border-radius:0 0 12px 12px;border-top:none">' + esc(localStorage.getItem('hahizd_w_' + key) || '') + '</textarea></div>';
+  }).join('');
+  return '<div style="margin-top:14px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">' + cols + '</div>' + note + '</div>';
+}
+
+function saveWidget(key, el) { localStorage.setItem('hahizd_w_' + key, el.value); }
+function bulletFocus(el) { if (!el.value.trim()) el.value = '• '; }
+function bulletBlur(el, key) { if (el.value.trim() === '•') { el.value = ''; saveWidget(key, el); } }
+function bulletKey(e, el, key) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  el.setRangeText('\n• ', el.selectionStart, el.selectionEnd, 'end');
+  saveWidget(key, el);
 }
 
 // init
-renderFilters();
 renderSteps();
 updateProgress();
 
@@ -685,17 +921,20 @@ window.shareGuide = function(e) {
 };
 </script>
 <script src="assets/js/hahizd-common.js"></script>
+<script src="cv-builder.js"></script>
 <script>
 Hahizd.initNav();
 Hahizd.initRegModal();
 
-window.submitGuideForm = function(btn) {
-  var name  = (document.getElementById('guideName').value  || '').trim();
-  var phone = (document.getElementById('guidePhone').value || '').trim();
-  var notes = (document.getElementById('guideNotes').value || '').trim();
+window.submitGuideForm = function(btn, p) {
+  p = p || 'guide';
+  var origText = btn.textContent;
+  var name  = (document.getElementById(p + 'Name').value  || '').trim();
+  var phone = (document.getElementById(p + 'Phone').value || '').trim();
+  var notes = (document.getElementById(p + 'Notes').value || '').trim();
   if (!name || !phone) {
-    if (!name)  document.getElementById('guideName').style.borderColor  = '#f87171';
-    if (!phone) document.getElementById('guidePhone').style.borderColor = '#f87171';
+    if (!name)  document.getElementById(p + 'Name').style.borderColor  = '#f87171';
+    if (!phone) document.getElementById(p + 'Phone').style.borderColor = '#f87171';
     return;
   }
   btn.disabled = true;
@@ -703,16 +942,16 @@ window.submitGuideForm = function(btn) {
   var GAS = 'https://script.google.com/macros/s/AKfycbwjc_eLPFBQsXtbHNV4Th6YqDs2nlTeUUS6_D0BDtL9ck7qsXn42fPgWS_xKmrvdvEy/exec';
   var qs = 'name=' + encodeURIComponent(name)
          + '&phone=' + encodeURIComponent(phone)
-         + '&notes=' + encodeURIComponent(notes || 'מדריך למשוחרר')
+         + '&notes=' + encodeURIComponent((p === 'offer' ? 'הצעה 1,920 — ' : '') + (notes || 'מדריך למשוחרר'))
          + '&timestamp=' + encodeURIComponent(new Date().toLocaleString('he-IL'));
   fetch(GAS + '?' + qs, {method:'GET'})
     .then(function() {
-      document.getElementById('guideForm').style.display = 'none';
-      document.getElementById('guideSuccess').style.display = 'block';
+      document.getElementById(p + 'Form').style.display = 'none';
+      document.getElementById(p + 'Success').style.display = 'block';
     })
     .catch(function() {
       btn.disabled = false;
-      btn.textContent = 'שיחת התאמה ללא עלות — השאר פרטים ←';
+      btn.textContent = origText;
     });
 };
 </script>
