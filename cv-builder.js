@@ -127,7 +127,7 @@
         fld('תפקיד', p + 'role', e.role, list === 'mil' ? 'מפקד צוות' : 'מלצר, מוקדן, שליח...') +
         fld(list === 'mil' ? 'יחידה / חיל' : 'מקום עבודה', p + 'place', e.place, '') +
         fld('משנה', p + 'from', e.from, '2021') + fld('עד שנה', p + 'to', e.to, '2024 / היום') +
-        fld('מה עשית? (שורה = נקודה)', p + 'bullets', e.bullets, 'פעולה + תוצאה. למשל: ניהלתי צוות של 12 חיילים', { area: true, rows: 4, full: true }));
+        fld('מה עשית? (שורה = נקודה)', p + 'bullets', e.bullets, 'למשל: ניהלתי צוות של 12 חיילים', { area: true, rows: 4, full: true }));
     }).join('');
   }
   function sec(title, hint, body, addList, addLabel) {
@@ -140,7 +140,7 @@
     if (s.sample) {
       h += '<div class="cvb-banner">👀 זו דוגמה למבנה קורות חיים טוב — ערוך את הפרטים או <button type="button" data-act="reset">התחל מאפס</button></div>';
     }
-    h += '<div class="cvb-tips"><strong>איך כותבים קו"ח שעובדים?</strong><br>• עמוד אחד • כל נקודה = פעולה + תוצאה • תרגם שפה צבאית לאזרחית ("קמ"ן" ← "אנליסט מידע") • שלח כ-PDF</div>';
+    h += '<div class="cvb-tips"><strong>איך כותבים קו"ח שעובדים?</strong><br>• עמוד אחד • תרגם שפה צבאית לאזרחית ("קמ"ן" ← "אנליסט מידע") • שלח כ-PDF</div>';
     h += '<div class="cvb-sec"><h3>🎨 עיצוב</h3><div class="cvb-row">' +
       '<button type="button" class="cvb-chip' + (s.tpl === 'mod' ? ' on' : '') + '" data-act="tpl" data-v="mod">מודרני</button>' +
       '<button type="button" class="cvb-chip' + (s.tpl === 'cls' ? ' on' : '') + '" data-act="tpl" data-v="cls">קלאסי (מתאים למערכות סינון)</button></div>' +
