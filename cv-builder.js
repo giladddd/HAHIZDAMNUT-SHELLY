@@ -63,7 +63,7 @@
     if (!items.length) return '';
     return '<div class="sec"><h2>המלצות</h2>' + items.map(function (e) {
       return '<div class="rec">' + (e.text ? '<div>“' + esc(e.text) + '”</div>' : '') +
-        '<div class="p"><strong>' + esc(e.name) + '</strong>' + (e.role ? ' · ' + esc(e.role) : '') + '</div></div>';
+        '<div class="p"><strong>' + esc(e.name) + '</strong>' + (e.role ? ' · ' + esc(e.role) : '') + (e.phone ? ' · <span dir="ltr">' + esc(e.phone) + '</span>' : '') + '</div></div>';
     }).join('') + '</div>';
   }
   function listSec(title, t) {
@@ -167,7 +167,7 @@
     h += sec('🌍 שפות', 'כל שפה בשורה נפרדת.', fld('', 'langs', s.langs, 'עברית — שפת אם', { area: true, rows: 2, full: true }));
     h += sec('⭐ המלצות', 'משפט קצר ממפקד או ממעסיק — מבדיל אותך מכל השאר.', (s.recs || []).map(function (e, i) {
       var p = 'recs.' + i + '.';
-      return card('recs', i, fld('שם הממליץ', p + 'name', e.name, '') + fld('תפקיד', p + 'role', e.role, '') + fld('ההמלצה', p + 'text', e.text, '', { area: true, rows: 3, full: true }));
+      return card('recs', i, fld('שם הממליץ', p + 'name', e.name, '') + fld('תפקיד', p + 'role', e.role, '') + fld('טלפון של הממליץ (לא חובה)', p + 'phone', e.phone, '050-0000000', { dir: 'ltr', full: true }) + fld('ההמלצה', p + 'text', e.text, '', { area: true, rows: 3, full: true }));
     }).join(''), 'recs', 'הוסף המלצה');
     h += '<div style="height:30px"></div>';
     $('cvbForm').innerHTML = h;
@@ -294,7 +294,7 @@
     '.cvp .two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}',
     '#cvbPrint{display:none}',
     '@media print{body.cvb-printing>*:not(#cvbPrint){display:none!important}body.cvb-printing #cvbPrint{display:block!important}',
-    '#cvbPrint .cvp{width:210mm;min-height:296mm}#cvbPrint,#cvbPrint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:0}}'
+    'html,body.cvb-printing{margin:0!important;padding:0!important;width:100%!important;min-width:0!important}#cvbPrint{width:100%}#cvbPrint .cvp{width:100%;max-width:210mm;min-height:296mm;margin:0 auto;overflow-wrap:anywhere}#cvbPrint .cvp.mod{grid-template-columns:250px minmax(0,1fr)}#cvbPrint,#cvbPrint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:0}}'
   ].join('\n');
 
   function build() {

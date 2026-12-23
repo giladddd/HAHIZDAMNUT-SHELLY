@@ -145,6 +145,9 @@ footer a{color:rgba(255,255,255,.75);font-weight:600}
 
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .fade-up{animation:fadeUp .32s ease forwards}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::placeholder{color:#A8B3C2;font-weight:500}
 </style>
 </head>
 <body>
@@ -405,11 +408,13 @@ footer a{color:rgba(255,255,255,.75);font-weight:600}
 // ── DATA ──
 var STEPS = [
   {id:1, cat:'כסף', emoji:'🎁', title:'מענק ופיקדון שחרור — תכנון חכם',
-   desc:'קיבלת מהצבא מענק ופיקדון — וההמלצה היא להשתמש בהם בתבונה:\n\n<strong>💰 המענק — השקע אותו ישר</strong>\nאת המענק שקיבלת מומלץ להכניס ישר לחשבון השקעות ולא לגעת בו. זה הרגע הכי טוב להתחיל — כסף שמושקע מגיל 21 שווה פי כמה ממה שמושקע בגיל 30.\n\n<strong>🏦 הפיקדון — לתכנן מראש</strong>\nהפיקדון נפתח לאחר 5 שנים ומיועד להשקעה גדולה: לימודים, עסק, דיור. תחליט מראש לאיזו מטרה הוא מיועד — כך לא תתפתה להוציא אותו על דברים שוטפים.',
+   desc:'קיבלת מענק ופיקדון — זה הרגע לתכנן אותם בתבונה.',
+   calc:'grant',
    links:[]},
 
   {id:2, cat:'כסף', emoji:'🐷', title:'חיסכון לכל ילד — כסף שמחכה לך',
    desc:'מדינת ישראל חסכה עבורך כסף מגיל לידה ועד גיל 21 — בערך ₪10,000-20,000. ניתן למשוך אותו בגיל 21 או לבחור להמשיך לצבור. המלצה: השתמש בסכום הזה בתור הון ראשוני להשקעה, לא להוצאות שוטפות.',
+   calc:'child',
    links:[{text:'למשיכת חיסכון לכל ילד ←', url:'https://www.btl.gov.il/benefits/children/HisahoLayeled/Pages/MeshihaHisahon.aspx'}]},
 
   {id:3, cat:'בריאות', emoji:'💊', title:'קופת חולים — הביטוח של הגוף',
@@ -417,68 +422,72 @@ var STEPS = [
    links:[{text:'השוואת קופות חולים ←', url:'https://www.kupotguide.co.il/'}]},
 
   {id:4, cat:'כסף', emoji:'🏦', title:'חשבון בנק מסודר — תתמקח כמו מנכ"ל',
-   desc:'רוב הצעירים פשוט ממשיכים עם הבנק שהיו בו מהצבא ומשלמים עמלות בלי לדעת. טעות יקרה!\n\n<strong>✅ קודם כל — לבדוק שאתה לא משלם עמלות.</strong>\n\n<strong>📋 תעודת זהות בנקאית</strong>\nבאפליקציית הבנק יש מסמך שנקרא "תעודת זהות בנקאית". שם מופיעות בדיוק כל העמלות שאתה משלם. פתח אותה ובדוק מה גובים ממך — ואז התקשר לשירות לקוחות ובקש לא לשלם עמלות בכלל.\n\n<strong>🏦 בנקים ששווה לבחון אם רוצים לעבור:</strong>\n• <strong>ONE ZERO</strong> — בנק דיגיטלי, אפס עמלות, תיק השקעות מובנה. <a href="https://www.onezerobank.com/" target="_blank" style="color:#1A56A0">לפתיחת חשבון ←</a>\n• <strong>Pepper (פפר)</strong> — בנק דיגיטלי של לאומי, אפס עמלות, חוויית משתמש מעולה. <a href="https://www.pepper.co.il/#footer" target="_blank" style="color:#1A56A0">לפתיחת חשבון ←</a>\n• <strong>דיסקונט</strong> — שווה לבדוק מה הם מציעים לצעירים ולמשוחררים. <a href="https://www.discountbank.co.il/" target="_blank" style="color:#1A56A0">לאתר הבנק ←</a>',
-   tip:'💡 יש המון הטבות ומענקים לצעירים ולמשוחררים בכל מיני בנקים. שווה לבדוק מה כל אחד נותן ולעבור במידת הצורך — רק אם רוצים.',
-   links:[{text:'ONE ZERO — בנק דיגיטלי', url:'https://www.onezerobank.com/'},{text:'Pepper — בנק לאומי דיגיטלי', url:'https://www.pepper.co.il/#footer'},{text:'בנק דיסקונט', url:'https://www.discountbank.co.il/'}]},
+   desc:'<strong>📋 קודם כל — תעודת זהות בנקאית.</strong> היא נמצאת באפליקציית הבנק ומראה בדיוק אילו עמלות אתה משלם. אם גובים ממך — תתקשר ותבקש לא לשלם.',
+   calc:'bank',
+   inline:true,
+   links:[{text:'ONE ZERO', url:'https://www.onezerobank.com/'},{text:'Pepper', url:'https://www.pepper.co.il/#footer'},{text:'דיסקונט', url:'https://www.discountbank.co.il/'}]},
 
   {id:5, cat:'כסף', emoji:'💳', title:'כרטיסי אשראי — הטבות, הנחות וטיולים בחו"ל',
-   desc:'סוגי כרטיסי אשראי שכדאי לבחון:\n\n<strong>🎖️ כרטיס בהצדעה</strong> — מועדון הטבות מיוחד למשוחררים, טוב בעיקר בשביל מועדון ההטבות.\n\n<strong>🎒 מקס מוצ\'ילר</strong> — כרטיס לטיולים בחו"ל, עם 1% עמלת המרת מט"ח ו-1% עמלת משיכה מכספומט. כבר מעכשיו מומלץ להזמין אותו — בלי דמי כרטיס.\n\n<strong>✈️ מקס I NEED IT</strong> — 1% עמלת המרת מט"ח ו-3% עמלת משיכה. כרטיס משתלם לחו"ל.',
+   desc:'הכרטיס הנכון חוסך לך כסף בקניות, בחו"ל ובטיול הגדול.',
+   calc:'card',
    links:[{text:'כרטיס בהצדעה', url:'https://www.max.co.il/cards/behatsdaa'},{text:'מקס I NEED IT', url:'https://www.max.co.il/cards/i-need-it-executive'}]},
 
   {id:6, cat:'כסף', emoji:'🏛️', title:'סדר בפנסיה, ביטוחים, השתלמות ופיננסים',
-   desc:'<strong>💎 הדבר הזה שווה זהב.</strong> פנסיה, ביטוחים וקרן השתלמות הם הכסף הגדול שנבנה לך ברקע — ודמי ניהול גבוהים או ביטוחים כפולים אוכלים ממנו כל שנה בלי שתרגיש.\n\n<strong>🔍 מתחילים בבדיקה — לא עולה כלום:</strong>\n• <strong>הר הכסף</strong> — לאיתור כספים שאולי שכחת: חשבונות גמל, פנסיות ישנות וכספים אבודים\n• <strong>הר הביטוח</strong> — לראות את כל פוליסות הביטוח הרשומות על שמך ולגלות כפילויות\n\n<strong>🧮 ואז תראה כמה כל זה שווה:</strong> המחשבון למטה מראה מה קורה לכסף שלך עם הזמן — ומה המחיר של לחכות.',
-   calc:true,
-   links:[{text:'הר הכסף', url:'https://itur.mof.gov.il/'},{text:'הר הביטוח', url:'https://www.gov.il/he/departments/guides/insurance-mountain'},{text:'לייעוץ פיננסי דרכנו', url:'https://wa.me/972523960215?text=היי, אני מעוניין בייעוץ פיננסי'}]},
+   desc:'<strong>💎 הדבר הזה שווה זהב.</strong> שתי בדיקות חינמיות: הר הכסף (דמי ניהול וכספים שנשכחו) והר הביטוח (כפל ביטוחים).',
+   calc:'fees',
+   links:[{text:'לייעוץ פיננסי דרכנו', url:'https://wa.me/972523960215?text=היי, אני מעוניין בייעוץ פיננסי'}]},
 
   {id:7, cat:'כסף', emoji:'📈', title:'יצירת תוכנית השקעות אישית',
-   desc:'<strong>תוכנית השקעות והוראת קבע — זה אחד הדברים הכי משמעותיים שיש.</strong> בין אם זה לתיק מסחר עצמאי, לקופת גמל או לקופת חיסכון. כסף שיושב בעו"ש מפסיד ערך כל יום, ומי שבונה הרגל השקעה מוקדם — מרוויח מהזמן.\n\n<strong>🏆 אפשרויות לדוגמה:</strong>\n• <strong>קופת גמל להשקעה</strong> — פטורה ממס על רווחים עד גיל פרישה, גמישה\n• <strong>תיק מסחר עצמאי</strong> — להשקיע בעצמך בשוק ההון (מניות, קרנות מחקות)\n• <strong>קרן חירום</strong> — כסף נזיל ובטוח בצד, למקרה שצריך\n• ועוד\n\n<strong>🛠️ כלים מומלצים:</strong>\n• <strong>MyGamel.net</strong> — להשוואה בין קופות גמל\n• <strong>IBI</strong> — להשקעות בחו"ל ולתיק מסחר עצמאי',
-   links:[{text:'IBI — תיק מסחר עצמאי', url:'https://www.ibi.co.il/'},{text:'מיגמל.נט — השוואת קופות גמל', url:'https://www.mygamel.net/'}]},
+   desc:'<strong>תוכנית השקעות והוראת קבע — זה אחד הדברים הכי משמעותיים שיש.</strong>\n\n<strong>🏆 אפשרויות לדוגמה:</strong> קופת גמל להשקעה · תיק מסחר עצמאי · קרן חירום · ועוד',
+   calc:'invest',
+   links:[]},
 
   {id:8, cat:'כסף', emoji:'🛡️', title:'ביטוח לאומי — ראש שקט מחובות',
+   calc:'btl',
    desc:'מיד לאחר השחרור עליך לעדכן את המוסד לביטוח לאומי לגבי סטטוסך — שכיר, סטודנט, מטייל, עצמאי. אם לא תעדכן, תצבור חוב שריבית תנפח אותו. התשלום המינימלי כשאתה לא עובד הוא נמוך מאוד — אבל חובה לשלם.',
    tip:'💡 אל תחכה עם זה! ביטוח לאומי ממש קפדני על עדכון סטטוס ורטרואקטיבי.',
    links:[{text:'המוסד לביטוח לאומי', url:'https://www.btl.gov.il/Pages/default.aspx'}]},
 
-  {id:16, cat:'ניהול עצמי', emoji:'🔭', title:'חזון — לאן אתה הולך?', lock:'1000', widget:'vision',
-   desc:'לפני שרצים לעשות — עוצרים ושואלים: <strong>איך אני רוצה שהחיים שלי ייראו בעוד 5 שנים?</strong> קריירה, כסף, יחסים, מקום מגורים, תחושה כללית.\n\nמי שיש לו חזון ברור לא מתפזר — כל החלטה (עבודה, לימודים, השקעה, טיול) נבדקת מולו. כתוב בחופשיות, גם אם זה לא מושלם. תמיד אפשר לחדד.',
-   tip:'💡 חזון טוב נכתב בזמן הווה, כאילו כבר קרה: "אני עובד ב..., מרוויח..., גר ב...".',
-   links:[]},
-
-  {id:17, cat:'ניהול עצמי', emoji:'🗺️', title:'מפת דרכים — 3 השנים הקרובות', lock:'1000', widget:'roadmap',
-   desc:'חזון בלי תוכנית הוא חלום. מפרקים את 3 השנים לקוביות — <strong>מה אני רוצה להשיג בכל שנה</strong>. כתוב נקודות קצרות וברורות עם הדברים המשמעותיים ביותר שתרצה להשיג בכל שנה — כדי להכניס את עצמנו למסגרת בריאה.',
-   links:[]},
-
   {id:9, cat:'טיול', emoji:'✈️', title:'תכנון הטיול הגדול — לעשות סדר בתקופת השחרור',
-   desc:'הטיול הגדול הוא אחד הדברים הכי משמעותיים שתעשו — כנראה ה"קורס" הכי משתלם שתעברו בחיים. ויש דרך חכמה וטובה להתכונן אליו.\n\n<strong>🧳 המדריך המלא לטיול הגדול</strong> — כולל צ\'קליסט שמותאם לך אישית. כל מה שצריך במקום אחד, ויחסוך לך אלפי שקלים.\n\n<strong>🛍️ המטייל החכם</strong> — מטיילים שהקימו את החנות שהלוואי שהייתה להם לטיול הגדול. סוגרים הכל במקום אחד, בלי טעויות ובחצי מחיר.',
+   desc:'הטיול הגדול הוא כנראה ה"קורס" הכי משתלם שתעברו בחיים.\n\n<strong>🧳 המדריך המלא</strong> — צ\'קליסט שמותאם לך אישית.\n<strong>🛍️ המטייל החכם</strong> — כל הציוד במקום אחד, בלי טעויות ובחצי מחיר.',
+   calc:'trip',
    links:[{text:'המדריך המלא לטיול הגדול', url:'https://the-smart-traveller.com/guide.html'},{text:'המטייל החכם', url:'https://the-smart-traveller.com/'}]},
 
   {id:10, cat:'לימודים', emoji:'🎓', title:'לימודים — מלגות וקורסים לפסיכומטרי',
-   desc:'כמשוחרר יש לך גישה למגוון זכויות ומלגות שרוב האנשים לא מודעים אליהן בכלל. סכום המלגות שאפשר להגיע אליו יכול לנוע אפילו עד 4,000–5,000 ₪ בחודש — למי שמכיר את הזכויות שלו ונרשם מראש.\n\n<strong>📚 כלים ומשאבים:</strong>\n• <strong>לימודים בישראל</strong> — פורטל השוואת מוסדות לימוד, תוכניות ועלויות\n• <strong>מלגה פה</strong> — ריכוז מלגות במקום אחד\n• <strong>קמפוס IL</strong> — קורס הכנה לפסיכומטרי בחינם',
-   tip:'💡 מלגות לא מחכות — בדוק תאריכי הגשה מוקדם, הרבה נסגרות בתוך חודשים מהשחרור.',
+   desc:'כמשוחרר מגיעות לך מלגות וזכויות שרוב האנשים לא מכירים — צריך רק לדעת ולהירשם בזמן.',
+   calc:'study',
    links:[
      {text:'לימודים בישראל', url:'https://www.limudim.co.il/'},
      {text:'מלגה פה — ריכוז מלגות', url:'https://www.milgapo.co.il/'},
      {text:'קמפוס IL — הכנה לפסיכומטרי בחינם', url:'https://campus.gov.il/'},
-     {text:'זכויות למשתחרר', url:'https://www.hachvana.mod.gov.il/ConsultationAndDirection/PublicRights/Pages/default.aspx'},
      {text:'פסיכומטרי', url:''}
    ]},
 
   {id:12, cat:'קריירה', emoji:'💼', title:'מציאת עבודה שתקדם אותי — לא רק כסף',
-   desc:'<strong>הטעות הכי גדולה היא להיות בלי מטרה.</strong> יש מצב שנבחר לעבוד בשביל הכסף לשנה, ויש מצב שנעדיף ניסיון וצמיחה — ושתי הדרכים לגיטימיות.\n\nהדבר החשוב הוא לראות את האופציות הכי טובות שיש. יש עבודות שהן פשוט הרבה יותר שוות מהעבודות הרגילות, ולא כולם מכירים אותן — אנחנו דואגים שלא תפספסו.\n\n<strong>💰 וזה הרבה כסף כל חודש:</strong> ההבדל בין עבודה רגילה לעבודה שמקדמת אותך יכול להגיע ל-4,000–5,000 ₪ בחודש.',
+   desc:'<strong>הטעות הכי גדולה היא להיות בלי מטרה.</strong> יש עבודות שהן הרבה יותר שוות מהרגילות, ולא כולם מכירים אותן.',
+   calc:'salary',
    links:[{text:'לוח העבודות שלנו', url:'employment.html'}]},
+
+    {id:15, cat:'ניהול עצמי', emoji:'📊', title:'דוח מצב אישי — לעשות סדר כל כמה חודשים',
+   desc:'<strong>🤫 הנשק הסודי הוא התמדה.</strong> אנחנו לא יכולים להבטיח שתצליחו ישר — זה יהיה שקר. מה שכן אפשר: לעבוד קשה, לבדוק את עצמנו ולהמשיך להשתפר.\n\n<strong>✅ מה בודקים:</strong>\n• <strong>אישי</strong> — האם אני מתקדם לחזון שלי?\n• <strong>כלכלי</strong> — האם אני חוסך ומשקיע?\n• <strong>תעסוקתי</strong> — האם אני לומד ומתפתח?\n\n<strong>📅 תקבע דוח מצב קבוע ביומן:</strong> פעם בשבוע, פעם בחודש ופעם ברבעון.',
+   links:[]},
+
+  {id:14, cat:'ניהול עצמי', emoji:'⚠️', lock:'1000', title:'10 הטעויות הנפוצות שצעירים בני 20–30 משלמים עליהן ביוקר',
+   desc:'המשוחררים שמתקדמים הכי מהר הם אלה שלמדו מהטעויות של אחרים — לא מהטעויות שלהם. אלה הטעויות שגורמות לצעירים לאבד שנים יקרות:\n\n<strong>1.</strong> לא להשקיע מוקדם — ריבית דריבית עובדת נגדך כל שנה שמחכים\n<strong>2.</strong> לא לקבוע מטרה ל-3 שנים — ומתעוררים בגיל 25 בלי כיוון\n<strong>3.</strong> לא לנהל משא ומתן — על שכר, עמלות, שכר דירה\n<strong>4.</strong> לא לבדוק זכויות — ומפסידים אלפי שקלים שמגיעים\n<strong>5.</strong> לקחת עבודה רק בשביל כסף — בלי לחשוב על הצמיחה המקצועית\n<strong>6.</strong> לא לבנות רשת קשרים — בעוד שרוב ההזדמנויות מגיעות דרך אנשים\n<strong>7.</strong> לא לקבוע תאריך טיסה — ולדחות את הטיול הגדול לנצח\n<strong>8.</strong> לא להשקיע בעצמי — קורסים, ספרים, חוויות שמשנות פרספקטיבה\n<strong>9.</strong> לא לסדר ביטוח לאומי בזמן — ולהתעורר עם חוב\n<strong>10.</strong> לא לדעת להגיד לא — ולבזבז זמן על דברים שלא מקדמים אותך',
+   tip:'💡 כל אחת מהטעויות האלה עולה כסף, זמן או שניהם. הקדם תרופה למכה.',
+   links:[]},
 
   {id:13, cat:'קריירה', emoji:'📄', title:'בניית קורות חיים — השיווק שלך', lock:'1000', widget:'cv',
    desc:'קורות חיים הם הכרטיס הראשון שלך — לרוב יש לך כמה שניות להרשים. כמה כללים שעובדים:\n\n• <strong>עמוד אחד</strong> — קצר, ברור וקל לסריקה\n• <strong>תרגם את הצבא לשפה אזרחית</strong> — "קמ"ן" הופך ל"מנהל פרויקטים בצוות של 30 אנשים"\n• <strong>התאם את קורות החיים למקום העבודה</strong> — שנה את הכותרת וההדגשים לפי מה שמחפשים. מי שמתאים את עצמו למשרה, נראה כמו המועמד שחיפשו\n• <strong>הוסף תמונה</strong> — מומלץ, ברורה ומקצועית\n• <strong>שלח כ-PDF</strong> עם שם קובץ ברור\n\nבנינו לך מחולל שעושה את כל זה בשבילך — בחינם ובלי הרשמה 👇',
    links:[]},
 
-  {id:14, cat:'ניהול עצמי', emoji:'⚠️', title:'10 הטעויות ששיפרו לך את החיים',
-   desc:'המשוחררים שמתקדמים הכי מהר הם אלה שלמדו מהטעויות של אחרים — לא מהטעויות שלהם. 10 הטעויות הנפוצות ביותר שגורמות לצעירים לאבד שנים יקרות:\n\n<strong>1.</strong> לא להשקיע מוקדם — ריבית דריבית עובדת נגדך כל שנה שמחכים\n<strong>2.</strong> לא לקבוע מטרה ל-3 שנים — ומתעוררים בגיל 25 בלי כיוון\n<strong>3.</strong> לא לנהל משא ומתן — על שכר, עמלות, שכר דירה\n<strong>4.</strong> לא לבדוק זכויות — ומפסידים אלפי שקלים שמגיעים\n<strong>5.</strong> לקחת עבודה רק בשביל כסף — בלי לחשוב על הצמיחה המקצועית\n<strong>6.</strong> לא לבנות רשת קשרים — בעוד שרוב ההזדמנויות מגיעות דרך אנשים\n<strong>7.</strong> לא לקבוע תאריך טיסה — ולדחות את הטיול הגדול לנצח\n<strong>8.</strong> לא להשקיע בעצמי — קורסים, ספרים, חוויות שמשנות פרספקטיבה\n<strong>9.</strong> לא לסדר ביטוח לאומי בזמן — ולהתעורר עם חוב\n<strong>10.</strong> לא לדעת להגיד לא — ולבזבז זמן על דברים שלא מקדמים אותך',
-   tip:'💡 כל אחת מהטעויות האלה עולה כסף, זמן או שניהם. הקדם תרופה למכה.',
+  {id:16, cat:'ניהול עצמי', emoji:'🔭', title:'חזון — לאן אתה הולך?', lock:'1000', widget:'vision',
+   desc:'לפני שרצים לעשות — עוצרים ושואלים: <strong>איך אני רוצה שהחיים שלי ייראו בעוד 5 שנים?</strong> התייחס לשלושה תחומים:\n• <strong>אישי</strong> — יחסים, מקום מגורים, תחושה כללית\n• <strong>כלכלי</strong> — הכנסה, חיסכון, השקעות\n• <strong>תעסוקתי</strong> — עבודה, לימודים, קריירה\n\nמי שיש לו חזון ברור לא מתפזר — כל החלטה (עבודה, לימודים, השקעה, טיול) נבדקת מולו. כתוב בחופשיות, גם אם זה לא מושלם. תמיד אפשר לחדד.\n\n<strong>✨ עצם הכתיבה כבר מקרבת אותך למטרה</strong> — כי מתחילים להתעסק בה.',
+   tip:'💡 חזון טוב נכתב בזמן הווה, כאילו כבר קרה: "אני עובד ב..., מרוויח..., גר ב...".',
    links:[]},
 
-  {id:15, cat:'ניהול עצמי', emoji:'📊', title:'דוח מצב אישי — לעשות סדר כל כמה חודשים',
-   desc:'כל כמה חודשים עצור ושאל את עצמך: האם אני מתקדם?\n\n<strong>✅ מה לבדוק בדוח המצב:</strong>\n• כסף — האם אני חוסך ומשקיע? האם ביטוח לאומי מסודר?\n• קריירה — האם אני לומד ומתפתח? האם השכר עלה?\n• מטרות — האם קבעתי תאריך לטיול? האם יש לי תוכנית ל-3 שנים?\n• ביורוקרטיה — האם כל הדברים ברשימה הזו עשויים?\n\nדוח מצב עם עצמך אחת לרבעון חוסך לך שנים של סחרור.',
-   tip:'💡 קבע תזכורת ביומן: "דוח מצב" — פעם ב-3 חודשים. 30 דקות שמשנות כיוון.',
+  {id:17, cat:'ניהול עצמי', emoji:'🗺️', title:'מפת דרכים — 3 השנים הקרובות', lock:'1000', widget:'roadmap',
+   desc:'חזון בלי תוכנית הוא חלום. מפרקים את 3 השנים לקוביות — <strong>מה אני רוצה להשיג בכל שנה</strong>. כתוב נקודות קצרות וברורות עם הדברים המשמעותיים ביותר שתרצה להשיג בכל שנה — כדי להכניס את עצמנו למסגרת בריאה.',
    links:[]},
 
   {id:18, cat:'ניהול עצמי', emoji:'🎁', title:'ההצעה שלנו', lock:'1001', lockTitle:'השלב האחרון נעול', widget:'offer',
@@ -528,33 +537,19 @@ function toggleOpen(id) {
 }
 
 function buildCalc(id) {
-  var inp = 'width:100%;padding:10px 12px;border:1.5px solid #CBD5E1;border-radius:10px;font-family:inherit;font-size:.95rem;text-align:right;box-sizing:border-box';
-  function field(key, label, val, step) {
-    return '<label style="display:block;font-size:.78rem;font-weight:700;color:#475569">' + label +
-      '<input id="calc-' + key + '-' + id + '" type="number" inputmode="decimal" min="0" step="' + step + '" value="' + val + '" oninput="calcRun(' + id + ')" style="' + inp + ';margin-top:4px;font-weight:600;color:#0F172A"></label>';
-  }
-  var h = 'font-weight:800;font-size:.88rem;color:#0F172A;margin:14px 0 8px';
-  return '<div style="margin-top:16px;background:linear-gradient(160deg,#F5F8FF,#EAF1FD);border:1.5px solid rgba(26,86,160,.25);border-radius:16px;padding:18px">' +
-    '<div style="font-weight:900;font-size:1.05rem;color:#1A56A0;margin-bottom:4px">🧮 מחשבון ריבית דריבית — כמה יהיה לך בפנסיה?</div>' +
-    '<div style="font-size:.82rem;color:#64748B;margin-bottom:4px">תשחק עם המספרים ותראה מה קורה לכסף כשנותנים לו זמן.</div>' +
-    '<div style="' + h + '">💰 סכום התחלתי — מה יש לך היום?</div>' +
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-      field('g', 'מענק שחרור (₪)', 10000, 1000) +
-      field('c', 'עו"ש (₪)', 0, 1000) +
-      field('k', 'חיסכון לכל ילד (₪)', 0, 1000) +
-      field('s', 'חסכונות (₪)', 0, 1000) +
-      field('v', 'השקעות (₪)', 0, 1000) +
-      '<div id="calc-total-' + id + '" style="display:flex;flex-direction:column;justify-content:flex-end;background:#fff;border:1.5px solid rgba(26,86,160,.25);border-radius:10px;padding:8px 12px;text-align:center"></div>' +
-    '</div>' +
-    '<div style="' + h + '">📅 הפקדה, תשואה וגיל</div>' +
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-      field('monthly', 'הפקדה חודשית (₪)', 500, 100) +
-      field('rate', 'תשואה שנתית (%)', 7, 0.5) +
-      field('age', 'הגיל שלי היום', 21, 1) +
-      field('ret', 'גיל פרישה', 67, 1) +
-    '</div>' +
-    '<div id="calc-out-' + id + '" style="margin-top:14px"></div>' +
-  '</div>';
+  var g = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end';
+  var h = 'font-weight:900;font-size:.92rem;color:#0F172A;margin:14px 0 6px';
+  var a = function(url, t) { return '<a href="' + url + '" target="_blank" rel="noopener" style="color:#1A56A0;font-weight:800">' + t + '</a>'; };
+  return cShell('💰 כמה אתה שווה היום?', 'קודם מכניסים את הנתונים. את ההדמיה לפנסיה נעשה בסוף.',
+    '<div style="' + g + ';grid-template-columns:1fr 1fr 1fr">' + cField(id, '', 'c', 'עו"ש (₪)', 0, 1000) + cField(id, '', 's', 'חסכונות (₪)', 0, 1000) + cField(id, '', 'v', 'השקעות אחרות (₪)', 0, 1000) + '</div>' +
+    '<div style="' + h + '">🏦 קופת גמל להשקעה</div>' +
+    cField(id, '', 'gemel', 'סכום (₪)', 0, 1000) +
+    '<div style="' + g + ';margin:6px 14px 0 0;font-size:.9em">' + cField(id, '', 'feeg', 'דמי ניהול מהצבירה (%)', 0.8, 0.1) + cField(id, '', 'gdep', 'דמי ניהול מהפקדה (%)', 0, 0.5) + '</div>' +
+    '<div style="' + h + '">📈 תיק מסחר עצמאי</div>' +
+    '<div style="' + g + '">' + cField(id, '', 'self', 'סכום (₪)', 0, 1000) + cField(id, '', 'feehi', 'דמי ניהול (%)', 1, 0.1) +
+      cField(id, '', 'buyhi', 'קנייה/מכירה (₪)', 40, 5) + cField(id, '', 'fxhi', 'המרת מט"ח (%)', 0.5, 0.1) + '</div>' +
+    '<div style="font-size:.9rem;margin-top:14px">' + a('https://www.mygamel.net/', 'MyGamel.net') + ' — השוואת פיננסים · ' + a('https://www.ibi.co.il/', 'IBI') + ' — מסחר עצמאי</div>' +
+    '<div id="calc-save-' + id + '" style="margin-top:12px"></div>', id);
 }
 
 function calcFV(init, monthly, rate, years) {
@@ -566,40 +561,363 @@ function calcFV(init, monthly, rate, years) {
 }
 
 function calcRun(id) {
-  function val(k) { return Math.max(0, parseFloat(document.getElementById('calc-' + k + '-' + id).value) || 0); }
-  var fmt = function(x) { return '₪' + Math.round(x).toLocaleString('he-IL'); };
-  var init = val('g') + val('c') + val('k') + val('s') + val('v');
-  var monthly = val('monthly'), rate = val('rate'), age = val('age'), ret = Math.min(val('ret'), 100);
-  var years = ret - age;
-  document.getElementById('calc-total-' + id).innerHTML =
-    '<div style="font-size:.72rem;font-weight:700;color:#64748B">סך הכל סכום התחלתי</div>' +
-    '<div style="font-size:1.1rem;font-weight:900;color:#1A56A0">' + fmt(init) + '</div>';
-  var out = document.getElementById('calc-out-' + id);
-  if (years <= 0) {
-    out.innerHTML = '<div style="text-align:center;color:#DC2626;font-weight:700;font-size:.85rem">גיל הפרישה צריך להיות גבוה מהגיל שלך היום</div>';
-    return;
-  }
-  var total = calcFV(init, monthly, rate, years);
-  var deposited = init + monthly * Math.round(years * 12);
-  var profit = total - deposited;
-  var html =
-    '<div style="background:#1A56A0;color:#fff;border-radius:14px;padding:16px;text-align:center">' +
-      '<div style="font-size:.8rem;opacity:.85">בגיל ' + ret + ' (בעוד ' + years + ' שנים) יהיה לך</div>' +
-      '<div style="font-size:1.9rem;font-weight:900;line-height:1.2;margin:2px 0">' + fmt(total) + '</div>' +
-      '<div style="font-size:.82rem;opacity:.9">הפקדת ' + fmt(deposited) + ' · הריבית עבדה בשבילך <strong>' + fmt(profit) + '</strong></div>' +
+  var init = cVal(1, 'grant') + cVal(1, 'dep') + cVal(2, 'kid') + cVal(id, 'c') + cVal(id, 's') + cVal(id, 'v');
+  savSet('worth', init);
+  cOut(id, cTotal('כולל מענק, פיקדון וחיסכון לכל ילד', init + cVal(id, 'gemel') + cVal(id, 'self')));
+  var bal = cVal(id, 'gemel') + cVal(id, 'self'), monthly = cGet('calc-monthly-18', 0) + cGet('calc-mgemel-18', 0), rate = cGet('calc-rate-18', 7), years = lifeYears();
+  var fee = bal ? (cVal(id, 'gemel') * cVal(id, 'feeg') + cVal(id, 'self') * cVal(id, 'feehi')) / bal : (cVal(id, 'feeg') + cVal(id, 'feehi')) / 2;
+  var mgmt = Math.max(0, calcFV(bal, monthly, Math.max(0, rate - 0.3), years) - calcFV(bal, monthly, Math.max(0, rate - fee), years));
+  mgmt += calcFV(0, cGet('calc-mgemel-18', 0) * cVal(id, 'gdep') / 100, rate, years);
+  var trade = Math.max(0, cVal(id, 'buyhi') - 5) * 12 * years;
+  var fxs = monthly * Math.max(0, cVal(id, 'fxhi') - 0.1) / 100 * 12 * years;
+  savSet('track', mgmt + trade + fxs);
+  var gift = !cVal(id, 'gemel') || !cVal(id, 'self');
+  savSet('gift', gift ? 400 : 0);
+  document.getElementById('calc-save-' + id).innerHTML = cBox('💸 כמה תחסוך אם תעבור',
+      cRow('דמי ניהול', cFmt(mgmt)) + cRow('עמלות קנייה ומכירה', cFmt(trade)) + cRow('עמלות המרת מט"ח', cFmt(fxs)) + cRow('סך הכל עד הפנסיה', cFmt(mgmt + trade + fxs), true)) +
+    '<div style="font-size:.72rem;color:#94A3B8;margin-top:4px">לעומת 0.3% דמי ניהול, ₪5 לפעולה ו-0.1% המרה, לפי פעולה אחת בחודש.</div>' +
+    (gift ? '<div style="margin-top:8px">' + cTotal('🎁 פותח חשבון השקעות? מתנת הצטרפות', '₪200–600') + '</div>' : '');
+}
+
+function cShell(title, sub, inner, id) {
+  return '<div style="margin-top:16px;background:linear-gradient(160deg,#F5F8FF,#EAF1FD);border:1.5px solid rgba(26,86,160,.25);border-radius:16px;padding:18px">' +
+    '<div style="font-weight:900;font-size:1.05rem;color:#1A56A0;margin-bottom:4px">' + title + '</div>' +
+    '<div style="font-size:.82rem;color:#64748B;margin-bottom:12px">' + sub + '</div>' + inner +
+    '<div id="calc-out-' + id + '" style="margin-top:14px"></div></div>';
+}
+var C_LBL = 'display:block;font-size:.78rem;font-weight:700;color:#475569';
+var C_INP = 'width:100%;padding:10px 12px;border:1.5px solid #CBD5E1;border-radius:10px;font-family:inherit;font-size:.95rem;text-align:right;box-sizing:border-box;margin-top:4px;font-weight:600;color:#0F172A;background:#fff';
+var C_PRE = ['fee', 'mine', 'mdep', 'hfee', 'hdep', 'feeg', 'gdep', 'feehi', 'buyhi', 'fxhi', 'rate', 'age', 'ret'];
+function cField(id, fn, key, label, val, step) {
+  return '<label style="' + C_LBL + '">' + label + '<input id="calc-' + key + '-' + id + '" type="number" inputmode="decimal" min="0" step="' + step + '" ' + (C_PRE.indexOf(key) > -1 ? 'value' : 'placeholder') + '="' + val + '" oninput="rerunAll()" style="' + C_INP + '"></label>';
+}
+// שדה מספר עם חצים קטנים (גיל / גיל פרישה)
+function cStep(id, key, label, val) {
+  var inp = 'calc-' + key + '-' + id;
+  var btn = function(d, sign) {
+    return '<button type="button" aria-label="' + label + ' ' + sign + '" onclick="stepField(\'' + inp + '\',' + d + ')" style="flex:1;width:34px;border:1.5px solid #CBD5E1;background:#F5F8FF;color:#1A56A0;border-radius:7px;font-size:.6rem;line-height:1;cursor:pointer;padding:0">' + sign + '</button>';
+  };
+  return '<div style="' + C_LBL + '">' + label + '<div style="display:flex;gap:4px;align-items:stretch;direction:rtl">' +
+    '<input id="' + inp + '" aria-label="' + label + '" type="number" inputmode="numeric" min="0" step="1" value="' + val + '" oninput="rerunAll()" style="' + C_INP + ';min-width:0">' +
+    '<div style="display:flex;flex-direction:column;gap:2px;margin-top:4px">' + btn(1, '▲') + btn(-1, '▼') + '</div></div></div>';
+}
+function stepField(inputId, d) {
+  var el = document.getElementById(inputId);
+  el.value = Math.min(100, Math.max(0, (parseFloat(el.value) || 0) + d));
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function cSel(id, key, label, opts, val) {
+  return '<label style="' + C_LBL + '">' + label + '<select id="calc-' + key + '-' + id + '" onchange="rerunAll()" style="' + C_INP + '">' +
+    opts.map(function(o) { return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+}
+function cRange(id, key, label, min, max, step, val) {
+  return '<label style="' + C_LBL + '">' + label + ': <span id="calc-' + key + 'v-' + id + '" style="color:#1A56A0;font-weight:900"></span>' +
+    '<input id="calc-' + key + '-' + id + '" type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" oninput="rerunAll()" style="width:100%;margin-top:8px;accent-color:#1A56A0"></label>';
+}
+function cRV(id, key, text) { var el = document.getElementById('calc-' + key + 'v-' + id); if (el) el.textContent = text; }
+function cVal(id, k) { var el = document.getElementById('calc-' + k + '-' + id); return el ? Math.max(0, parseFloat(el.value) || 0) : 0; }
+function cFmt(x) { return '₪' + Math.round(x).toLocaleString('he-IL'); }
+function cRow(label, value, last) {
+  return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;' + (last ? 'font-weight:900;font-size:.98rem' : 'border-bottom:1px dashed #FCA5A5') + '"><span>' + label + '</span><span>' + value + '</span></div>';
+}
+function cBox(title, rows) {
+  return '<div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:14px;padding:12px 16px;font-size:.88rem;color:#7F1D1D;line-height:1.6"><div style="font-weight:900;margin-bottom:4px">' + title + '</div>' + rows + '</div>';
+}
+function cOut(id, html) { document.getElementById('calc-out-' + id).innerHTML = html; }
+function cTotal(label, v) {
+  return '<div style="background:#1A56A0;color:#fff;border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;gap:8px;font-size:.95rem"><span>' + label + '</span><strong>' + (typeof v === 'number' ? cFmt(v) : v) + '</strong></div>';
+}
+var TOPQ = { trip: ['trip', 'אתה רוצה לעשות טיול גדול?'], study: ['study', 'אתה רוצה ללמוד?'], salary: ['work', 'אתה רוצה לעבוד?'] };
+function topQ(s) {
+  var q = TOPQ[s.calc];
+  return q ? '<div style="max-width:260px;margin:12px 0">' + cSel(s.id, q[0], q[1], [['1', 'כן'], ['0', 'לא']], '1') + '</div>' : '';
+}
+function cGet(key, def) {
+  var el = document.getElementById(key), v;
+  if (el) v = el.value;
+  else { try { v = JSON.parse(localStorage.getItem('hahizd_calcin') || '{}')[key]; } catch (e) {} }
+  return v === undefined ? def : Math.max(0, parseFloat(v) || 0);
+}
+function lifeYears() { return Math.max(1, (cGet('calc-ret-18', 67) || 67) - (cGet('calc-age-18', 21) || 21)); }
+
+// שלב 1 — מענק ופיקדון
+function buildGrantCalc(id) {
+  var h = 'font-weight:900;font-size:.95rem;color:#0F172A;margin:0 0 4px';
+  var p = 'font-size:.82rem;color:#64748B;margin-bottom:6px';
+  return cShell('🎁 כמה מגיע לך?', '',
+    '<div style="' + h + '">💰 המענק — אשקיע אותו ישר</div><div style="' + p + '">לחשבון השקעות, ולא לגעת בו.</div>' + cField(id, '', 'grant', 'המענק שלי (₪)', 10000, 500) +
+    '<div style="' + h + ';margin-top:16px">🏦 הפיקדון — לתכנן מראש</div><div style="' + p + '">לימודים, עסק או דיור — להחליט מראש לאן הוא הולך.</div>' + cField(id, '', 'dep', 'הפיקדון שלי (₪)', 0, 500), id);
+}
+function grantRun(id) {
+  var t = cVal(id, 'grant') + cVal(id, 'dep');
+  cOut(id, '<div style="background:#1A56A0;color:#fff;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;font-size:1rem"><span>סך הכל מענק ופיקדון</span><strong>' + cFmt(t) + '</strong></div>');
+}
+
+// שלב 2 — חיסכון לכל ילד
+function buildChildCalc(id) {
+  return cShell('🐷 כמה חסכו עבורך?', 'היכנס לאתר ביטוח לאומי, בדוק כמה נצבר ורשום כאן.',
+    '<div style="max-width:260px">' + cField(id, '', 'kid', 'החיסכון שלי (₪)', 0, 500) + '</div>', id);
+}
+function childRun(id) {
+  cOut(id, '<div style="background:#1A56A0;color:#fff;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;font-size:1rem"><span>סך החיסכון</span><strong>' + cFmt(cVal(id, 'kid')) + '</strong></div>');
+}
+
+// שלב 4 — עמלות בנק
+function buildBankCalc(id) {
+  return cShell('🏦 כמה זה עולה לך?', '',
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+      cSel(id, 'checked', 'בדקתי את העמלות שלי?', [['0', 'עוד לא'], ['1', 'כן, בדקתי']], '0') + cField(id, '', 'fee', 'עמלות בחודש (₪)', 30, 5) + '</div>' +
+    '<div id="calc-loss-' + id + '" style="margin-top:10px"></div>' +
+    '<div style="font-weight:800;font-size:.9rem;color:#0F172A;margin:14px 0 6px">🎁 יש בנקים שנותנים מענק של ₪1,000–2,000 למי שעובר</div>' +
+    cSel(id, 'newbank', 'אני חושב לעבור בנק?', [['0', 'לא'], ['1', 'כן, ל-ONE ZERO'], ['2', 'כן, ל-Pepper'], ['3', 'כן, לדיסקונט']], '0') +
+    '<div style="margin-top:10px">' + cRange(id, 'bonus', 'המענק', 1000, 2000, 100, 1500) + '</div>', id);
+}
+function bankRun(id) {
+  var fee = cVal(id, 'fee'), ly = lifeYears(), checked = cVal(id, 'checked') === 1, move = cVal(id, 'newbank') > 0, bonus = cVal(id, 'bonus');
+  cRV(id, 'bonus', cFmt(bonus));
+  document.getElementById('calc-loss-' + id).innerHTML = checked ? '' :
+    cBox('💸 כמה אתה מפסיד בממוצע', cRow('בחודש', cFmt(fee)) + cRow('בשנה', cFmt(fee * 12)) + cRow('בכל החיים', cFmt(fee * 12 * ly), true));
+  savSet('bank', checked ? 0 : fee * 12 * ly);
+  savSet('bonus', move ? bonus : 0);
+  cOut(id, move ? cTotal('מענק מעבר בנק', bonus) : '');
+}
+
+// שלב 5 — כרטיס אשראי
+function buildCardCalc(id) {
+  var h = 'font-weight:800;font-size:.9rem;color:#0F172A;margin:14px 0 6px';
+  return cShell('💳 כמה תחסוך על אשראי?', '',
+    '<div style="' + h + '">🎖️ מועדונים והנחות — כרטיס בהצדעה</div>' + cRange(id, 'shop', 'כמה אני מוציא על שופינג בשנה', 0, 30000, 500, 6000) +
+    '<div style="' + h + '">✈️ כרטיסים לחו"ל — מקס מוצ\'ילר ו-I NEED IT</div>' + cRange(id, 'fx', 'כמה אני קונה מחו"ל בחודש', 0, 3000, 100, 500) +
+    '<div style="margin-top:8px">' + cRange(id, 'months', 'כמה זמן הטיול הגדול', 1, 12, 1, 4) + '</div>', id);
+}
+function cardRun(id) {
+  var shop = cVal(id, 'shop'), fx = cVal(id, 'fx'), months = cVal(id, 'months'), trip = cVal(9, 'trip') === 1;
+  cRV(id, 'shop', cFmt(shop)); cRV(id, 'fx', cFmt(fx)); cRV(id, 'months', months + (months === 1 ? ' חודש' : ' חודשים'));
+  var a = shop * 0.2, b = fx * 12 * 0.02, t = trip ? months * 8000 * 0.02 : 0;
+  savSet('card', a + b + t);
+  cOut(id, cBox('💰 כמה חסכת',
+    cRow('הנחות על שופינג (20%)', cFmt(a)) + cRow('קניות מחו"ל, בשנה', cFmt(b)) +
+    cRow(trip ? 'בטיול (לפי ₪8,000 בחודש)' : 'בטיול (לא הולך)', cFmt(t)) + cRow('סך הכל', cFmt(a + b + t), true)));
+}
+// שלב 9 — טיול גדול
+function buildTripCalc(id) { return '<div id="calc-out-' + id + '" style="margin-top:12px"></div>'; }
+function tripRun(id) {
+  cOut(id, cVal(id, 'trip') === 1 ? '<div style="margin-bottom:12px">' + cTotal('המדריך המלא חוסך בממוצע', '₪2,000–4,000') + '</div>' : '');
+}
+
+// שלב 6 — דמי ניהול
+function buildFeeCalc(id) {
+  var h = 'font-weight:900;font-size:.92rem;color:#0F172A;margin:6px 0';
+  var g = 'display:grid;grid-template-columns:1fr 1fr;gap:8px';
+  var a = function(url, t) { return ' <a href="' + url + '" target="_blank" rel="noopener" style="color:#1A56A0;font-size:.8rem">' + t + ' ←</a>'; };
+  return cShell('🔍 מה יש לך, וכמה זה עולה לך', 'רשום את הנתונים שלך.',
+    '<div style="' + h + '">💰 הר הכסף' + a('https://itur.mof.gov.il/', 'לבדיקה') + '</div>' +
+    cField(id, '', 'pen', 'כמה יש בקרן פנסיה (₪)', 0, 1000) +
+    '<div style="' + g + ';margin:6px 14px 0 0;font-size:.9em">' + cField(id, '', 'mine', 'דמי ניהול מהצבירה (%)', 0.3, 0.1) + cField(id, '', 'mdep', 'דמי ניהול מהפקדה (%)', 3, 0.5) + '</div>' +
+    '<div style="margin-top:12px">' + cField(id, '', 'hish', 'כמה יש בקרן השתלמות (₪)', 0, 1000) + '</div>' +
+    '<div style="' + g + ';margin:6px 14px 0 0;font-size:.9em">' + cField(id, '', 'hfee', 'דמי ניהול מהצבירה (%)', 0.7, 0.1) + cField(id, '', 'hdep', 'דמי ניהול מהפקדה (%)', 0, 0.5) + '</div>' +
+    '<div id="calc-fee-' + id + '" style="margin-top:10px"></div>' +
+    '<div style="' + h + ';margin-top:16px">🛡️ הר הביטוח' + a('https://www.gov.il/he/departments/guides/insurance-mountain', 'לבדיקה') + '</div>' +
+    cSel(id, 'insur', 'אתה יודע אילו ביטוחים יש לך?', [['0', 'לא'], ['1', 'כן, בדקתי ואין כפל']], '0'), id);
+}
+function feeRun(id) {
+  var yrs = lifeYears(), unknown = cVal(id, 'insur') !== 1;
+  var pen = cVal(id, 'pen'), hish = cVal(id, 'hish');
+  var penLoss = Math.max(0, calcFV(pen, 985, 5.85, yrs) - calcFV(pen, 1000 * (1 - Math.min(100, cVal(id, 'mdep')) / 100), Math.max(0, 6 - cVal(id, 'mine')), yrs));
+  var mh = cGet('calc-mhish-18', 0);
+  var hishLoss = Math.max(0, calcFV(hish, mh, 5.5, yrs) - calcFV(hish, mh * (1 - Math.min(100, cVal(id, 'hdep')) / 100), Math.max(0, 6 - cVal(id, 'hfee')), yrs));
+  var diff = penLoss + hishLoss;
+  savSet('fees', diff);
+  savSet('insur', unknown ? 2400 * yrs : 0);
+  document.getElementById('calc-fee-' + id).innerHTML = cBox('⏳ כמה דמי הניהול לוקחים עד הפנסיה', cRow('ההפסד שלך', '−' + cFmt(diff), true)) +
+    '<div style="font-size:.72rem;color:#94A3B8;margin-top:4px">לפי הפקדה של ₪1,000 בחודש, תשואה 6%, מול 0.15% מהצבירה ו-1.5% מהפקדה בפנסיה, ו-0.5% בהשתלמות.</div>';
+  cOut(id, unknown ? cBox('⚠️ כפל ביטוחים — יכול להיות לך עד', cRow('בחודש', '₪200') + cRow('בכל החיים (' + yrs + ' שנים)', cFmt(2400 * yrs), true)) : '');
+}
+
+// שלב 10 — לימודים ומלגות
+function buildStudyCalc(id) {
+  return '<div id="calc-wrap-' + id + '">' + cShell('🎓 כמה אפשר לקבל?', 'הזז את המד.',
+    cRange(id, 'schol', 'מלגה בחודש', 1000, 5000, 250, 3500), id) + '</div>';
+}
+function studyRun(id) {
+  var s = cVal(id, 'schol'), yes = cVal(id, 'study') === 1;
+  cRV(id, 'schol', cFmt(s));
+  document.getElementById('calc-wrap-' + id).style.display = yes ? '' : 'none';
+  savSet('study', yes ? s * 30 : 0);
+  cOut(id, cTotal('ב-3 שנות לימוד', s * 30) + '<div style="font-size:.74rem;color:#64748B;margin-top:4px">לפי 10 חודשי לימוד בשנה.</div>');
+}
+// שלב 12 — עבודה
+function buildSalaryCalc(id) {
+  return '<div id="calc-wrap-' + id + '">' + cShell('💼 כמה שווה לבחור נכון?', '',
+    '<div style="max-width:260px">' + cField(id, '', 'base', 'המשכורת שלי היום (או ממוצעת)', 7500, 500) + '</div>' +
+    '<div style="margin-top:10px">' + cRange(id, 'better', 'בעבודה שתקדם אותי', 8000, 16000, 500, 12000) + '</div>' +
+    '<div style="margin-top:10px">' + cRange(id, 'jyrs', 'כמה זמן אעבוד בה', 1, 5, 1, 3) + '</div>', id) + '</div>';
+}
+function salaryRun(id) {
+  var base = cVal(id, 'base'), better = cVal(id, 'better'), y = cVal(id, 'jyrs'), gap = base ? Math.max(0, better - base) : 0, yes = cVal(id, 'work') === 1;
+  cRV(id, 'better', cFmt(better)); cRV(id, 'jyrs', y + (y === 1 ? ' שנה' : ' שנים'));
+  document.getElementById('calc-wrap-' + id).style.display = yes ? '' : 'none';
+  savSet('salary', yes ? gap * 12 * y : 0);
+  cOut(id, cBox('💰 ההפרש', cRow('בחודש', cFmt(gap)) + cRow(y === 1 ? 'בשנה' : 'ב-' + y + ' שנים', cFmt(gap * 12 * y), true)));
+}
+
+// שלב 8 — ביטוח לאומי
+function buildBtlCalc(id) {
+  return '<div style="margin-top:14px;max-width:320px">' + cSel(id, 'btl', 'הסדרתי את הסטטוס בביטוח לאומי כשהשתחררתי?', [['0', 'לא'], ['1', 'כן']], '0') + '</div><div id="calc-out-' + id + '" style="margin-top:10px"></div>';
+}
+function btlRun(id) {
+  cOut(id, cVal(id, 'btl') === 1 ? '<div style="color:#059669;font-weight:800;font-size:.9rem">✓ מעולה, אתה מסודר</div>'
+    : '<div style="display:flex;justify-content:space-between;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:10px;padding:7px 12px;font-size:.84rem;font-weight:800;color:#7F1D1D"><span>⚠️ קנסות אפשריים</span><span>₪500–1,500</span></div>');
+  savSet('btl', cVal(id, 'btl') === 1 ? 0 : 1000);
+}
+var CALCS = { btl: [buildBtlCalc, btlRun], invest: [buildCalc, calcRun], bank: [buildBankCalc, bankRun], fees: [buildFeeCalc, feeRun], salary: [buildSalaryCalc, salaryRun], card: [buildCardCalc, cardRun], grant: [buildGrantCalc, grantRun], child: [buildChildCalc, childRun], study: [buildStudyCalc, studyRun], trip: [buildTripCalc, tripRun] };
+
+function rerunAll() {
+  STEPS.forEach(function(s) { if (s.calc && document.getElementById('calc-out-' + s.id)) CALCS[s.calc][1](s.id); });
+}
+
+var SAV_KEY = 'hahizd_sav', CIN_KEY = 'hahizd_calcin';
+function savGet() { try { return JSON.parse(localStorage.getItem(SAV_KEY) || '{}'); } catch (e) { return {}; } }
+function savSet(k, v) {
+  var s = savGet(); s[k] = Math.round(v); localStorage.setItem(SAV_KEY, JSON.stringify(s));
+  renderSavings();
+}
+function restoreCalcInputs() {
+  var m; try { m = JSON.parse(localStorage.getItem(CIN_KEY) || '{}'); } catch (e) { m = {}; }
+  Object.keys(m).forEach(function(id) { var el = document.getElementById(id); if (el && !el.readOnly && !(m[id] === '' && el.defaultValue !== '')) el.value = m[id]; });
+}
+function saveCalcInput(e) {
+  var t = e.target;
+  if (!t || !t.id || t.id.indexOf('calc-') !== 0 || (t.tagName !== 'INPUT' && t.tagName !== 'SELECT') || t.readOnly) return;
+  var m; try { m = JSON.parse(localStorage.getItem(CIN_KEY) || '{}'); } catch (x) { m = {}; }
+  m[t.id] = t.value; localStorage.setItem(CIN_KEY, JSON.stringify(m));
+}
+document.addEventListener('focusin', function(e) {
+  var t = e.target;
+  if (t && t.type === 'number' && t.id.indexOf('calc-') === 0 && t.value === '0') { t.value = ''; t.placeholder = '0'; }
+});
+document.addEventListener('input', saveCalcInput, true);
+document.addEventListener('change', saveCalcInput, true);
+
+function renderSavings() {
+  var box = document.getElementById('savSummary');
+  if (!box) return;
+  var S = savGet();
+  var trip = cVal(9, 'trip') === 1, study = cVal(10, 'study') === 1;
+  var near = [
+    ['💳', 'כרטיס אשראי נכון', trip ? 'שנה אחת + הטיול' : 'שנה אחת', S.card || 0],
+    ['🎁', 'מענק מעבר בנק', 'חד-פעמי', S.bonus || 0],
+    ['🎉', 'מתנת הצטרפות לחשבון השקעות', 'ממוצע 200–600', S.gift || 0],
+    ['🛡️', 'קנסות ביטוח לאומי שנמנעים', 'ממוצע 500–1,500', S.btl || 0],
+    ['✈️', 'המדריך המלא לטיול הגדול', trip ? 'ממוצע 2,000–4,000' : 'לא הולך לטיול', trip ? 3000 : 0],
+    ['🎓', 'מלגות לימודים', study ? '3 שנים' : 'לא מתכנן ללמוד', S.study || 0],
+    ['💼', 'עבודה שמקדמת אותך', 'לפי הזמן שבחרת', S.salary || 0]
+  ];
+  var far = [
+    ['🏦', 'התמקחות על עמלות בנק', 'לכל החיים', S.bank || 0],
+    ['🛡️', 'כפל ביטוחים', 'עד, לכל החיים', S.insur || 0],
+    ['📉', 'דמי ניהול בפנסיה', 'עד הפנסיה', S.fees || 0],
+    ['🛤️', 'עמלות ודמי ניהול בתיק', 'עד הפנסיה', S.track || 0]
+  ];
+  var all = near.concat(far);
+  var big = document.getElementById('nearBig'), soon = near.reduce(function(t, r) { return t + r[3]; }, 0);
+  var later = far.reduce(function(t, r) { return t + r[3]; }, 0);
+  var num = function(label, v) { return '<div style="flex:1;min-width:150px;background:rgba(0,0,0,.18);border-radius:14px;padding:12px 8px"><div style="font-size:.88rem;font-weight:700">' + label + '</div><div style="font-size:1.9rem;font-weight:900;color:#7CE0A8;line-height:1.3">' + cFmt(v) + '</div></div>'; };
+  if (big) big.innerHTML = soon || later ? '<div style="margin-top:18px;font-size:1rem;font-weight:800;margin-bottom:8px">כמה אתה יכול להרוויח ולחסוך</div><div style="display:flex;flex-wrap:wrap;gap:8px">' + (soon ? num('בטווח הקצר', soon) : '') + (later ? num('בטווח הארוך', later) : '') + '</div><div style="font-size:.9rem;opacity:.9;margin-top:8px">והליווי עולה ₪1,920</div>' : '';
+  var max = Math.max.apply(null, all.map(function(r) { return r[3]; })) || 1;
+  var group = function(title, rows) {
+    return '<div style="font-weight:900;font-size:.95rem;margin:6px 0 8px">' + title + '</div>' +
+      rows.map(function(r) {
+        return '<div style="margin-bottom:10px;' + (r[3] ? '' : 'opacity:.55') + '"><div style="display:flex;justify-content:space-between;gap:8px;font-size:.84rem"><span>' + r[0] + ' ' + r[1] + ' <span style="opacity:.65;font-size:.74rem">(' + r[2] + ')</span></span><strong>' + cFmt(r[3]) + '</strong></div>' +
+          '<div style="height:8px;background:rgba(255,255,255,.18);border-radius:8px;margin-top:4px;overflow:hidden"><div style="height:100%;width:' + (r[3] ? Math.max(2, r[3] / max * 100) : 0) + '%;background:#7CE0A8;border-radius:8px"></div></div></div>';
+      }).join('');
+  };
+  var total = all.reduce(function(t, r) { return t + r[3]; }, 0);
+  box.innerHTML = '<div style="background:rgba(0,0,0,.18);border-radius:14px;padding:14px;margin-bottom:12px;text-align:right">' +
+    group('בשנים הקרובות', near) + group('לאורך זמן', far) +
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid rgba(255,255,255,.4);padding-top:8px"><span style="font-weight:900">סך הכל</span><strong style="font-size:1.6rem;color:#7CE0A8">' + cFmt(total) + '</strong></div></div>';
+  renderSim();
+}
+
+// סימולטור העתיד — בתוך ההצעה (id 18)
+var SIM_ASSETS = [['pen', 'פנסיה'], ['hish', 'קרן השתלמות'], ['gemel', 'קופת גמל'], ['self', 'תיק מסחר עצמאי'], ['cash', 'עו"ש, חסכונות ומענקים'], ['other', 'נדל"ן']];
+function simHtml() {
+  var id = 18, h = 'font-weight:900;font-size:.95rem;color:#0F172A;margin:18px 0 8px';
+  var card = 'background:#fff;color:#0F172A;border-radius:16px;padding:16px;margin:6px 0 12px;text-align:right';
+  var title = 'font-weight:900;font-size:1.15rem;color:#1A56A0;margin-bottom:8px';
+  var g = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end';
+  return '<div style="' + card + '">' +
+      '<div style="' + title + '">🌴 חופש כלכלי — חוק ה-300</div>' +
+      '<div style="font-size:.86rem;color:#64748B;margin-bottom:10px">ההוצאה החודשית שאתה רוצה, כפול 300.</div>' +
+      cRange(id, 'free', 'כמה כסף אתה רוצה כל חודש', 5000, 50000, 1000, 15000) +
+      '<div id="simTarget" style="margin-top:10px"></div>' +
+    '</div>' +
+    '<div style="' + card + '">' +
+      '<div style="' + title + '">🎮 העתיד שלך</div>' +
+      '<div style="' + h + ';margin-top:0">👤 מה יש לך היום?</div>' +
+      '<div style="' + g + '">' + SIM_ASSETS.map(function(a) { return cField(id, '', a[0], a[1] + ' (₪)', 0, 1000); }).join('') + '</div>' +
+      '<div id="simWorth"></div>' +
+      '<div style="' + h + '">🔁 כמה אתה מפקיד בכל חודש?</div>' +
+      '<div style="' + g + '">' + cField(id, '', 'mpen', 'לפנסיה (₪)', 0, 100) + cField(id, '', 'mhish', 'לקרן השתלמות (₪)', 0, 100) +
+        cField(id, '', 'mgemel', 'לקופת גמל (₪)', 0, 100) + cField(id, '', 'monthly', 'לתיק מסחר עצמאי (₪)', 500, 100) + cField(id, '', 'mosh', 'חיסכון בעו"ש (₪)', 0, 100) + '</div>' +
+      '<div style="' + h + '">📅 תשואה וגיל</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end">' + cStep(id, 'age', 'הגיל שלי', 21) + cStep(id, 'ret', 'גיל פרישה', 67) + '</div>' +
+      '<div id="simRates" style="margin-top:12px"></div>' +
+      '<div id="simOut" style="margin-top:14px"></div>' +
     '</div>';
-
-  if (years > 1 && total > 0) {
-    var delays = [[1, 'שנה'], [2, 'שנתיים'], [3, '3 שנים'], [5, '5 שנים'], [10, '10 שנים']].filter(function(x) { return x[0] < years; });
-    var rows = delays.map(function(x, i) {
-      var lost = total - calcFV(init, monthly, rate, years - x[0]);
-      return '<div style="display:flex;justify-content:space-between;padding:5px 0;' + (i < delays.length - 1 ? 'border-bottom:1px dashed #FCA5A5;' : 'font-weight:900;font-size:.95rem') + '"><span>אם תחכה ' + x[1] + '</span><span>−' + fmt(lost) + '</span></div>';
-    }).join('');
-    html += '<div style="margin-top:10px;background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:14px;padding:12px 16px;font-size:.88rem;color:#7F1D1D;line-height:1.6">' +
-      '<div style="font-weight:900;margin-bottom:4px">⏳ כמה תפסיד עד הפנסיה על כל שנה שתחכה</div>' + rows + '</div>';
+}
+function freedomAge(w, m, rate, age, target, extra) {
+  var cash = 0;
+  for (var n = 0; n <= (100 - age) * 12; n++) {
+    if (w + cash >= target) return Math.floor(age + n / 12);
+    w = w * (1 + rate / 1200) + m;
+    cash += extra || 0;
   }
-
-  out.innerHTML = html;
+  return null;
+}
+function renderSim() {
+  var out = document.getElementById('simOut');
+  if (!out) return;
+  var id = 18, S = savGet(), age = cVal(id, 'age') || 21, ret = Math.min(cVal(id, 'ret') || 67, 100), years = Math.max(1, ret - age);
+  var saved; try { saved = JSON.parse(localStorage.getItem(CIN_KEY) || '{}'); } catch (e) { saved = {}; }
+  var from = { pen: cGet('calc-pen-6', 0), hish: cGet('calc-hish-6', 0), gemel: cGet('calc-gemel-7', 0), self: cGet('calc-self-7', 0), cash: S.worth || 0 };
+  Object.keys(from).forEach(function(k) {
+    var el = document.getElementById('calc-' + k + '-18');
+    if (el && el !== document.activeElement && saved[el.id] === undefined) el.value = from[k] || '';
+  });
+  var worth = SIM_ASSETS.reduce(function(t, a) { return t + cVal(id, a[0]); }, 0);
+  document.getElementById('simWorth').innerHTML = '<div style="margin-top:10px">' + cTotal('כמה אתה שווה היום', worth) + '</div>';
+  var m = cVal(id, 'monthly') + cVal(id, 'mgemel') + cVal(id, 'mpen') + cVal(id, 'mhish');
+  var rate = 7, free = cVal(id, 'free'), target = free * 300;
+  cRV(id, 'free', cFmt(free));
+  document.getElementById('simTarget').innerHTML = cTotal('המספר לחופש כלכלי', target);
+  var osh = cVal(id, 'mosh');
+  var total = calcFV(worth, m, rate, years) + osh * 12 * years;
+  var line = function(l, v) { return '<div style="display:flex;justify-content:space-between;font-size:.88rem;padding:4px 0;border-bottom:1px dashed #CBD5E1"><span>' + l + '</span><strong>' + v + '</strong></div>'; };
+  var waits = [1, 2, 3, 5, 10].filter(function(n) { return n < years; }).map(function(n) { return line('אם תחכה ' + (n === 1 ? 'שנה' : n === 2 ? 'שנתיים' : n + ' שנים'), '−' + cFmt(total - calcFV(worth, m, rate, years - n) - osh * 12 * (years - n))); }).join('');
+  document.getElementById('simRates').innerHTML = cTotal('בגיל ' + ret + ' תהיה שווה', total) +
+    '<div style="font-weight:800;font-size:.86rem;margin:12px 0 2px">⏳ כמה תפסיד על כל שנה שתחכה</div>' + waits;
+  var ageText = function(a) { return a === null ? 'לא לפני 100' : 'גיל ' + a; };
+  var box = function(title, color, parts) {
+    return '<div style="border:2px solid ' + color + ';border-radius:14px;padding:12px;font-size:.82rem;line-height:1.6">' +
+      '<div style="font-size:1.05rem;font-weight:900;color:' + color + ';text-align:center;margin-bottom:6px">' + title + '</div>' +
+      parts.map(function(p) { return '<div style="margin-top:8px"><div style="font-weight:900;color:' + color + '">' + p[0] + '</div>' + p[1] + '</div>'; }).join('') + '</div>';
+  };
+  var money = function(sum, a, none) { return '<div style="margin-top:4px">צפי בגיל ' + ret + ': <strong>' + cFmt(sum) + '</strong></div><div>חופש כלכלי: <strong>' + (a === null && none ? none : ageText(a)) + '</strong></div>'; };
+  out.innerHTML = '<div style="font-weight:900;font-size:.95rem;margin-bottom:8px">📋 הסיכום שלך</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">' +
+      box('לפני הסדר', '#64748B', [
+        ['', 'לזרום, בלי מטרה'],
+        ['💼 תעסוקתי', 'עבודה שלא מתאימה לך'],
+        ['💰 כלכלי', 'בלי תוכנית' + money(calcFV(worth, 0, 4, years), freedomAge(worth, 0, 4, age, target), 'לא בתכנון')],
+        ['🧭 אישי', 'אותה סביבה, בלי תמיכה']
+      ]) +
+      box('אחרי הסדר', '#16A34A', [
+        ['', 'חזון ומטרה ברורים'],
+        ['💼 תעסוקתי', 'קריירה שמגשימה אותך'],
+        ['💰 כלכלי', 'תוכנית מסודרת' + money(total, freedomAge(worth, m, rate, age, target, osh))],
+        ['🧭 אישי', 'קהילה, קשרים, טיולים והמון כיף']
+      ]) + '</div>' +
+    '<div style="font-size:.72rem;color:#94A3B8;margin-top:8px">הדמיה בלבד, לא הבטחה. לפני הסדר: 4% בשנה. אחרי הסדר: ' + rate + '%. לא כולל אינפלציה ומס.</div>';
 }
 
 function renderSteps() {
@@ -633,15 +951,17 @@ function renderSteps() {
       return '<a href="' + l.url + '" target="_blank" rel="noopener" class="step-link-btn">' + l.text.replace(/\s*←\s*$/, '') + ' ←</a>';
     }).join('');
 
+    if (s.inline) linksHtml = '<div style="font-size:.92rem;font-weight:800">' + s.links.map(function(l) { return '<a href="' + l.url + '" target="_blank" rel="noopener" style="color:#1A56A0">' + l.text + '</a>'; }).join(' · ') + '</div>';
+
     var tipHtml = s.tip ? '<div class="step-tip"><strong>טיפ:</strong> ' + s.tip.replace(/^💡 /,'') + '</div>' : '';
 
     var locked = s.lock && !isUnlocked(s.lock);
     if (locked) item.classList.remove('done');
     var bodyHtml = locked ? lockHtml(s.id, s.lock, s.lockTitle) :
-      '<div class="step-desc">' + s.desc.replace(/\n/g,'<br>') + '</div>' +
+      topQ(s) + '<div class="step-desc">' + s.desc.replace(/\n/g,'<br>') + '</div>' +
       tipHtml +
       (s.widget ? buildWidget(s.widget) : '') +
-      (s.calc ? buildCalc(s.id) : '') +
+      (s.calc ? CALCS[s.calc][0](s.id) : '') +
       (linksHtml ? '<div class="step-links">' + linksHtml + '</div>' : '');
 
     item.innerHTML =
@@ -658,9 +978,9 @@ function renderSteps() {
       '<div class="step-body">' + bodyHtml + '</div>';
 
     list.appendChild(item);
-    if (s.calc && !locked) calcRun(s.id);
-
   });
+  restoreCalcInputs();
+  rerunAll();
 
   // CTA — ייעוץ וליווי
   if (activeCat === 'הכל') {
@@ -750,24 +1070,29 @@ function offerHtml() {
   var inp = 'padding:12px 16px;border-radius:50px;border:2px solid rgba(255,255,255,.5);background:#fff;color:#0F172A;font-size:.95rem;font-family:inherit;outline:none;text-align:right';
   return '<div style="background:linear-gradient(135deg,#0F3D7A,#1A56A0 60%,#2A7CE0);color:#fff;border-radius:20px;padding:26px 18px;text-align:center;margin-top:14px">' +
     '<div style="font-size:.75rem;font-weight:800;letter-spacing:.06em;opacity:.8">🔓 ההצעה שלנו</div>' +
-    '<div style="font-size:1.45rem;font-weight:900;line-height:1.3;margin:8px 0">3 מפגשים אישיים. תוכנית אחת שמתאימה למי שבאמת רוצה יותר.</div>' +
-    '<div style="font-size:.92rem;opacity:.92;line-height:1.7;margin-bottom:16px">נעבור יחד על כל ההזדמנויות שלך — ונתאים אותן בדיוק אליך. תצא עם תוכנית ברורה, עם מטרות ומשימות.</div>' +
+    '<div style="font-size:1.45rem;font-weight:900;line-height:1.3;margin:8px 0">3 מפגשים אישיים, 3 חודשי ליווי וכניסה לקהילה של צעירים שרוצים יותר.</div>' +
+    '<div style="font-size:.92rem;opacity:.92;line-height:1.7;margin-bottom:16px">נעבור יחד על ההזדמנויות שלך ונתאים אותן אליך. תצא עם תוכנית ברורה, עם מטרות ומשימות.</div>' +
     '<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px">' +
       feat('💼', 'מפגש 1 — תעסוקתי', 'מיפוי תעסוקתי מלא: כיוון מקצועי, קורות חיים, אסטרטגיה למציאת עבודה שתקדם אותך והגעה להזדמנויות שנבחרו בקפידה.') +
       feat('💰', 'מפגש 2 — כלכלי', 'פול כלכלי מלא: מענק, פנסיה, תוכנית השקעות, הוראות קבע וכל מה שצריך להכיר — עם מספרים אמיתיים.') +
-      feat('🧭', 'מפגש 3 — אישי', 'מיפוי אישי, חזון, מפת דרכים ל-3 שנים, כלים לניהול עצמי, וליווי ל-3 חודשים קדימה.') +
+      feat('🧭', 'מפגש 3 — אישי', 'מיפוי אישי, חזון, מפת דרכים ל-3 שנים, כלים לניהול עצמי.') +
     '</div>' +
-    '<div style="font-size:.9rem;opacity:.92;margin-bottom:6px;line-height:1.7">אחרי 3 המפגשים תמשיך איתנו עוד 3 חודשים של מפגשי דיוק — ואם תרצה, אפשר להמשיך גם הלאה.</div>' +
+    '<div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:16px 14px;margin:18px 0 6px">' +
+      '<div style="font-weight:900;font-size:1.05rem;margin-bottom:12px">💰 כמה אפשר לחסוך — מותאם אליך</div>' +
+      '<div id="savSummary"></div></div>' +
+    simHtml() +
+    '<div id="nearBig"></div>' +
     '<div style="margin:16px 0 4px;font-size:.95rem"><span style="text-decoration:line-through;opacity:.65">מחיר רגיל ₪3,700</span></div>' +
     '<div style="font-size:2.4rem;font-weight:900;line-height:1.1">₪1,920</div>' +
-    '<div style="font-size:.8rem;opacity:.85;margin:4px 0 18px">15 איש בכל מחזור</div>' +
-    '<div id="offerForm" style="display:flex;flex-direction:column;gap:10px;max-width:420px;margin:0 auto">' +
+    '<div style="font-size:.8rem;opacity:.85;margin:4px 0 18px">לא מרוצה אחרי המפגש הראשון? מקבל את כל הכסף בחזרה.<br>15 איש בכל מחזור</div>' +
+    '<a class="cta-btn" href="https://calendly.com/giladunna/30min" target="_blank" rel="noopener" style="display:block;max-width:420px;margin:0 auto;background:#fff;color:#1A56A0;font-weight:900;font-size:1.1rem;text-decoration:none">לקביעת שיחה ←</a>' +
+    '<details style="margin-top:12px"><summary style="cursor:pointer;font-size:.85rem;opacity:.9">מעדיף שנחזור אליך? השאר פרטים</summary>' +
+    '<div id="offerForm" style="display:flex;flex-direction:column;gap:10px;max-width:420px;margin:10px auto 0">' +
       '<input id="offerName" type="text" placeholder="שם מלא" autocomplete="name" style="' + inp + '">' +
       '<input id="offerPhone" type="tel" placeholder="טלפון" autocomplete="tel" style="' + inp + '">' +
       '<textarea id="offerNotes" placeholder="הערות (לא חובה)" rows="2" style="' + inp + ';border-radius:16px;resize:none"></textarea>' +
-      '<button class="cta-btn" onclick="submitGuideForm(this,\'offer\')" style="background:#fff;color:#1A56A0;font-weight:900">אשר פרטים ונחזור אליך ←</button>' +
-      '<a href="https://calendly.com/giladunna/30min" target="_blank" rel="noopener" style="color:#fff;font-size:.85rem;font-weight:700;text-decoration:underline">או קבע ישירות פגישה ביומן ←</a>' +
-    '</div>' +
+      '<button class="cta-btn" onclick="submitGuideForm(this,\'offer\')" style="background:transparent;color:#fff;border:2px solid #fff;font-weight:800">אשר פרטים ונחזור אליך ←</button>' +
+    '</div></details>' +
     '<div id="offerSuccess" style="display:none;background:#16a34a;border-radius:16px;padding:16px;text-align:center;color:#fff;font-weight:700;border:2px solid #4ade80">✅ הפרטים נשלחו!<br><span style="font-size:.85rem;font-weight:400;opacity:.9">נחזור אליך בהקדם 🙏</span></div>' +
   '</div>';
 }
@@ -786,7 +1111,7 @@ function buildWidget(type) {
   var note = '<div style="font-size:.72rem;color:#94A3B8;margin-top:6px">נשמר אוטומטית במכשיר שלך בלבד.</div>';
   if (type === 'vision') {
     return '<div style="margin-top:14px"><label style="display:block;font-weight:800;font-size:.9rem;color:#1A56A0;margin-bottom:6px">✍️ החזון שלי לעוד 5 שנים</label>' +
-      '<textarea id="w-vision" rows="6" placeholder="אני עובד ב... מרוויח... גר ב... מרגיש..." oninput="saveWidget(\'vision\',this)" style="' + ta + '">' + esc(localStorage.getItem('hahizd_w_vision') || '') + '</textarea>' + note + '</div>';
+      '<textarea id="w-vision" rows="6" placeholder="אישי: ...&#10;כלכלי: ...&#10;תעסוקתי: ..." oninput="saveWidget(\'vision\',this)" style="' + ta + '">' + esc(localStorage.getItem('hahizd_w_vision') || '') + '</textarea>' + note + '</div>';
   }
   var y = new Date().getFullYear();
   var labels = ['השנה הנוכחית', 'השנה הבאה', 'עוד שנה'];
