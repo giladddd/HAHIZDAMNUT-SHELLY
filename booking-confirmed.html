@@ -47,11 +47,15 @@ p{color:#64748B;line-height:1.7;margin-bottom:22px;font-size:.98rem}
   var url = 'pre-meeting.html' + (qs ? '?' + qs : '');
   document.getElementById('goQuestionnaire').href = url;
 
-  if (email && window.Hahizd) {
+  var start = params.get('event_start_time') || '';
+  var sentKey = 'booked|' + email + '|' + name + '|' + start;
+  if ((email || name) && window.Hahizd && !sessionStorage.getItem(sentKey)) {
+    sessionStorage.setItem(sentKey, '1');
     Hahizd.submit({
       form_type: 'calendly_booking',
       name: name,
       email: email,
+      event_time: start ? new Date(start).toLocaleString('he-IL') : '',
       timestamp: new Date().toLocaleString('he-IL'),
     });
   }

@@ -4,327 +4,575 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; base-uri 'none'; form-action 'self'">
 <title>המעקבים שלי — ההזדמנות שלי</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Heebo,sans-serif;background:#F2F7FD;color:#0F172A;line-height:1.6}
-header{background:linear-gradient(135deg,#0F3D7A,#2A7CE0);color:#fff;padding:18px 16px 26px;text-align:center}
-header nav{display:flex;justify-content:space-between;font-size:.85rem;max-width:560px;margin:0 auto 12px}
-header a{color:#fff;text-decoration:none;font-weight:700}
-h1{font-size:1.7rem;font-weight:900}
-h2{font-size:1.1rem;font-weight:900;color:#1A56A0;margin-bottom:6px}
-main{max-width:560px;margin:0 auto;padding:16px}
-.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:0 4px 18px rgba(15,61,122,.07)}
-label{display:block;font-weight:700;font-size:.9rem;margin-top:12px}
-input,textarea,select{width:100%;margin-top:4px;padding:11px 12px;border:1.5px solid #CBD5E1;border-radius:10px;font:inherit;background:#fff;color:#0F172A}
-textarea{min-height:76px;resize:vertical}
-button,.btn{display:block;width:100%;margin-top:14px;padding:13px;border:0;border-radius:50px;background:#1A56A0;color:#fff;font:inherit;font-weight:900;cursor:pointer;text-align:center;text-decoration:none}
-button:disabled{opacity:.55;cursor:wait}
-button.link{background:none;color:#1A56A0;padding:6px;margin-top:8px;font-weight:700;text-decoration:underline}
-.tabs{display:flex;gap:6px;margin-bottom:12px}
-.tabs button{margin:0;padding:10px 4px;background:#fff;color:#1A56A0;border:1.5px solid #CBD5E1;font-size:.9rem}
+body{font-family:Heebo,sans-serif;background:#F2F7FD;color:#0F172A;line-height:1.55}
+.demo{background:#FEF3C7;color:#78350F;font-size:.8rem;padding:7px 10px;text-align:center}
+.demo button{font:inherit;font-weight:700;border:1px solid #D97706;background:#fff;border-radius:20px;padding:2px 10px;margin:2px;cursor:pointer}
+header{background:linear-gradient(135deg,#0F3D7A,#2A7CE0);color:#fff;padding:14px 14px 20px;text-align:center}
+.bar{display:flex;justify-content:space-between;max-width:900px;margin:0 auto 6px;gap:8px}
+.bar button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:20px;padding:5px 14px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+h1{font-size:1.5rem;font-weight:900}
+h2{font-size:1.1rem;color:#1A56A0;font-weight:900;margin-bottom:6px}
+h3{font-size:.95rem;font-weight:900;margin-top:14px}
+main{max-width:560px;margin:0 auto;padding:14px}
+main.wide{max-width:900px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 4px 18px rgba(15,61,122,.07)}
+label{display:block;font-weight:700;font-size:.88rem;margin-top:12px}
+input,textarea,select{width:100%;margin-top:4px;padding:10px 12px;border:1.5px solid #CBD5E1;border-radius:10px;font:inherit;background:#fff}
+input[type=checkbox]{width:auto;margin:0 0 0 6px}
+textarea{min-height:64px;resize:vertical}
+.stars{display:flex;margin-top:4px}
+.stars button{flex:1;background:none;border:0;font-size:1.55rem;line-height:1.2;color:#CBD5E1;cursor:pointer;padding:0}
+.stars button.on{color:#F59E0B}
+.step{background:#EAF1FD;border-radius:12px;padding:9px 12px;font-weight:900;color:#1A56A0;margin-top:18px;font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{border:1.5px solid #CBD5E1;background:#fff;border-radius:20px;padding:5px 12px;font:inherit;font-size:.83rem;cursor:pointer}
+.chips button[aria-pressed=true]{background:#1A56A0;border-color:#1A56A0;color:#fff;font-weight:700}
+.btn{display:inline-block;border:0;border-radius:50px;background:#1A56A0;color:#fff;font:inherit;font-weight:900;padding:11px 20px;margin-top:12px;cursor:pointer;text-decoration:none}
+.btn.full{display:block;width:100%;text-align:center}
+.linkb{display:block;margin-bottom:8px}
+.btn.alt{background:#fff;color:#1A56A0;border:1.5px solid #1A56A0}
+.btn.sm{font-size:.8rem;padding:5px 12px;margin:6px 0 0 6px}
+.linkb{background:none;border:0;color:#1A56A0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;margin:10px 0 0 12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:70px;padding:9px 6px;border:1.5px solid #CBD5E1;border-radius:50px;background:#fff;color:#1A56A0;font:inherit;font-weight:900;font-size:.86rem;cursor:pointer}
 .tabs button[aria-selected=true]{background:#1A56A0;color:#fff;border-color:#1A56A0}
-.muted{color:#64748B;font-size:.85rem}
-.note{background:#F5F8FF;border-radius:12px;padding:10px 12px;font-size:.87rem;margin-top:10px}
-.scores{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-#msg{position:fixed;bottom:14px;right:14px;left:14px;max-width:520px;margin:0 auto;padding:12px 16px;border-radius:12px;background:#0F172A;color:#fff;text-align:center;font-weight:700}
+.muted{color:#64748B;font-size:.84rem}
+.note{background:#F5F8FF;border-radius:12px;padding:10px 12px;font-size:.86rem;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.stats div{background:#fff;border-radius:14px;padding:10px;text-align:center}
+.stats b{display:block;font-size:1.6rem;color:#1A56A0}
+.row{border-top:1px solid #E2E8F0;padding:10px 0}
+.tag{display:inline-block;border-radius:20px;padding:1px 9px;font-size:.74rem;font-weight:700;margin:2px 0 2px 4px;background:#E2E8F0}
+.tag.g{background:#DCFCE7;color:#166534}.tag.r{background:#FEE2E2;color:#991B1B}.tag.y{background:#FEF3C7;color:#92400E}
+details summary{cursor:pointer;font-weight:700}
+#msg{position:fixed;bottom:14px;right:14px;left:14px;max-width:480px;margin:0 auto;background:#0F172A;color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:700}
 #msg[hidden]{display:none}
-details{border-bottom:1px solid #E2E8F0;padding:8px 0}
-summary{cursor:pointer;font-weight:700}
-details p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem;margin-top:6px}
-.dots{display:flex;gap:4px;direction:ltr;justify-content:flex-end;margin-top:4px}
-.dots i{width:14px;height:14px;border-radius:4px;background:#F87171}
-.dots i.y{background:#22C55E}
-.dots i.n{background:#CBD5E1}
 </style>
 </head>
 <body>
 <header>
-  <nav><a href="hahazdamnut.html">→ לאתר ההזדמנות שלי</a><span id="who"></span></nav>
+  <div class="bar" id="bar"></div>
+  <a href="hahazdamnut.html" style="color:#fff;font-size:.8rem">→ חזרה לאתר</a>
   <h1>📈 המעקבים שלי</h1>
-  <p>שבוע, חודש ורבעון. כמה דקות ששומרות אותך בכיוון.</p>
+  <p>מעקב, חבר מחויבות ומנטור במקום אחד</p>
 </header>
 <main id="app"></main>
-<div id="msg" role="status" hidden></div>
-
+<div id="msg" hidden role="status"></div>
 <script>
 'use strict';
-var API_URL = ''; // ← להדביק כאן את כתובת ה-Web App (ראה scripts/tracking-apps-script/SETUP.md)
-
+/* הדגמה בלבד: הנתונים ב-localStorage, אין אימות. בגרסה האמיתית הכול עובר לשרת. */
+var FIELDS = ['הייטק', 'עסקים ויזמות', 'פיננסים והשקעות', 'שיווק ומכירות', 'הנדסה', 'חינוך והדרכה', 'בריאות ורפואה', 'משפטים', 'עיצוב ואומנות', 'ספורט', 'ביטחון ושירות ציבורי', 'עדיין מחפש'];
+var WANTED = ['בתחום שלי'].concat(FIELDS.filter(function (x) { return x !== 'עדיין מחפש'; }));
+var SCALE_HELP = { 'אישי': 'זוגיות, משפחה, חברים וחברה, בריאות וכושר, תחביבים', 'כלכלי': 'תיק השקעות, חיסכון חודשי, הכנסות והוצאות, תקציב', 'תעסוקתי': 'עבודה, לימודים, קריירה, הצעד הבא' };
+var GENDERS = ['זכר', 'נקבה'], PREF = ['גם וגם', 'בן', 'בת'];
+var AREAS = ['קריירה', 'כלכלה', 'בריאות', 'זוגיות', 'משפחה', 'חברים וסביבה', 'הגשמה עצמית', 'תחביבים ופנאי'];
 var TYPES = {
-  weekly: { tab: 'שבועי', period: 'השבוע', next: 'בשבוע הבא', scores: [], who: 'זה זמן שלך עם עצמך. בסוף המילוי תקבע ביומן את השבוע הבא.' },
-  monthly: { tab: 'חודשי', period: 'החודש', next: 'בחודש הבא', scores: ['אישי', 'כלכלי', 'תעסוקתי'], who: 'מומלץ לעבור על זה יחד עם חבר מחויבות.' },
-  quarterly: { tab: 'רבעוני', period: 'ברבעון', next: 'ברבעון הבא', scores: ['קריירה', 'כלכלה', 'בריאות', 'זוגיות', 'משפחה', 'חברים וסביבה', 'הגשמה עצמית', 'תחביבים ופנאי'], who: 'מומלץ לעשות את זה במפגש עם מנטור או בקבוצת מאסטר מיינד, ולהעמיק.' }
+  weekly: { tab: 'שבועי', period: 'השבוע', next: 'בשבוע הבא', scores: [], tip: 'זמן שלך עם עצמך. קבע ביומן את הפעם הבאה.' },
+  monthly: { tab: 'חודשי', period: 'החודש', next: 'בחודש הבא', scores: ['אישי', 'כלכלי', 'תעסוקתי'], tip: 'מומלץ לעשות עם חבר המחויבות.', meet: 'buddy' },
+  quarterly: { tab: 'רבעוני', period: 'ברבעון', next: 'ברבעון הבא', scores: AREAS, tip: 'מומלץ לעשות במפגש עם המנטור או מאסטר מיינד.', meet: 'mentor' }
+};
+/* שאלוני היכרות: [מפתח, שאלה, סוג, אפשרויות] */
+var QUESTIONS = {
+  young: [
+    ['age', 'בן/בת כמה אתה? (18 ומעלה)', 'number'], ['gender', 'מין', 'one', GENDERS], ['phone', 'מספר טלפון (לוואטסאפ עם החבר והמנטור)', 'tel'],
+    ['area', 'אזור מגורים', 'one', ['צפון', 'שרון', 'מרכז', 'ירושלים', 'דרום']],
+    ['about', 'ספר קצת על עצמך', 'long'],
+    ['education', 'השכלה', 'one', ['תיכונית', 'מכינה / שנת שירות', 'קורס מקצועי', 'סטודנט לתואר', 'תואר ראשון', 'תואר שני ומעלה']],
+    ['study', 'מה הנושא של התואר? מה למדת?', 'text'],
+    ['jobs', 'אילו עבודות עשית לאחרונה? (ממלצרות ועד הייטק)', 'long'],
+    ['fields', 'באילו תחומים אתה מתעסק היום?', 'long'], ['goal', 'מה הכי חשוב לך להשיג בשנה הקרובה?', 'long'],
+    ['buddyFields', 'באיזה תחום תרצה חבר מחויבות?', 'many', WANTED], ['buddyWant', 'מה חשוב לך בחבר מחויבות?', 'long'], ['buddyGender', 'חבר המחויבות שתרצה', 'one', PREF],
+    ['mentorFields', 'מאילו תחומים תרצה מנטור?', 'many', WANTED], ['mentorWant', 'מה חשוב לך במנטור?', 'long'], ['mentorGender', 'המנטור שתרצה', 'one', PREF],
+    ['format', 'איך נוח לך להיפגש?', 'one', ['זום', 'פנים אל פנים', 'גם וגם']]
+  ],
+  mentor: [
+    ['age', 'גיל', 'number'], ['gender', 'מין', 'one', GENDERS], ['phone', 'מספר טלפון', 'tel'], ['area', 'אזור מגורים', 'one', ['צפון', 'שרון', 'מרכז', 'ירושלים', 'דרום']],
+    ['about', 'ספר קצת על עצמך', 'long'],
+    ['jobs', 'קריירה: מה העבודות המרכזיות שעשית?', 'long'],
+    ['story', 'הרחבה: על הניסיון התעסוקתי שלך, ולמה אתה רוצה ללוות צעירים', 'long'],
+    ['fields', 'באילו תחומים תשמח ללוות צעיר?', 'many', FIELDS.filter(function (x) { return x !== 'עדיין מחפש'; })],
+    ['menteeGender', 'את מי תרצה ללוות?', 'one', PREF],
+    ['capacity', 'כמה צעירים תוכל ללוות במקביל?', 'one', ['1', '2', '3', '4'], false, 'מומלץ להתחיל ב-1 או 2'],
+    ['format', 'איך נוח לך להיפגש?', 'one', ['זום', 'פנים אל פנים', 'גם וגם']]
+  ]
 };
 
-var user = null, adminToken = null, tab = 'weekly', entries = [], today = '';
-try { user = JSON.parse(localStorage.getItem('trk_user')); } catch (e) {}
-
-var app = document.getElementById('app');
-var store = {
-  get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
-  set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
-  del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
-};
-
-/* יצירת אלמנטים בלי innerHTML, כדי שטקסט של משתמשים לא ירוץ כקוד */
-function el(tag, attrs) {
-  var node = document.createElement(tag);
-  Object.keys(attrs || {}).forEach(function (k) {
-    if (k === 'text') node.textContent = attrs[k];
-    else if (k.slice(0, 2) === 'on') node.addEventListener(k.slice(2), attrs[k]);
-    else node.setAttribute(k, attrs[k]);
-  });
-  [].slice.call(arguments, 2).forEach(function (c) { if (c) node.append(c); });
-  return node;
-}
-function field(label, attrs, tag) {
-  var input = el(tag || 'input', attrs);
-  return { box: el('label', { text: label }, input), input: input };
-}
-
-var msgTimer;
-function say(text) {
-  var m = document.getElementById('msg');
-  m.textContent = text;
-  m.hidden = false;
-  clearTimeout(msgTimer);
-  msgTimer = setTimeout(function () { m.hidden = true; }, 5000);
-}
-
-function api(body) {
-  if (!API_URL) return Promise.reject(new Error('המערכת עדיין לא חוברה. נסה שוב בקרוב.'));
-  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
-    .then(function (r) { return r.json(); }, function () { throw new Error('אין חיבור. בדוק את האינטרנט ונסה שוב'); })
-    .then(function (res) {
-      if (res.ok) return res;
-      if (res.expired) {
-        if (body.action === 'adminList') adminToken = null;
-        else signOut();
+/* ───── נתונים: נשמרים בשרת, וכל אחד מקבל רק את מה שמותר לו לראות ───── */
+var API = 'https://script.google.com/macros/s/AKfycby1pCBXXBJd8LUfF3Qu2r1m4_9Fs8guSk9oQZo0SkkMoagIA7ULeTULz5OQa5_inAC6/exec';
+var db = { users: [], matches: [], entries: [], messages: [], feedback: [] };
+var token = sessionStorage.getItem('trk_token') || '', ticket = '', resetSent = '', role = '', busy = false;
+function day(n) { return new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' }); }
+function act(action, data, ok, after) {
+  if (busy) return;
+  busy = true; say('רגע...');
+  var body = Object.assign({ trk: action, token: token }, data || {});
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      busy = false; document.getElementById('msg').hidden = true;
+      if (!r.ok) {
+        if (r.error === 'session') { token = ''; sessionStorage.removeItem('trk_token'); logout(); return say('צריך להתחבר מחדש'); }
+        return say(r.error || 'משהו לא עבד, נסה שוב');
       }
-      throw new Error(res.error);
-    });
+      if (r.token) { token = r.token; sessionStorage.setItem('trk_token', token); }
+      if (r.db) { db = r.db; adminIn = !!r.admin; me = r.admin ? null : byId(r.meId); if (me && !me.q) view = 'intro'; }
+      if (after) after(r);
+      render(); if (ok) say(ok);
+    })
+    .catch(function () { busy = false; say('אין חיבור, נסה שוב'); });
 }
-/* נועל את הכפתור בזמן שליחה ומציג שגיאות */
-function run(button, work) {
-  button.disabled = true;
-  return work().catch(function (e) { say(e.message); }).then(function () { button.disabled = false; });
+
+var me = null, adminIn = false, view = 'login', tab = '', adminTab = 'todo', adminEditing = false, picked = null;
+function byId(id) { return db.users.filter(function (u) { return u.id === id; })[0]; }
+function matchesOf(id, type) { return db.matches.filter(function (m) { return !m.ended && (m.a === id || m.b === id) && (!type || m.type === type); }); }
+function partner(m, id) { return byId(m.a === id ? m.b : m.a); }
+function free(mentor) { return (Number(mentor.q && mentor.q.capacity) || 0) - matchesOf(mentor.id, 'mentor').length; }
+function period(type, d) {
+  var t = new Date(d + 'T12:00:00Z'), days = Math.floor(t / 864e5);
+  if (type === 'weekly') return Math.floor((days + 4) / 7);
+  var month = t.getUTCFullYear() * 12 + t.getUTCMonth();
+  return type === 'monthly' ? month : Math.floor(month / 3);
 }
-function form(onSubmit) {
-  var f = el('form', { class: 'card' });
-  f.addEventListener('submit', function (e) {
-    e.preventDefault();
-    run(f.querySelector('button[type=submit]'), onSubmit);
+function didNow(id, type) { return db.entries.some(function (e) { return e.user === id && e.type === type && period(type, e.date) === period(type, day(0)); }); }
+function count(id, type) { var s = {}; db.entries.forEach(function (e) { if (e.user === id && e.type === type) s[period(type, e.date)] = 1; }); return Object.keys(s).length; }
+
+/* ───── בניית מסך (textContent בלבד) ───── */
+function el(tag, attrs) {
+  var n = document.createElement(tag);
+  Object.keys(attrs || {}).forEach(function (k) {
+    if (k === 'text') n.textContent = attrs[k];
+    else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]);
+    else n.setAttribute(k, attrs[k]);
   });
+  [].slice.call(arguments, 2).forEach(function (c) { if (c || c === 0) n.append(c); });
+  return n;
+}
+var app = document.getElementById('app');
+function btn(text, fn, cls) { return el('button', { type: 'button', class: cls || 'btn', text: text, onclick: fn }); }
+function card() { var c = el('div', { class: 'card' }); c.append.apply(c, [].slice.call(arguments).filter(Boolean)); return c; }
+function tag(text, c) { return el('span', { class: 'tag ' + (c || ''), text: text }); }
+var timer;
+function say(t) { var m = document.getElementById('msg'); m.textContent = t; m.hidden = false; clearTimeout(timer); timer = setTimeout(function () { m.hidden = true; }, 3500); }
+function input(label, attrs, tagName) { var i = el(tagName || 'input', attrs || {}); return { box: el('label', { text: label }, i), i: i }; }
+function stars(label, help) {
+  var value = 0, row = el('div', { class: 'stars', role: 'group', 'aria-label': label });
+  var out = el('span', { class: 'muted' });
+  for (var i = 1; i <= 10; i++) (function (n) {
+    row.append(el('button', { type: 'button', text: '★', 'aria-label': String(n), onclick: function () {
+      value = n; out.textContent = ' ' + n + '/10';
+      [].forEach.call(row.children, function (b, j) { b.className = j < n ? 'on' : ''; });
+    } }));
+  })(i);
+  return { box: el('div', {}, el('h3', {}, label, out), help ? el('p', { class: 'muted', text: '(' + help + ')' }) : null, row), value: function () { return value; } };
+}
+function select(label, options) {
+  var f = input(label, {}, 'select');
+  options.forEach(function (o) { f.i.append(el('option', { value: o, text: o || 'בחר' })); });
   return f;
 }
-
-function signOut() {
-  user = null; adminToken = null; entries = [];
-  store.del('trk_user');
-  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('trk_draft_') === 0) store.del(k); }); } catch (e) {}
-  renderLogin();
-}
-function signIn(res) {
-  user = { token: res.token, email: res.email, name: res.name, isAdmin: res.isAdmin };
-  store.set('trk_user', user);
-  return load();
-}
-function load() {
-  app.replaceChildren(el('p', { class: 'card', text: 'טוען…' }));
-  return api({ action: 'history', token: user.token }).then(function (res) {
-    entries = res.entries;
-    today = res.today;
-    render();
-  }, function (e) {
-    if (user) app.replaceChildren(el('div', { class: 'card' }, el('p', { text: e.message }), el('button', { text: 'נסה שוב', onclick: function () { load().catch(function (e) { say(e.message); }); } })));
-    throw e;
+function chips(label, options, value, multi, onPick) {
+  var chosen = multi ? (value || []).slice() : [value];
+  var box = el('div', { class: 'chips' });
+  options.forEach(function (o) {
+    var b = btn(o, function () {
+      if (multi) { var i = chosen.indexOf(o); if (i < 0) chosen.push(o); else chosen.splice(i, 1); }
+      else chosen = [o];
+      if (onPick) onPick(o);
+      [].forEach.call(box.children, function (c) { c.setAttribute('aria-pressed', String(chosen.indexOf(c.textContent) > -1)); });
+    }, '');
+    b.removeAttribute('class');
+    b.setAttribute('aria-pressed', String(chosen.indexOf(o) > -1));
+    box.append(b);
   });
+  return { box: el('div', {}, el('h3', { text: label }), box), value: function () { return multi ? chosen : chosen[0] || ''; } };
+}
+function tabs(items, current, onPick) {
+  var t = el('div', { class: 'tabs' });
+  items.forEach(function (i) { var b = btn(i[1], function () { onPick(i[0]); }, ''); b.removeAttribute('class'); b.setAttribute('aria-selected', String(i[0] === current)); t.append(b); });
+  return t;
 }
 
-/* ───── כניסה והרשמה ───── */
-function renderLogin() {
-  document.getElementById('who').replaceChildren();
-  var email = field('מייל (שם המשתמש)', { type: 'email', required: '', autocomplete: 'username' });
-  var pass = field('סיסמה', { type: 'password', required: '', minlength: '6', autocomplete: 'current-password' });
-  var f = form(function () {
-    return api({ action: 'login', email: email.input.value, password: pass.input.value }).then(signIn);
-  });
-  f.append(
-    el('h2', { text: 'כניסה' }), email.box, pass.box,
-    el('button', { type: 'submit', text: 'כניסה' }),
-    el('button', { type: 'button', class: 'link', text: 'פעם ראשונה כאן? / שכחתי סיסמה', onclick: renderRegister })
-  );
-  app.replaceChildren(f);
+/* ───── כניסה ───── */
+function entered() { adminEditing = false; tab = ''; view = me && !me.q ? 'intro' : 'home'; }
+function loginScreen() {
+  if (view === 'admin') return adminLogin();
+  if (view === 'forgot') return forgotScreen();
+  if (!role) return roleScreen();
+  var email = input('מייל', { type: 'email', autocomplete: 'username' });
+  var pass = input('סיסמה (6 תווים לפחות)', { type: 'password', autocomplete: 'current-password' });
+  var ok = el('input', { type: 'checkbox' });
+  var isNew = view === 'register';
+  var name = input('שם מלא', {});
+  var kind = chips('נרשם בתור', ['צעיר', 'מנטור'], role === 'mentor' ? 'מנטור' : 'צעיר', false, function (v) { role = v === 'מנטור' ? 'mentor' : 'young'; document.querySelector('#app h2').textContent = 'כניסת ' + v; });
+  app.append(card(
+    roleHead(), loginTabs(),
+    isNew ? kind.box : null, isNew ? name.box : null, email.box, pass.box,
+    isNew ? el('label', {}, ok, 'אני מסכים ל', el('a', { href: 'terms.html', target: '_blank', text: 'תנאי השימוש' }), ' ולשמירת הפרטים') : null,
+    btn(isNew ? 'הרשמה' : 'כניסה', function () {
+      if (isNew && !ok.checked) return say('צריך לאשר את התנאים');
+      act(isNew ? 'register' : 'login', { email: email.i.value, pass: pass.i.value, name: name.i.value, role: role }, '', entered);
+    }, 'btn full'),
+    isNew ? null : btn('שכחתי סיסמה', function () { view = 'forgot'; resetSent = ''; render(); }, 'btn alt full')
+  ));
 }
-function renderRegister() {
-  var name = field('שם מלא', { type: 'text', autocomplete: 'name', maxlength: '60' });
-  var email = field('מייל (יהיה שם המשתמש)', { type: 'email', required: '', autocomplete: 'username' });
-  var pass = field('סיסמה', { type: 'password', required: '', minlength: '6', autocomplete: 'new-password' });
-  var code = field('הקוד שקיבלת במייל', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6' });
-  var codeArea = el('div', {}, code.box, el('button', { type: 'submit', text: 'אימות וכניסה' }));
-  codeArea.hidden = true;
-  var sendBtn = el('button', { type: 'button', text: 'שלח לי קוד למייל' });
-  sendBtn.addEventListener('click', function () {
-    if (!email.input.reportValidity() || !pass.input.reportValidity()) return;
-    run(sendBtn, function () {
-      return api({ action: 'sendCode', email: email.input.value }).then(function () {
-        codeArea.hidden = false;
-        sendBtn.textContent = 'שלח קוד חדש';
-        say('שלחנו קוד למייל. בדוק גם בספאם.');
-        code.input.focus();
-      });
-    });
-  });
-  var f = form(function () {
-    if (codeArea.hidden) { sendBtn.click(); return Promise.resolve(); }
-    return api({ action: 'register', name: name.input.value, email: email.input.value, password: pass.input.value, code: code.input.value }).then(signIn);
-  });
-  f.append(
-    el('h2', { text: 'הרשמה / איפוס סיסמה' }), name.box, email.box, pass.box,
-    el('p', { class: 'muted', text: '💡 ההמלצה: הסיסמה היא מספר הטלפון שלך, כדי שתזכור.' }),
-    sendBtn, codeArea,
-    el('p', { class: 'note', text: '🔒 במסך הניהול המנטור רואה רק שם, מייל וכמה פעמים מילאת. התשובות נשלחות למייל שלך ונשמרות בחשבון של ההזדמנות שלי כדי שתוכל לעקוב, כך שלמנהל החשבון יש גישה טכנית אליהן.' }),
-    el('button', { type: 'button', class: 'link', text: 'יש לי כבר חשבון', onclick: renderLogin })
-  );
-  app.replaceChildren(f);
+function loginTabs() {
+  return tabs([['login', 'התחברות'], ['register', 'הרשמה']], view === 'register' ? 'register' : 'login', function (v) { view = v; render(); });
 }
-
-/* ───── מסך ראשי ───── */
-function render() {
-  document.getElementById('who').replaceChildren(el('a', { href: '#', text: 'התנתקות', onclick: function (e) {
-    e.preventDefault();
-    api({ action: 'logout', token: user.token }).catch(function () {});
-    signOut();
-  } }));
-  var names = Object.keys(TYPES).concat(user.isAdmin ? ['admin'] : []);
-  var tabs = el('div', { class: 'tabs', role: 'tablist' });
-  names.forEach(function (k) {
-    tabs.append(el('button', { type: 'button', role: 'tab', 'aria-selected': String(k === tab), text: k === 'admin' ? 'ניהול' : TYPES[k].tab, onclick: function () { tab = k; render(); } }));
-  });
-  app.replaceChildren(tabs);
-  if (tab === 'admin') renderAdmin();
-  else app.append(trackingForm(tab), historyCard(tab));
+function roleScreen() {
+  app.append(card(el('h2', { text: 'איך נכנסים?' }),
+    btn('🌱 כניסת צעיר', function () { role = 'young'; render(); }, 'btn full'),
+    btn('🧭 כניסת מנטור', function () { role = 'mentor'; render(); }, 'btn alt full')));
 }
-
-function trackingForm(type) {
-  var t = TYPES[type];
-  var draftKey = 'trk_draft_' + type + '_' + user.email;
-  var draft = store.get(draftKey) || {};
-  var last = entries.filter(function (e) { return e.type === type && e.date !== today; }).pop();
-  var inputs = {
-    feel: field('איך הרגשתי ' + t.period + '?', { required: '', maxlength: '1500' }, 'textarea'),
-    did: field('במה התמקדתי ' + t.period + '?', { required: '', maxlength: '1500' }, 'textarea'),
-    next: field('במה אני רוצה להתמקד ' + t.next + '?', { required: '', maxlength: '1500' }, 'textarea'),
-    measure: field('איך אפשר למדוד את זה?', { required: '', maxlength: '1500' }, 'textarea')
-  };
-  var scores = {};
-  var grid = el('div', { class: 'scores' });
-  t.scores.forEach(function (s) {
-    var f = field(s + ' (1–10)', { required: '' }, 'select');
-    f.input.append(el('option', { value: '', text: 'בחר' }));
-    for (var i = 1; i <= 10; i++) f.input.append(el('option', { value: String(i), text: String(i) }));
-    scores[s] = f.input;
-    grid.append(f.box);
-  });
-  function values() {
-    var data = { scores: {} };
-    Object.keys(inputs).forEach(function (k) { data[k] = inputs[k].input.value; });
-    Object.keys(scores).forEach(function (k) { data.scores[k] = Number(scores[k].value); });
-    return data;
+function roleHead() {
+  return el('div', {}, el('h2', { text: role === 'mentor' ? 'כניסת מנטור' : 'כניסת צעיר' }), btn('→ החלפה', function () { role = ''; view = 'login'; render(); }, 'linkb'));
+}
+function forgotScreen() {
+  var c = card(el('h2', { text: 'איפוס סיסמה' }), btn('→ חזרה להתחברות', function () { view = 'login'; resetSent = ''; render(); }, 'linkb'));
+  if (resetSent) {
+    var code = input('הקוד שנשלח למייל', { inputmode: 'numeric', autocomplete: 'one-time-code' });
+    var pass = input('סיסמה חדשה (6 תווים לפחות)', { type: 'password', autocomplete: 'new-password' });
+    c.append(el('p', { class: 'muted', text: 'אם המייל רשום, נשלח אליו קוד.' }), code.box, pass.box,
+      btn('החלפת סיסמה', function () { act('reset', { email: resetSent, code: code.i.value, pass: pass.i.value }, 'הסיסמה הוחלפה', function () { resetSent = ''; entered(); }); }, 'btn full'));
+  } else {
+    var email = input('מייל', { type: 'email', autocomplete: 'username' });
+    c.append(email.box, btn('שלחו לי קוד', function () { var v = email.i.value.trim(); act('forgot', { email: v }, '', function () { resetSent = v; }); }, 'btn full'));
   }
-  Object.keys(inputs).forEach(function (k) { inputs[k].input.value = draft[k] || ''; });
-  Object.keys(scores).forEach(function (k) { if (draft.scores && draft.scores[k]) scores[k].value = String(draft.scores[k]); });
+  app.append(c);
+}
+function adminLogin() {
+  var c = card(el('h2', { text: 'כניסת מנהלים' }));
+  if (ticket) {
+    var code = input('הקוד שנשלח למייל', { inputmode: 'numeric', autocomplete: 'one-time-code' });
+    c.append(code.box, btn('כניסה', function () { act('adminCode', { ticket: ticket, code: code.i.value }, '', function () { ticket = ''; adminTab = 'todo'; }); }, 'btn full'));
+  } else {
+    var email = input('מייל מנהל', { type: 'email' }), pass = input('סיסמה', { type: 'password' });
+    c.append(email.box, pass.box, btn('שלחו לי קוד', function () { act('adminLogin', { email: email.i.value, pass: pass.i.value }, 'הקוד נשלח למייל', function (r) { ticket = r.ticket; }); }, 'btn full'));
+  }
+  c.append(btn('חזרה', function () { ticket = ''; view = 'login'; render(); }, 'linkb'));
+  app.append(c);
+}
 
-  var f = form(function () {
-    var data = values();
-    return api({ action: 'submit', token: user.token, type: type, data: data }).then(function (res) {
-      store.del(draftKey);
-      entries = entries.filter(function (e) { return !(e.type === type && e.date === res.date); });
-      entries.push({ type: type, date: res.date, data: data });
-      today = res.date;
-      done(type, res);
+function introScreen() {
+  var old = me.q || {}, controls = {}, studyBox = null;
+  var c = card(el('h2', { text: me.role === 'mentor' ? 'שאלון היכרות למנטור' : 'שאלון היכרות והתאמה' }),
+    el('p', { class: 'muted', text: 'לפי השאלון נתאים לך ' + (me.role === 'mentor' ? 'צעירים.' : 'חבר מחויבות ומנטור.') + ' רק מנהל המערכת רואה את התשובות.' }));
+  QUESTIONS[me.role].forEach(function (q) {
+    var k = q[0];
+    if (q[2] === 'one' || q[2] === 'many') {
+      var ch = chips(q[1], q[3], old[k], q[2] === 'many', k === 'education' ? function (v) { showStudy(v); } : null); controls[k] = ch.value; c.append(ch.box);
+      if (q[5]) c.append(el('p', { class: 'muted', text: q[5] }));
+      if (q[2] === 'many') {
+        var other = el('input', { placeholder: 'לא מצאת ברשימה? כתוב כאן', 'aria-label': q[1] + ' אחר' });
+        other.value = old[k + '_other'] || '';
+        controls[k + '_other'] = function () { return other.value.trim(); };
+        c.append(other);
+      }
+      return;
+    }
+    var f = input(q[1], q[2] === 'number' ? { type: 'number', min: '0' } : q[2] === 'tel' ? { type: 'tel' } : {}, q[2] === 'long' ? 'textarea' : 'input');
+    f.i.value = old[k] === undefined ? '' : old[k];
+    controls[k] = function () { return f.i.value.trim(); };
+    c.append(f.box);
+    if (k === 'study') studyBox = f.box;
+  });
+  function showStudy(v) { if (studyBox) studyBox.hidden = String(v).indexOf('תואר') < 0; }
+  showStudy(old.education || '');
+  c.append(btn('שליחה', function () {
+    var a = {};
+    Object.keys(controls).forEach(function (k) { a[k] = controls[k](); });
+    var missing = QUESTIONS[me.role].filter(function (q) { if (q[0] === 'study' && String(a.education).indexOf('תואר') < 0) { a.study = ''; return false; }
+      return !q[4] && !String(a[q[0]]).length && !a[q[0] + '_other']; });
+    if (missing.length) return say('חסר: ' + missing[0][1]);
+    if (Number(a.age) < 18) return say('ההרשמה מגיל 18');
+    if (!/^0\d{8,9}$/.test(a.phone.replace(/[\s-]/g, ''))) return say('מספר טלפון לא תקין');
+    var editing = adminEditing;
+    act('saveQ', { q: a, userId: me.id }, editing ? 'הפרטים עודכנו' : 'נשמר', function () { adminEditing = false; view = 'home'; tab = ''; });
+  }, 'btn full'));
+  app.append(c);
+}
+
+/* ───── צעיר / מנטור ───── */
+function home() {
+  var young = me.role === 'young';
+  var items = (young ? [['weekly', 'שבועי'], ['monthly', 'חודשי'], ['quarterly', 'רבעוני']] : []).concat([['links', young ? 'החיבורים שלי' : 'הצעירים שלי'], ['profile', 'השאלון שלי']]);
+  if (!tab) tab = items[0][0];
+  if (me.status === 'pending') app.append(card(el('b', { text: '⏳ ההרשמה ממתינה לאישור מנהל.' }), el('p', { class: 'muted', text: young ? 'בינתיים אפשר כבר לעשות מעקבים.' : 'אחרי האישור נחבר אליך צעירים.' })));
+  db.messages.filter(function (m) { return m.to === me.id; }).slice(-3).forEach(function (m) { app.append(card(el('b', { text: '✉️ הודעה מהמנהל' }), el('p', { text: m.text }))); });
+  app.append(tabs(items, tab, function (t) { tab = t; render(); }));
+  if (tab === 'profile') app.append(card(el('p', { text: me.name + ' · ' + me.email }), btn('עריכת השאלון', function () { view = 'intro'; render(); })));
+  else if (tab === 'links') linksScreen();
+  else trackScreen(tab);
+}
+
+/* דירוג פגישה: נפתח רק אחרי שהמעקב נשלח למייל, ונשלח פעם אחת */
+function pendingMeeting(match) {
+  return (match.meetings || []).filter(function (d) {
+    return !match.feedback.some(function (f) { return f.by === me.id && f.date === d; });
+  }).pop();
+}
+function ratingCard(match) {
+  var date = pendingMeeting(match), other = partner(match, me.id);
+  var rate = stars('איך הייתה הפגישה עם ' + other.name + '?');
+  var again = chips('להמשיך לפגישה הבאה?', ['ממשיכים', 'רוצה להחליף'], '');
+  return card(el('h2', { text: '🔓 דירוג הפגישה' }), rate.box, again.box, btn('שמירת דירוג', function () {
+    if (!rate.value() || !again.value()) return say('דרג את הפגישה ובחר אם להמשיך');
+    act('rate', { matchId: match.id, date: date, rate: rate.value(), again: again.value() }, 'תודה, הדירוג נשמר');
+  }, 'btn full'));
+}
+
+function trackScreen(type) {
+  var t = TYPES[type];
+  var c = card(el('h2', { text: 'מעקב ' + t.tab }), el('p', { class: 'muted', text: t.tip + (didNow(me.id, type) ? ' · כבר מילאת ' + t.period + ' ✅' : '') }));
+  var last = db.entries.filter(function (e) { return e.user === me.id && e.type === type && e.data.next; }).pop();
+  if (last) c.append(el('p', { class: 'note', text: '🎯 רצית להתמקד ב: ' + last.data.next + ' · מדד: ' + last.data.measure }));
+  var withName = t.meet === 'buddy' ? 'חבר המחויבות' : 'המנטור';
+  var match = t.meet ? matchesOf(me.id, t.meet)[0] : null;
+  var how = null, oName, oMail;
+  if (t.meet) {
+    c.append(el('h3', { text: t.meet === 'buddy' ? 'מי חבר המחויבות?' : 'מי המנטור שלך?' }));
+    if (match) c.append(el('p', { class: 'note', text: '🤝 ' + partner(match, me.id).name + ' · ' + partner(match, me.id).email }));
+    else { oName = input('שם', {}); oMail = input('מייל', { type: 'email' }); c.append(el('p', { class: 'muted', text: 'עוד לא חובר אליך. אם יש לך, אפשר לרשום (לא חובה):' }), oName.box, oMail.box); }
+    how = chips('איך אתה עושה את המעקב הפעם?', ['יחד עם ' + withName, 'לבד'], '');
+    c.append(how.box);
+  }
+  var f = {
+    feel: input('איך הרגשתי ' + t.period + '?', { placeholder: '(כתיבה חופשית)' }, 'textarea'), did: input('במה התמקדתי ' + t.period + '?', {}, 'textarea'),
+    next: input('במה אתמקד ' + t.next + '?', {}, 'textarea'), measure: input('איך אמדוד את זה?', {}, 'textarea')
+  };
+  var scales = t.scores.map(function (name) { var s = stars(name, SCALE_HELP[name]); return [name, s]; });
+  if (t.meet) c.append(el('p', { class: 'step', text: 'שלב 1: מדרגים וכותבים, כל אחד לעצמו' }));
+  scales.forEach(function (s) { c.append(s[1].box); });
+  c.append(f.feel.box, f.did.box);
+  if (t.meet) c.append(el('p', { class: 'step', text: '💬 עכשיו משתפים את ' + withName + ': איך הרגשתי ומה היה' }), el('p', { class: 'step', text: 'שלב 2: כל אחד כותב לעצמו, ואז מדברים על זה' }));
+  c.append(f.next.box, f.measure.box);
+  if (t.meet) c.append(el('p', { class: 'step', text: 'שלב 3: שיחה מסכמת. סיימתם את הפגישה? תגידו תודה ושלחו למייל 🙏' }));
+  c.append(btn('שלח לי למייל ✉️', function () {
+    var data = {}, empty = Object.keys(f).some(function (k) { data[k] = f[k].i.value.trim(); return !data[k]; });
+    data.scores = {};
+    scales.forEach(function (s) { data.scores[s[0]] = s[1].value(); if (!s[1].value()) empty = true; });
+    if (empty) return say('יש למלא את כל השאלות והדירוגים');
+    if (how) {
+      if (!how.value()) return say('בחר אם אתם יחד או לבד');
+      data.together = how.value() !== 'לבד';
+      if (!match) data.withWhom = { name: oName.i.value.trim(), email: oMail.i.value.trim() };
+    }
+    act('entry', { type: type, data: data }, me.status === 'active' ? 'נשמר ונשלח למייל 🎯' : 'נשמר. המייל יישלח אחרי אישור ההרשמה');
+  }, 'btn full'));
+  app.append(c);
+  if (match && pendingMeeting(match)) { var r = ratingCard(match); r.id = 'rating'; app.append(r); }
+  else if (t.meet) app.append(card(el('p', { class: 'muted', text: '🔒 דירוג הפגישה נפתח רק אחרי שמסיימים ושולחים למייל' })));
+  app.append(feedbackBox(type));
+  app.append(card(el('p', { text: 'מילאת ' + count(me.id, type) + ' פעמים' })));
+}
+
+/* משוב על המעקבים עצמם: נפתח בחץ קטן */
+function feedbackBox(type) {
+  var rate = chips('איך אתה מרגיש עם המעקבים ה' + TYPES[type].tab + 'ים? (1–5)', ['1', '2', '3', '4', '5'], '');
+  var text = input('משהו שתרצה לכתוב? מה לא עובד לך?', {}, 'textarea');
+  var box = el('details', {}, el('summary', { text: 'משוב על המעקבים' }), rate.box, text.box);
+  box.append(btn('שליחת משוב', function () {
+    if (!rate.value()) return say('בחר דירוג');
+    act('feedback', { type: type, rate: rate.value(), text: text.i.value.trim() }, 'תודה על המשוב');
+  }, 'btn sm'));
+  return card(box);
+}
+
+function linksScreen() {
+  var list = matchesOf(me.id);
+  if (!list.length) return app.append(card(el('p', { class: 'muted', text: 'עדיין אין חיבורים. המנהל יחבר אותך אחרי אישור.' })));
+  list.forEach(function (m) {
+    var other = partner(m, me.id);
+    var label = m.type === 'buddy' ? 'חבר מחויבות' : me.role === 'mentor' ? 'צעיר בליווי' : 'המנטור שלך';
+    var phone = other.q && other.q.phone ? '972' + other.q.phone.replace(/\D/g, '').replace(/^0/, '') : '';
+    app.append(card(el('h2', { text: label }), el('p', { text: other.name }),
+      phone ? el('a', { class: 'btn sm', href: 'https://wa.me/' + phone, target: '_blank', rel: 'noopener', text: 'וואטסאפ' }) : null,
+      el('a', { class: 'btn alt sm', href: 'mailto:' + encodeURIComponent(other.email), text: 'שליחת מייל' })));
+    if (pendingMeeting(m)) app.append(ratingCard(m));
+  });
+}
+
+/* ───── ניהול (CRM) ───── */
+function score(young, other, type) {
+  var a = young.q, b = other.q, pts = 0, why = [];
+  var want = type === 'buddy' ? a.buddyFields : a.mentorFields;
+  var mine = String(a.fields);
+  if (want.indexOf('בתחום שלי') > -1) want = want.concat(FIELDS.filter(function (x) { return mine.indexOf(x) > -1; }));
+  var theirFields = b === other.q && other.role === 'young' ? FIELDS.filter(function (x) { return String(b.fields).indexOf(x) > -1 || b.buddyFields.indexOf(x) > -1; }) : b.fields;
+  var common = theirFields.filter(function (x) { return want.indexOf(x) > -1; });
+  var typed = (type === 'buddy' ? a.buddyFields_other : a.mentorFields_other) || '';
+  if (typed && String(b.fields).indexOf(typed) > -1) common.push(typed);
+  if (common.length) { pts += 50; why.push('תחום: ' + common.join(', ')); }
+  var wantG = type === 'buddy' ? a.buddyGender : a.mentorGender;
+  var theirs = type === 'buddy' ? b.buddyGender : b.menteeGender;
+  function fits(pref, gender) { return pref === 'גם וגם' || (pref === 'בן') === (gender === 'זכר'); }
+  if (!fits(wantG, b.gender) || !fits(theirs, a.gender)) return null;
+  pts += 20;
+  if (a.format === b.format || a.format === 'גם וגם' || b.format === 'גם וגם') { pts += 10; why.push('אופן מפגש'); } else return null;
+  if (a.area === b.area) { pts += 10; why.push('אותו אזור'); }
+  if (type === 'buddy' && Math.abs(a.age - b.age) <= 3) { pts += 10; why.push('גיל קרוב'); }
+  if (type === 'mentor' && b.fields.some(function (x) { return mine.indexOf(x) > -1; })) { pts += 10; why.push('עוסק בתחום של הצעיר'); }
+  return { pts: pts, why: why.join(' · ') };
+}
+/* סטטוס חיבור: אדום כשאחד הצדדים ביקש להחליף או נתן דירוג נמוך בפגישה האחרונה שלו */
+function problem(m) {
+  var last = {};
+  m.feedback.forEach(function (f) { last[f.by] = f; });
+  return Object.keys(last).map(function (k) { return last[k]; }).filter(function (f) { return f.again === 'רוצה להחליף' || f.rate <= 4; })[0] || null;
+}
+function matchTag(u, type) {
+  var label = type === 'buddy' ? 'חבר' : 'מנטור';
+  var m = matchesOf(u.id, type)[0];
+  if (!m) return tag('אין ' + label, 'y');
+  var bad = problem(m);
+  var state = bad ? 'להחליף' : m.feedback.length ? 'ממשיכים' : 'עוד לא דורג';
+  return tag(label + ': ' + partner(m, u.id).name + ' · ' + state, bad ? 'r' : 'g');
+}
+function thisMonth(u, type) {
+  var month = day(0).slice(0, 7);
+  return db.entries.filter(function (e) { return e.user === u.id && e.type === type && e.date.slice(0, 7) === month; }).length;
+}
+/* עד 3 המלצות, בלי מי שכבר היה מחובר בעבר */
+function candidates(u, type) {
+  if (u.role !== 'young' || !u.q || u.status !== 'active') return [];
+  return db.users.filter(function (x) {
+    if (x.id === u.id || x.status !== 'active' || !x.q) return false;
+    if (db.matches.some(function (m) { return (m.a === u.id && m.b === x.id) || (m.b === u.id && m.a === x.id); })) return false;
+    return type === 'buddy' ? x.role === 'young' && !matchesOf(x.id, 'buddy').length : x.role === 'mentor' && free(x) > 0;
+  }).map(function (x) { return { x: x, s: score(u, x, type) }; }).filter(function (o) { return o.s; }).sort(function (a, b) { return b.s.pts - a.s.pts; }).slice(0, 3);
+}
+function connect(u, other, type) { act('connect', { a: u.id, b: other.id, type: type }, 'חוברו: ' + u.name + ' ו' + other.name); }
+function suggestions(u, type, replace) {
+  var box = el('div', {}), options = candidates(u, type);
+  if (!options.length) box.append(el('p', { class: 'muted', text: 'אין כרגע התאמה פנויה' }));
+  options.forEach(function (o, i) {
+    box.append(el('div', { class: 'note' }, el('b', { text: (i ? '' : '⭐ ההמלצה: ') + o.x.name + ' · ' + o.s.pts + '% ' }), el('div', { class: 'muted', text: brief(o.x) + ' | ' + o.s.why }),
+      btn(replace ? 'החלפה' : 'חיבור', function () { connect(u, o.x, type); }, 'btn sm')));
+  });
+  return box;
+}
+function brief(u) {
+  if (!u.q) return 'עוד לא מילא שאלון';
+  return [u.q.age, u.role === 'mentor' ? [].concat(u.q.fields, u.q.fields_other || []).join(', ') : u.q.fields, u.q.area].filter(Boolean).join(' · ');
+}
+function approve(u) { act('approve', { id: u.id }, u.name + ' אושר'); }
+
+function person(u) {
+  var head = el('summary', {}, u.name + ' · ' + (u.role === 'mentor' ? (u.q && u.q.gender === 'נקבה' ? 'מנטורית' : 'מנטור') : (u.q && u.q.gender === 'נקבה' ? 'צעירה' : 'צעיר')),
+    el('div', { class: 'muted', text: brief(u) }));
+  var tags = el('div', {});
+  if (u.status === 'pending') tags.append(tag('ממתין לאישור', 'y'));
+  if (u.role === 'young') {
+    var weekly = thisMonth(u, 'weekly');
+    tags.append(tag('שבועי החודש: ' + weekly, weekly ? 'g' : 'y'), tag('חודשי: ' + (thisMonth(u, 'monthly') ? 'מילא' : 'עוד לא'), thisMonth(u, 'monthly') ? 'g' : ''), matchTag(u, 'buddy'), matchTag(u, 'mentor'));
+  } else if (u.q) {
+    tags.append(free(u) > 0 ? tag('פנוי: ' + free(u) + ' מקומות', 'g') : tag('מלא', ''));
+    matchesOf(u.id, 'mentor').forEach(function (m) { tags.append(tag(partner(m, u.id).name, problem(m) ? 'r' : 'g')); });
+  }
+  head.append(tags);
+  var d = el('details', { class: 'row' }, head);
+  if (picked === u.id) d.open = true;
+  d.addEventListener('toggle', function () { if (d.open) picked = u.id; });
+  d.append(el('p', { class: 'muted', text: u.email + (u.q && u.q.phone ? ' · ' + u.q.phone : '') }));
+  if (u.status === 'pending') d.append(btn('✔ אישור', function () { approve(u); }, 'btn sm'));
+  d.append(btn('✏️ עריכת פרטים', function () { adminEditing = true; adminIn = false; me = u; view = 'intro'; render(); scrollTo(0, 0); }, 'btn alt sm'));
+  if (u.role === 'young') d.append(el('p', { text: 'מעקבים בסך הכול: שבועי ' + count(u.id, 'weekly') + ' · חודשי ' + count(u.id, 'monthly') + ' · רבעוני ' + count(u.id, 'quarterly') }));
+  if (u.q) {
+    var all = el('details', {}, el('summary', { text: 'השאלון המלא' }));
+    QUESTIONS[u.role].forEach(function (q) { all.append(el('p', { class: 'muted' }, el('b', { text: q[1] + ' ' }), [].concat(u.q[q[0]] || [], u.q[q[0] + '_other'] || []).join(', '))); });
+    d.append(all);
+  }
+  var msg = input('הודעה', {}, 'textarea');
+  d.append(msg.box, btn('שליחה', function () { if (!msg.i.value.trim()) return say('ההודעה ריקה'); act('message', { to: u.id, text: msg.i.value.trim() }, 'ההודעה תופיע אצל ' + u.name); }, 'btn sm'));
+  if (!u.demo) d.append(btn('🔁 איפוס סיסמה לטלפון', function () { act('resetPass', { id: u.id }, 'הסיסמה אופסה למספר הטלפון'); }, 'btn alt sm'));
+  if (u.role === 'young' && u.q && u.status === 'active') ['buddy', 'mentor'].forEach(function (type) {
+    var current = matchesOf(u.id, type)[0];
+    d.append(el('h3', { text: type === 'buddy' ? 'חבר מחויבות' : 'מנטור' }));
+    if (current) d.append(el('p', {}, partner(current, u.id).name + ' ', btn('ניתוק', function () { act('disconnect', { matchId: current.id }, 'נותק'); }, 'btn alt sm')));
+    var box = el('details', {}, el('summary', { text: current ? 'החלפה' : 'המלצות לחיבור' }), suggestions(u, type, !!current));
+    if (!current) box.open = true;
+    d.append(box);
+  });
+  return d;
+}
+
+/* כל מה שמחכה לטיפול: אישורים, בקשות החלפה, ומי בלי חיבור */
+function todoList() {
+  var out = [];
+  db.users.filter(function (u) { return u.status === 'pending'; }).forEach(function (u) {
+    out.push(card(el('h2', { text: '🕒 לאישור: ' + u.name }), el('p', { class: 'muted', text: (u.role === 'mentor' ? 'מנטור' : 'צעיר') + ' · ' + brief(u) + ' · ' + u.email }), u.q && u.q.about ? el('p', { text: u.q.about }) : null, btn('✔ אישור', function () { approve(u); }, 'btn sm')));
+  });
+  db.matches.filter(function (m) { return !m.ended && problem(m); }).forEach(function (m) {
+    var bad = problem(m), young = byId(m.a);
+    out.push(card(el('h2', { text: '🔴 להחליף ' + (m.type === 'buddy' ? 'חבר' : 'מנטור') + ': ' + young.name }),
+      el('p', { class: 'muted', text: 'עכשיו עם ' + byId(m.b).name + ' · ' + byId(bad.by).name + ' דירג ' + bad.rate + '/10, ' + bad.again }),
+      suggestions(young, m.type, true)));
+  });
+  db.users.filter(function (u) { return u.role === 'young' && u.status === 'active' && u.q; }).forEach(function (u) {
+    ['buddy', 'mentor'].forEach(function (type) {
+      if (matchesOf(u.id, type).length) return;
+      out.push(card(el('h2', { text: (type === 'buddy' ? '🤝 בלי חבר: ' : '🧭 בלי מנטור: ') + u.name }), el('p', { class: 'muted', text: brief(u) }), suggestions(u, type, false)));
     });
   });
-  f.addEventListener('input', function () { store.set(draftKey, values()); });
-  f.append(el('h2', { text: 'מעקב ' + t.tab }), el('p', { class: 'muted', text: t.who }));
-  if (last) f.append(el('p', { class: 'note', text: '🎯 בפעם הקודמת רצית להתמקד ב: ' + last.data.next + ' · המדד: ' + last.data.measure }));
-  f.append(inputs.feel.box, inputs.did.box, grid, inputs.next.box, inputs.measure.box, el('button', { type: 'submit', text: 'שלח לי למייל ✉️' }));
-  return f;
+  return out;
 }
 
-function done(type, res) {
-  var card = el('div', { class: 'card' },
-    el('h2', { text: '✅ כל הכבוד, נשמר' }),
-    el('p', { text: res.emailed ? 'שלחנו את מה שכתבת למייל שלך.' : 'המעקב נשמר, אבל שליחת המייל נכשלה הפעם.' }),
-    el('p', { class: 'note', text: TYPES[type].who }),
-    el('a', { class: 'btn', href: res.calendarUrl, target: '_blank', rel: 'noopener', text: '📅 לקבוע ביומן את הפעם הבאה' }),
-    el('button', { type: 'button', class: 'link', text: 'חזרה למעקבים', onclick: render })
-  );
-  app.replaceChildren(card);
-  window.scrollTo(0, 0);
-}
-
-function historyCard(type) {
-  var card = el('div', { class: 'card' }, el('h2', { text: 'ההיסטוריה שלי' }));
-  var mine = entries.filter(function (e) { return e.type === type; }).slice().reverse();
-  if (!mine.length) card.append(el('p', { class: 'muted', text: 'עוד אין כאן כלום. המילוי הראשון שלך יופיע כאן.' }));
-  mine.forEach(function (e) {
-    var d = el('details', {}, el('summary', { text: e.date.split('-').reverse().join('/') }));
-    [['איך הרגשתי', e.data.feel], ['במה התמקדתי', e.data.did], ['במה להתמקד הלאה', e.data.next], ['איך מודדים', e.data.measure]].forEach(function (p) {
-      d.append(el('p', {}, el('b', { text: p[0] + ': ' }), p[1]));
-    });
-    var s = Object.keys(e.data.scores || {}).map(function (k) { return k + ' ' + e.data.scores[k]; });
-    if (s.length) d.append(el('p', { text: s.join(' · ') }));
-    card.append(d);
-  });
-  return card;
-}
-
-/* ───── ניהול ───── */
-function renderAdmin() {
-  if (!adminToken) {
-    var code = field('הקוד שנשלח אליך', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', required: '', maxlength: '6' });
-    var send = el('button', { type: 'button', text: 'שלח קוד למייל הניהול' });
-    send.addEventListener('click', function () {
-      run(send, function () { return api({ action: 'adminCode', token: user.token }).then(function () { say('הקוד נשלח'); }); });
-    });
-    var f = form(function () {
-      return api({ action: 'adminVerify', token: user.token, code: code.input.value }).then(function (res) {
-        adminToken = res.adminToken;
-        render();
-      });
-    });
-    f.append(el('h2', { text: 'כניסה לניהול' }), el('p', { class: 'muted', text: 'לניהול נכנסים רק עם קוד חד-פעמי למייל שלך.' }), send, code.box, el('button', { type: 'submit', text: 'כניסה' }));
-    app.append(f);
+function adminScreen() {
+  var young = db.users.filter(function (u) { return u.role === 'young'; }), mentors = db.users.filter(function (u) { return u.role === 'mentor'; });
+  var pending = db.users.filter(function (u) { return u.status === 'pending'; }), todo = todoList();
+  var stats = el('div', { class: 'stats' });
+  [['צעירים', young.length], ['מנטורים', mentors.length], ['ממתינים לאישור', pending.length], ['בלי מנטור', young.filter(function (u) { return !matchesOf(u.id, 'mentor').length; }).length],
+    ['בלי חבר', young.filter(function (u) { return !matchesOf(u.id, 'buddy').length; }).length], ['מקומות פנויים אצל מנטורים', mentors.reduce(function (t, m) { return t + (m.status === 'active' ? Math.max(0, free(m)) : 0); }, 0)]
+  ].forEach(function (s) { stats.append(el('div', {}, el('b', { text: s[1] }), s[0])); });
+  app.append(stats, tabs([['todo', '⚡ לטיפול (' + todo.length + ')'], ['young', 'צעירים'], ['mentor', 'מנטורים'], ['matches', 'חיבורים'], ['feedback', 'משובים']], adminTab, function (t) { adminTab = t; picked = null; render(); }));
+  if (adminTab === 'todo') {
+    if (!todo.length) app.append(card(el('p', { class: 'muted', text: 'הכול מטופל 🎉' })));
+    todo.forEach(function (c) { app.append(c); });
     return;
   }
-  var card = el('div', { class: 'card' }, el('h2', { text: 'מי מילא' }), el('p', { class: 'muted', text: 'טוען…' }));
-  app.append(card);
-  api({ action: 'adminList', adminToken: adminToken }).then(function (res) {
-    card.lastChild.remove();
-    if (!res.people.length) card.append(el('p', { class: 'muted', text: 'עדיין אף אחד לא מילא.' }));
-    res.people.sort(function (a, b) { return a.name.localeCompare(b.name, 'he'); }).forEach(function (p) {
-      var d = el('details', {}, el('summary', { text: p.name + ' · ' + p.email }));
-      Object.keys(TYPES).forEach(function (k) {
-        var s = p[k];
-        var dots = el('div', { class: 'dots', 'aria-hidden': 'true' });
-        s.recent.forEach(function (v) { dots.append(el('i', { class: v === 1 ? 'y' : v === 2 ? 'n' : '' })); });
-        d.append(el('p', {}, el('b', { text: TYPES[k].tab + ': ' }), 'מילא ' + s.filled + ' · פספס ' + s.missed + ' · ' + TYPES[k].period + ': ' + (s.current ? 'מילא ✅' : 'עוד לא')), dots);
-      });
-      card.append(d);
+  var c = card();
+  if (adminTab === 'feedback') {
+    var fb = (db.feedback || []).slice().reverse();
+    fb.forEach(function (f) { c.append(el('div', { class: 'row' }, el('b', { text: byId(f.user).name + ' · מעקב ' + TYPES[f.type].tab + ' ' }), tag(f.rate + '/5', f.rate <= 2 ? 'r' : 'g'), el('p', { class: 'muted', text: f.text || 'בלי הערה' }))); });
+    if (!fb.length) c.append(el('p', { class: 'muted', text: 'עוד אין משובים' }));
+  } else if (adminTab === 'matches') {
+    var active = db.matches.filter(function (m) { return !m.ended; });
+    active.forEach(function (m) {
+      var bad = problem(m);
+      var r = m.feedback.map(function (f) { return byId(f.by).name + ': ' + f.rate + '/10, ' + f.again; });
+      c.append(el('div', { class: 'row' }, el('b', { text: byId(m.a).name + ' ↔ ' + byId(m.b).name + ' ' }), tag(m.type === 'buddy' ? 'חברים' : 'מנטורינג'), tag(bad ? 'להחליף' : m.feedback.length ? 'ממשיכים' : 'עוד לא דורג', bad ? 'r' : 'g'),
+        el('p', { class: 'muted', text: r.join(' · ') || 'עדיין אין דירוגים' }), btn('ניתוק', function () { act('disconnect', { matchId: m.id }, 'נותק'); }, 'btn alt sm')));
     });
-  }).catch(function (e) {
-    say(e.message);
-    if (!adminToken && user) render();
-  });
+    if (!active.length) c.append(el('p', { class: 'muted', text: 'עדיין אין חיבורים' }));
+  } else {
+    (adminTab === 'young' ? young : mentors).forEach(function (u) { c.append(person(u)); });
+  }
+  app.append(c);
 }
 
-if (user && user.token) load().catch(function (e) { say(e.message); });
-else renderLogin();
+/* ───── ראשי ───── */
+function logout() {
+  if (token) { fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ trk: 'logout', token: token }) }).catch(function () {}); }
+  token = ''; sessionStorage.removeItem('trk_token'); adminEditing = false; me = null; adminIn = false; view = 'login'; ticket = ''; role = ''; render();
+}
+function openAdmin() { if (token) logout(); view = 'admin'; render(); }
+function render() {
+  var bar = document.getElementById('bar'), inside = me || adminIn || adminEditing;
+  bar.replaceChildren(inside ? btn('התנתקות', logout, '') : el('span', {}), adminIn ? btn('🔄 רענון', function () { act('state'); }, '') : inside ? el('span', {}) : btn('🔑 כניסת מנהלים', openAdmin, ''));
+  [].forEach.call(bar.querySelectorAll('button'), function (b) { b.removeAttribute('class'); });
+  app.replaceChildren();
+  app.className = adminIn ? 'wide' : '';
+  if (adminEditing) introScreen();
+  else if (adminIn) adminScreen();
+  else if (!me) loginScreen();
+  else if (view === 'intro') introScreen();
+  else home();
+}
+render();
+if (token) act('state', {}, '', entered);
 </script>
 </body>
 </html>

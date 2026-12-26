@@ -74,6 +74,8 @@ section{padding-block:88px}
 .nav-drop-item span{font-size:1.1rem}
 
 .nav-cta{flex-shrink:0}
+.nav-login{margin-inline-start:auto;white-space:nowrap;flex-shrink:0}
+@media(max-width:520px){.nav-inner{gap:8px}.nav-hamburger{flex-shrink:0}.nav-logo{font-size:1.05rem}.nav-login{padding:6px 10px;font-size:.78rem}}
 .nav-hamburger{order:-1;display:none;flex-direction:column;justify-content:center;gap:5px;width:40px;height:40px;padding:8px;border-radius:var(--r-sm)}
 .nav-hamburger:hover{background:var(--bg-soft)}
 .nav-hamburger span{display:block;height:2px;background:var(--text);border-radius:2px;transition:transform .25s ease,opacity .2s ease;transform-origin:center}
@@ -419,6 +421,7 @@ footer{background:#060E1C;color:rgba(255,255,255,.75)}
     <li><a href="#contact" data-section="contact">צור קשר</a></li>
   </ul>
   <button onclick="openQuickModal()" class="btn btn-outline btn-sm nav-cta">קבע פגישה</button>
+  <a href="tracking.html" class="btn btn-primary btn-sm nav-login">👤 התחברות</a>
   <button class="nav-hamburger" id="navHamburger" aria-label="פתח תפריט" aria-expanded="false">
     <span></span><span></span><span></span>
   </button>

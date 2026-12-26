@@ -16,10 +16,11 @@ var TABS = {
   survey: ['שאלונים', ['תאריך', 'שם', 'טלפון', 'איך הגעת', 'מה תרצה לקבל', 'דירוג תעסוקתי', 'דירוג כלכלי', 'דירוג אישי']],
   orgCodes: ['ארגונים', ['קוד ארגון', 'שם הארגון']],
   // לשוניות חדשות
-  coaching: ['לידים – ליווי', ['תאריך', 'שם', 'טלפון', 'מייל', 'הערות', 'מקור', 'סטטוס טיפול']],
+  coaching: ['לידים', ['תאריך', 'שם', 'טלפון', 'מייל', 'הערות', 'מקור', 'סטטוס טיפול']],
   jobs: ['לידים – עבודות', ['תאריך', 'שם', 'טלפון', 'מייל', 'משרה', 'סטטוס טיפול']],
-  calls: ['שיחות התאמה', ['תאריך', 'שם', 'מייל', 'מועד', 'סטטוס טיפול']],
+  calls: ['שיחות שנקבעו', ['תאריך', 'שם', 'מייל', 'מועד', 'סטטוס טיפול']],
   orgLeads: ['לידים – ארגונים', ['תאריך', 'איש קשר', 'טלפון', 'פרטים', 'סטטוס טיפול']],
+  members: ['בליווי', ['תאריך אישור', 'שם', 'טלפון', 'מייל', 'סטטוס']], // רק מי שאישרת
 };
 
 /** מריצים פעם אחת. יוצר את הלשוניות החדשות ושומר לאן לשלוח את המיילים (החשבון שלך). */
@@ -35,6 +36,10 @@ function setup() {
     });
     props.setProperty('SHEET_ID', ss.getId());
   }
+  [['לידים – ליווי', 'coaching'], ['שיחות התאמה', 'calls']].forEach(function (x) {
+    var sheet = book_().getSheetByName(x[0]);
+    if (sheet && !book_().getSheetByName(TABS[x[1]][0])) sheet.setName(TABS[x[1]][0]);
+  });
   Object.keys(TABS).forEach(tab_);
   // מוחק את הלשונית הריקה שגוגל יוצר אוטומטית
   var book = book_();
@@ -56,6 +61,8 @@ function doPost(e) { return handle_(e); }
 
 function handle_(e) {
   var out;
+  var api = trkBody_(e);
+  if (api) return ContentService.createTextOutput(JSON.stringify(trk_(api))).setMimeType(ContentService.MimeType.JSON);
   try {
     var booking = webhook_(e);
     var p = booking || (e && e.parameter) || {};
