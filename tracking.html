@@ -84,8 +84,12 @@ var QUESTIONS = {
     ['area', 'עיר / אזור מגורים', 'text'],
     ['about', 'מי אתה? ספר על עצמך', 'long', null, false, '', '• מי אתה?\n• מה מרגש אותך?\n• איך היית מסכם את עצמך בפסקה קצרה?'],
     ['pathTitle', '🧭 מסלול החיים שלך', 'head', null, true],
-    ['school', 'לימודים ושירות', 'long', null, false, '', '• בית ספר\n• מכינה / שנת שירות\n• שירות צבאי\n• לימודים אחרי הצבא (אם יש)'],
-    ['jobs', 'טיול ועבודות', 'long', null, false, '', '• טיול גדול (אם עשית)\n• עבודות מרכזיות בחייך, ובאיזו שנה'],
+    ['gap', 'מכינה / שנת שירות (אם היה)', 'text', null, true, '', 'איפה, ומה לקחת משם'],
+    ['army', 'צבא / שירות לאומי', 'text', null, false, '', 'איפה שירתת ובאיזה תפקיד'],
+    ['education', 'השכלה', 'one', ['תיכונית', 'סטודנט לתואר', 'תואר אקדמי', 'קורס מקצועי']],
+    ['study', 'במה? (התואר או הקורס)', 'text'],
+    ['trip', 'טיול גדול (אם עשית)', 'text', null, true, '', 'לאן טסת, לכמה זמן, ומה לקחת משם'],
+    ['jobs', 'עבודות משמעותיות בקריירה', 'long', null, false, '', 'איפה עבדת, מתי, ומה עשית'],
     ['fields', 'במה אתה עוסק היום?', 'text'],
     ['goal', 'מה היעדים שלך לשנה הקרובה?', 'long', null, false, '', '1.\n2.\n3.'],
     ['buddyFields', 'באיזה תחום תרצה חבר מחויבות?', 'many', WANTED], ['buddyWant', 'מה חשוב לך בחבר מחויבות?', 'long'], ['buddyGender', 'חבר המחויבות שתרצה', 'one', PREF],
@@ -290,12 +294,12 @@ function introScreen() {
     c.append(f.box);
     if (k === 'study') studyBox = f.box;
   });
-  function showStudy(v) { if (studyBox) studyBox.hidden = String(v).indexOf('תואר') < 0; }
+  function showStudy(v) { if (studyBox) studyBox.hidden = !/תואר|קורס/.test(v); }
   showStudy(old.education || '');
   c.append(btn('שליחה', function () {
     var a = {};
     Object.keys(controls).forEach(function (k) { a[k] = controls[k](); });
-    var missing = QUESTIONS[me.role].filter(function (q) { if (q[0] === 'study' && String(a.education).indexOf('תואר') < 0) { a.study = ''; return false; }
+    var missing = QUESTIONS[me.role].filter(function (q) { if (q[0] === 'study' && !/תואר|קורס/.test(a.education)) { a.study = ''; return false; }
       return !q[4] && !String(a[q[0]]).length && !a[q[0] + '_other']; });
     if (missing.length) return say('חסר: ' + missing[0][1]);
     if (Number(a.age) < 18) return say('ההרשמה מגיל 18');
