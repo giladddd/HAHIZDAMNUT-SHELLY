@@ -34,6 +34,7 @@ textarea{min-height:64px;resize:vertical}
 .btn{display:inline-block;border:0;border-radius:50px;background:#1A56A0;color:#fff;font:inherit;font-weight:900;padding:11px 20px;margin-top:12px;cursor:pointer;text-decoration:none}
 .btn.full{display:block;width:100%;text-align:center}
 .linkb{display:block;margin-bottom:8px}
+.linkb.forgot{margin:12px auto 0;font-size:.88rem}
 .btn.alt{background:#fff;color:#1A56A0;border:1.5px solid #1A56A0}
 .btn.sm{font-size:.8rem;padding:5px 12px;margin:6px 0 0 6px}
 .linkb{background:none;border:0;color:#1A56A0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;margin:10px 0 0 12px}
@@ -201,34 +202,30 @@ function entered() { adminEditing = false; tab = ''; view = me && !me.q ? 'intro
 function loginScreen() {
   if (view === 'admin') return adminLogin();
   if (view === 'forgot') return forgotScreen();
-  if (!role) return roleScreen();
   var email = input('מייל', { type: 'email', autocomplete: 'username' });
   var pass = input('סיסמה (6 תווים לפחות)', { type: 'password', autocomplete: 'current-password' });
   var ok = el('input', { type: 'checkbox' });
   var isNew = view === 'register';
   var name = input('שם מלא', {});
-  var kind = chips('נרשם בתור', ['צעיר', 'מנטור'], role === 'mentor' ? 'מנטור' : 'צעיר', false, function (v) { role = v === 'מנטור' ? 'mentor' : 'young'; document.querySelector('#app h2').textContent = 'כניסת ' + v; });
+  if (!role) role = 'young';
+  var kind = tabs([['young', '🌱 כניסת צעיר'], ['mentor', '🧭 כניסת מנטור']], role, function (v) {
+    role = v;
+    [].forEach.call(kind.children, function (b, n) { b.setAttribute('aria-selected', String((n === 0 ? 'young' : 'mentor') === v)); });
+  });
+  kind.style.margin = '14px 0 0';
   app.append(card(
-    roleHead(), loginTabs(),
-    isNew ? kind.box : null, isNew ? name.box : null, email.box, pass.box,
+    loginTabs(),
+    isNew ? name.box : null, email.box, pass.box, kind,
     isNew ? el('label', {}, ok, 'אני מסכים ל', el('a', { href: 'terms.html', target: '_blank', text: 'תנאי השימוש' }), ' ולשמירת הפרטים') : null,
     btn(isNew ? 'הרשמה' : 'כניסה', function () {
       if (isNew && !ok.checked) return say('צריך לאשר את התנאים');
       act(isNew ? 'register' : 'login', { email: email.i.value, pass: pass.i.value, name: name.i.value, role: role }, '', entered);
     }, 'btn full'),
-    isNew ? null : btn('שכחתי סיסמה', function () { view = 'forgot'; resetSent = ''; render(); }, 'btn alt full')
+    isNew ? null : btn('שכחתי סיסמה', function () { view = 'forgot'; resetSent = ''; render(); }, 'linkb forgot')
   ));
 }
 function loginTabs() {
   return tabs([['login', 'התחברות'], ['register', 'הרשמה']], view === 'register' ? 'register' : 'login', function (v) { view = v; render(); });
-}
-function roleScreen() {
-  app.append(card(el('h2', { text: 'איך נכנסים?' }),
-    btn('🌱 כניסת צעיר', function () { role = 'young'; render(); }, 'btn full'),
-    btn('🧭 כניסת מנטור', function () { role = 'mentor'; render(); }, 'btn alt full')));
-}
-function roleHead() {
-  return el('div', {}, el('h2', { text: role === 'mentor' ? 'כניסת מנטור' : 'כניסת צעיר' }), btn('→ החלפה', function () { role = ''; view = 'login'; render(); }, 'linkb'));
 }
 function forgotScreen() {
   var c = card(el('h2', { text: 'איפוס סיסמה' }), btn('→ חזרה להתחברות', function () { view = 'login'; resetSent = ''; render(); }, 'linkb'));
