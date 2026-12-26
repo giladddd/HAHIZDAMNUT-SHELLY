@@ -51,6 +51,11 @@ textarea{min-height:64px;resize:vertical}
 .tag.g{background:#DCFCE7;color:#166534}.tag.r{background:#FEE2E2;color:#991B1B}.tag.y{background:#FEF3C7;color:#92400E}
 details summary{cursor:pointer;font-weight:700}
 #msg{position:fixed;bottom:14px;right:14px;left:14px;max-width:480px;margin:0 auto;background:#0F172A;color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:700}
+.task{display:flex;gap:6px;align-items:center;margin-top:6px}.task input[type=date]{width:auto}.task .linkb{margin:0}
+details.card summary{font-size:1rem;color:#1A56A0;font-weight:900}
+.hive{margin-top:8px}.hive>div{display:flex;justify-content:center;gap:4px;margin-top:-14px}.hive>div:first-child{margin-top:0}
+.hive button{width:31%;max-width:112px;aspect-ratio:1/1.12;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border:0;background:#E2E8F0;color:#0F172A;font:inherit;font-size:.74rem;font-weight:700;line-height:1.2;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px}
+.hive button b{font-size:1.1rem}.hive button.set{background:#DBEAFE}.hive button[aria-pressed=true]{background:#1A56A0;color:#fff}
 [hidden]{display:none!important}
 #msg[hidden]{display:none}
 </style>
@@ -86,12 +91,12 @@ var QUESTIONS = {
     ['pathTitle', '🧭 מסלול החיים שלך', 'head', null, true],
     ['gap', 'מכינה / שנת שירות (אם היה)', 'text', null, true, '', 'איפה, ומה לקחת משם'],
     ['army', 'צבא / שירות לאומי', 'text', null, false, '', 'איפה שירתת ובאיזה תפקיד'],
-    ['education', 'השכלה', 'one', ['תיכונית', 'סטודנט לתואר', 'תואר אקדמי', 'קורס מקצועי']],
+    ['trip', 'טיול גדול (אם עשית)', 'text', null, true, '', 'לאן, ולכמה זמן'],
+    ['education', 'לימודים: תואר או קורס', 'one', ['תיכונית', 'סטודנט לתואר', 'תואר אקדמי', 'קורס מקצועי']],
     ['study', 'במה? (התואר או הקורס)', 'text'],
-    ['trip', 'טיול גדול (אם עשית)', 'text', null, true, '', 'לאן טסת, לכמה זמן, ומה לקחת משם'],
     ['jobs', 'עבודות משמעותיות בקריירה', 'long', null, false, '', 'איפה עבדת, מתי, ומה עשית'],
     ['fields', 'במה אתה עוסק היום?', 'text'],
-    ['goal', 'מה היעדים שלך לשנה הקרובה?', 'long', null, false, '', '1.\n2.\n3.'],
+    ['goal', 'מה היעדים שלך לשנה הקרובה? (1 עד 3 יעדים)', 'long', null, false, '', '1.\n2.\n3.'],
     ['buddyFields', 'באיזה תחום תרצה חבר מחויבות?', 'many', WANTED], ['buddyWant', 'מה חשוב לך בחבר מחויבות?', 'long'], ['buddyGender', 'חבר המחויבות שתרצה', 'one', PREF],
     ['mentorFields', 'מאילו תחומים תרצה מנטור?', 'many', WANTED], ['mentorWant', 'מה חשוב לך במנטור?', 'long'], ['mentorGender', 'המנטור שתרצה', 'one', PREF],
     ['format', 'איך נוח לך להיפגש?', 'one', ['זום', 'פנים אל פנים', 'גם וגם']]
@@ -310,16 +315,207 @@ function introScreen() {
   app.append(c);
 }
 
+/* ───── התוכנית שלי: לפי שלוש המצגות. שדות שמתחילים ב-p_ לא מוצגים לצוות ───── */
+function T(k, l, ph) { return { t: 'text', k: k, l: l, ph: ph }; }
+function L(k, l, ph) { return { t: 'long', k: k, l: l, ph: ph }; }
+function N(k, l) { return { t: 'num', k: k, l: l }; }
+function C(k, l, opts) { return { t: 'check', k: k, l: l, o: opts }; }
+function H(l) { return { t: 'head', l: l }; }
+function SUM(l, keys, minus) { return { t: 'sum', l: l, keys: keys, minus: minus || [] }; }
+function roadmap(x, a, b, c) { return ['🗺️ מפת דרכים', [L(x + '_year_one', 'השנה', a), L(x + '_year_two', 'שנה הבאה', b), L(x + '_year_three', 'השנה שאחריה', c)]]; }
+function tasksPart(x) { return ['✅ משימות (ספציפי, מדיד, בר השגה, עם תאריך)', [{ t: 'tasks', k: x + '_tasks' }, L(x + '_ai', 'איך להוריד מחזון למשימות?', '• איך אדע שהצלחתי?\n• מה עלול לעצור אותי, ומה אעשה אז?\n• מי יכול לעזור?\n• מה הצעד הכי קטן השבוע?')]]; }
+function opps(x, list) { return ['🎯 הזדמנויות שמתאימות לי', [C(x + '_opps', 'סמן מה מתאים לך', list), L(x + '_opps_more', 'עוד הזדמנויות וארגונים שאהבתי', 'שם, קישור, ולמה')]]; }
+
+var SAVINGS = ['p_s_bank', 'p_s_army', 'p_s_deposit', 'p_s_pension', 'p_s_study', 'p_s_gemel', 'p_s_child', 'p_s_portfolio'];
+var ASSETS = ['p_a_estate', 'p_a_car', 'p_a_gear', 'p_a_owed', 'p_a_other'];
+var INCOME = ['p_i_salary', 'p_i_scholar', 'p_i_side', 'p_i_business', 'p_i_grants', 'p_i_home', 'p_i_other'];
+var FIXED = ['p_f_rent', 'p_f_tax', 'p_f_bills', 'p_f_net', 'p_f_phone', 'p_f_insurance', 'p_f_subs', 'p_f_gym', 'p_f_car', 'p_f_study', 'p_f_loans'];
+var VARIABLE = ['p_v_super', 'p_v_eatout', 'p_v_coffee', 'p_v_fun', 'p_v_fuel', 'p_v_transport', 'p_v_shopping', 'p_v_care', 'p_v_gifts', 'p_v_health', 'p_v_other'];
+function nums(keys, labels) { return keys.map(function (k, i) { return N(k, labels[i]); }); }
+
+var PLAN = {
+  personal: ['אישי', [
+    ['🔍 להכיר את עצמי', [L('p_wheel_says', 'מה גלגל החיים מספר עליי?', 'התחום הכי גבוה, הכי נמוך, ומה היה משנה הכי הרבה'), L('p_who', 'מי אני?'), L('p_fear', 'ממה אני מפחד? ומה הייתי עושה בלי הפחד?'), L('p_strengths', 'מה החוזקות שלי? מה בא לי בקלות?'), L('p_energy', 'מה ממלא אותי באנרגיה, ומה מרוקן?'), L('p_values', 'הערכים שעליהם לא אוותר'), L('p_model', 'את מי אני מעריך, ולמה?'), T('p_personality', 'תוצאת 16 Personalities'), T('p_character', 'תוצאת שאלון חוזקות אופי'), T('p_improve', 'התחום שאני רוצה לשפר'), T('p_new', 'משהו חדש שגיליתי על עצמי')]],
+    ['🔭 חזון אישי ל-5 שנים', [L('personal_vision', 'איפה אני רוצה להיות בעוד 5 שנים?', '• באיזו סביבה או קהילה?\n• מי האדם שאני רוצה להיות?\n• משפחה וזוגיות\n• בריאות, אימונים ותזונה\n• תחביבים ופנאי')]],
+    roadmap('personal', 'ספרים, חברים חדשים', 'טיול גדול', 'זוגיות, הרגלים קבועים'),
+    tasksPart('personal'),
+    opps('personal', ['קהילות צעירים', 'תוכניות משוחררים', 'סדנאות', 'קבוצת ההזדמנויות בוואטסאפ', 'קבוצות ריצה וספורט', 'תפריט תזונה', 'תוכנית אימונים', 'ריטריטים', 'ספרים וקורסים באתר', 'טיול גדול לבד', 'התנדבות', 'ארוחה משפחתית קבועה', 'לוחמים ללא גבולות', 'המיניבוס', 'החממה', 'מסע אל האופק', 'במבו קלאב', 'מבוע, תכנית אלול'])
+  ]],
+  money: ['כלכלי', [
+    ['🔍 המספרים שלי: חסכונות ונכסים', [H('חסכונות והשקעות (₪)')].concat(nums(SAVINGS, ['עו״ש', 'פיקדון צבאי', 'פיקדונות בבנק', 'פנסיה', 'קרן השתלמות', 'קופת גמל להשקעה', 'חיסכון לכל ילד', 'תיק השקעות עצמאי']), [SUM('סה״כ חסכונות', SAVINGS), H('נכסים וחובות (₪)')], nums(ASSETS, ['נדל״ן', 'רכב', 'ציוד ששווה כסף', 'כסף שחייבים לי', 'אחר']), [N('p_debt', 'חובות והלוואות (מינוס)'), SUM('השווי שלי', SAVINGS.concat(ASSETS), ['p_debt'])])],
+    ['💸 התזרים שלי (לחודש)', [H('הכנסות')].concat(nums(INCOME, ['משכורת נטו', 'מלגות', 'עבודות צד', 'עסק או פרילנס', 'מענקים והחזרים', 'עזרה מהבית', 'אחר']), [SUM('סה״כ הכנסות', INCOME), H('הוצאות קבועות')], nums(FIXED, ['שכירות או משכנתא', 'ארנונה', 'חשמל, מים וגז', 'אינטרנט', 'טלפון', 'ביטוחים', 'מנויים ואפליקציות', 'חדר כושר', 'רכב: ליסינג או הלוואה', 'לימודים', 'החזרי הלוואות']), [SUM('סה״כ קבועות', FIXED), H('הוצאות משתנות (ממוצע 3 חודשים)')], nums(VARIABLE, ['סופר ואוכל לבית', 'אוכל בחוץ ומשלוחים', 'קפה ונשנושים', 'בילויים', 'דלק וחניה', 'תחבורה ומוניות', 'קניות וביגוד', 'טיפוח', 'מתנות', 'בריאות', 'שונות']), [SUM('סה״כ משתנות', VARIABLE), SUM('נשאר לי בחודש', INCOME, FIXED.concat(VARIABLE)), N('p_saving', 'כמה מזה אני חוסך'), N('p_saving_goal', 'יעד חיסכון חודשי'), L('p_cut', 'על מה אני מקצץ כבר החודש?'), T('p_quadrant', 'באיזה רביע אני היום, ואיפה בעוד 5 שנים?')])],
+    ['🔭 חוק ה-300 וחזון כלכלי', [N('p_month_cost', 'כמה תעלה ההוצאה החודשית בחיים שאני רוצה?'), { t: 'free', l: 'מספר החופש שלי (300 × הוצאה חודשית)' }, L('money_vision', 'איפה אני רוצה להיות כלכלית בעוד 5 שנים?', '• איך נראה חודש רגיל?\n• איפה אני גר ועם מי?\n• ממה הפסקתי לדאוג?')]],
+    roadmap('money', 'קרן חירום מלאה', 'קניית רכב', 'הון עצמי לדירה'),
+    ['🧾 צ׳ק ליסט: סדר וחיסכון', [C('money_check', 'סמן מה כבר עשית', ['נרשמתי ל-COVER', 'הוצאתי תעודת זהות בנקאית', 'עמלות בנק 0', 'כרטיס אשראי בלי עמלות', 'השוויתי ביטוחים', 'השוויתי תקשורת וחשמל', 'ביטלתי מנויים מיותרים', 'דמי ניהול בפנסיה: עד 1% מהפקדה ו-0.22% מצבירה', 'השתלמות: עד 0.6% מצבירה', 'גמל להשקעה: 0.3%–0.4%', 'בדקתי החזר מס', 'הוראת קבע לחיסכון', 'קרן חירום'])]],
+    ['📈 השקעות (לא המלצת השקעה)', [C('money_types', 'סוגי השקעות שמתאימים לי', ['קרן כספית', 'קרן השתלמות', 'פנסיה', 'מדדי מניות', 'גמל להשקעה', 'תיק השקעות עצמאי', 'נדל״ן', 'פיקדון בנקאי', 'זהב', 'קריפטו']), H('אסטרטגיית ההשקעות שלי (%)'), N('money_pct_world', 'מדדים בחו״ל'), N('money_pct_israel', 'מדדים בארץ'), N('money_pct_stocks', 'מניות בודדות'), N('money_pct_gold', 'זהב'), N('money_pct_crypto', 'קריפטו'), SUM('סה״כ (צריך להגיע ל-100)', ['money_pct_world', 'money_pct_israel', 'money_pct_stocks', 'money_pct_gold', 'money_pct_crypto']), H('חלוקת המשכורת (%)'), N('money_split_living', 'מחיה'), N('money_split_save', 'חיסכון והשקעות (יוצא ראשון)'), N('money_split_fun', 'פינוקים'), N('money_split_self', 'השקעה בעצמי'), N('money_split_extra', 'בלת״מים או תרומה'), SUM('סה״כ חלוקה', ['money_split_living', 'money_split_save', 'money_split_fun', 'money_split_self', 'money_split_extra'])]],
+    tasksPart('money'),
+    opps('money', ['Finance 101', 'פעמונים', 'משקיעות', 'ישראכרט בייסיק', 'COVER', 'MyGemel', 'דירה ללוחם', 'דירה בהנחה', 'פרונט לייף', 'קמפוס IL', 'מועדוני צרכנות והנחות'])
+  ]],
+  career: ['תעסוקתי', [
+    ['🔍 להכיר את עצמי: 7 תרגילים', [L('p_energy_map', '1. מפת אנרגיה: 3 רגעים שנתנו ו-3 שרוקנו'), L('p_flow', '2. הזמן טס: מתי שכחתי מהטלפון?'), L('p_curious', '3. מסלול הסקרנות: 3 נושאים שחוזרים'), L('p_success', '4. שני סיפורי הצלחה: האתגר, מה עשיתי, מה יצא'), L('p_friends', '5. מה החברים היו אומרים שאני הכי טוב בו?'), L('p_heroes', '6. את מי הערצתי, ואילו תכונות?'), L('p_envy', '7. במי אני מקנא קצת, ובמה בדיוק?'), T('career_want', 'אני רוצה להיות...'), T('career_good', 'אני טוב ב...'), T('career_love', 'אני אוהב...'), L('career_values', '3 ערכים שחזרו, ואיך הם נראים ביום עבודה'), T('career_quiz', 'תוצאת שאלון נטיות תעסוקתיות')]],
+    ['🔭 חזון תעסוקתי ל-5 שנים', [L('career_vision', 'איפה אני רוצה להיות בעוד 5 שנים בקריירה?', '• באיזה תחום ותפקיד?\n• איך נראה יום עבודה?\n• עם מי ובאיזו סביבה?\n• כמה אני מרוויח, וכמה גמישות?\n• במה אני הכי גאה?')]],
+    roadmap('career', 'עבודה, טיול גדול', 'פסיכומטרי', 'תחילת לימודים'),
+    tasksPart('career'),
+    opps('career', ['18X', 'שירות התעסוקה', 'מחשבון לימודים', 'עבודאטה', 'ביזדאטה', 'הישגים', 'קורסי הייטק למשוחררים', 'פרונט לייף, מנטורים', 'קורס יזמות', 'קורס יזמות לנשים', 'מעוף', 'עצמאים, גב ללוחם', 'יוזמות עתיד', 'מאמן אישי (AI)'])
+  ]]
+};
+
+var DOMAINS = ['career', 'money', 'personal'];
+var draft = null, draftFor = '', planTab = 'all', planOpen = {}, adminPlan = '';
+function planOf(id) { var p = (db.plans || []).filter(function (x) { return x.user === id; })[0]; return p ? p.data : {}; }
+function sumOf(f) {
+  var add = function (keys) { return keys.reduce(function (s, k) { return s + (Number(draft[k]) || 0); }, 0); };
+  return (add(f.keys) - add(f.minus)).toLocaleString('he-IL');
+}
+function planFields(list, box, isAdmin, sums) {
+  list.forEach(function (f) {
+    if (f.k && isAdmin && f.k.indexOf('p_') === 0) return;
+    if (f.t === 'head') return box.append(el('h3', { text: f.l }));
+    if (f.t === 'sum' || f.t === 'free') {
+      if (isAdmin && (f.t === 'free' || f.keys[0].indexOf('p_') === 0)) return;
+      var out = el('p', { class: 'note' }), show = function () { out.textContent = f.l + ': ' + (f.t === 'free' ? ((Number(draft.p_month_cost) || 0) * 300).toLocaleString('he-IL') + ' ₪' : sumOf(f)); };
+      sums.push(show); show(); return box.append(out);
+    }
+    if (f.t === 'check') {
+      var chosen = draft[f.k] || [], wrap = el('div', { class: 'chips' });
+      f.o.forEach(function (o) {
+        var b = el('button', { type: 'button', text: o });
+        b.setAttribute('aria-pressed', String(chosen.indexOf(o) > -1));
+        b.addEventListener('click', function () {
+          var i = chosen.indexOf(o);
+          if (i < 0) chosen.push(o); else chosen.splice(i, 1);
+          draft[f.k] = chosen; b.setAttribute('aria-pressed', String(i < 0));
+        });
+        wrap.append(b);
+      });
+      return box.append(el('h3', { text: f.l }), wrap);
+    }
+    if (f.t === 'tasks') return box.append(taskList(f.k));
+    var x = input(f.l, f.t === 'num' ? { type: 'number', inputmode: 'numeric' } : {}, f.t === 'long' ? 'textarea' : 'input');
+    x.i.value = draft[f.k] || '';
+    if (f.ph) { x.i.placeholder = f.ph; if (f.t === 'long') x.i.rows = f.ph.split('\n').length + 1; }
+    x.i.addEventListener('input', function () { draft[f.k] = x.i.value; sums.forEach(function (s) { s(); }); });
+    box.append(x.box);
+  });
+}
+function taskList(key) {
+  var box = el('div', {}), rows = draft[key] = draft[key] || [];
+  function paint() {
+    box.replaceChildren();
+    rows.forEach(function (r, i) {
+      var done = el('input', { type: 'checkbox', 'aria-label': 'בוצע' }), when = el('input', { type: 'date', 'aria-label': 'תאריך' }), what = el('input', { placeholder: 'משימה', 'aria-label': 'משימה' });
+      done.checked = !!r.done; when.value = r.date || ''; what.value = r.text || '';
+      done.addEventListener('change', function () { r.done = done.checked; });
+      when.addEventListener('change', function () { r.date = when.value; });
+      what.addEventListener('input', function () { r.text = what.value; });
+      var line = el('div', { class: 'task' }, done, what, when, btn('✕', function () { rows.splice(i, 1); paint(); }, 'linkb'));
+      box.append(line);
+    });
+    box.append(btn('+ הוספת משימה', function () { rows.push({ text: '', date: '', done: false }); paint(); }, 'btn alt sm'));
+  }
+  paint();
+  return box;
+}
+/* גלגל החיים ככוורת: לוחצים על תחום ובוחרים ציון */
+var wheelPick = '';
+function wheelCard() {
+  var log = draft.wheel_log = draft.wheel_log || [], today = day(0);
+  var now = log.filter(function (w) { return w.date === today; })[0], before = log.filter(function (w) { return w.date !== today; }).pop();
+  var scores = Object.assign({}, (now || before || {}).scores);
+  var c = card(el('h2', { text: '🎡 גלגל החיים' }), el('p', { class: 'muted', text: 'לוחצים על תחום ונותנים ציון מ-1 עד 10' + (before ? ' · בסוגריים: ' + before.date : '') }));
+  var hive = el('div', { class: 'hive' }), pick = el('div', {});
+  function paint() {
+    hive.replaceChildren(); pick.replaceChildren();
+    var n = 0;
+    [3, 2, 3].forEach(function (size) {
+      var row = el('div', {});
+      AREAS.slice(n, n += size).forEach(function (a) {
+        var b = el('button', { type: 'button' }, el('b', { text: (scores[a] || '–') + (before && before.scores[a] ? ' (' + before.scores[a] + ')' : '') }), el('span', { text: a }));
+        if (scores[a]) b.className = 'set';
+        b.setAttribute('aria-pressed', String(wheelPick === a));
+        b.addEventListener('click', function () { wheelPick = wheelPick === a ? '' : a; paint(); });
+        row.append(b);
+      });
+      hive.append(row);
+    });
+    if (!wheelPick) return;
+    var chosen = el('div', { class: 'chips' });
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(function (v) {
+      var b = el('button', { type: 'button', text: v });
+      b.setAttribute('aria-pressed', String(scores[wheelPick] === v));
+      b.addEventListener('click', function () {
+        scores[wheelPick] = v;
+        if (now) now.scores = scores; else { now = { date: today, scores: scores }; log.push(now); }
+        wheelPick = ''; paint();
+      });
+      chosen.append(b);
+    });
+    pick.append(el('h3', { text: 'עד כמה אני מרוצה מ' + wheelPick + '?' }), chosen);
+  }
+  paint();
+  c.append(hive, pick);
+  return c;
+}
+function planText(u) {
+  var out = ['התוכנית שלי · ' + u.name];
+  function line(l, v) { if (v !== undefined && v !== '' && String(v).length) out.push(l + ': ' + v); }
+  line('החזון שלי', draft.all_vision);
+  ['all_goal_one', 'all_goal_two', 'all_goal_three'].forEach(function (k, i) { line('מטרה ' + (i + 1), draft[k]); });
+  line('השנה', draft.all_year_one); line('שנה הבאה', draft.all_year_two); line('השנה שאחריה', draft.all_year_three);
+  (draft.all_tasks || []).forEach(function (r) { if (r.text) out.push((r.done ? '✓ ' : '• ') + r.text + (r.date ? ' (' + r.date + ')' : '')); });
+  var wheel = (draft.wheel_log || []).slice(-1)[0];
+  if (wheel) out.push('גלגל החיים: ' + AREAS.filter(function (a) { return wheel.scores[a]; }).map(function (a) { return a + ' ' + wheel.scores[a]; }).join(', '));
+  DOMAINS.forEach(function (d) {
+    out.push('', '══ ' + PLAN[d][0] + ' ══');
+    PLAN[d][1].forEach(function (part) {
+      out.push('', part[0]);
+      part[1].forEach(function (f) {
+        if (f.t === 'tasks') (draft[f.k] || []).forEach(function (r) { if (r.text) out.push((r.done ? '✓ ' : '• ') + r.text + (r.date ? ' (' + r.date + ')' : '')); });
+        else if (f.t === 'sum') line(f.l, sumOf(f));
+        else if (f.t === 'free') line(f.l, ((Number(draft.p_month_cost) || 0) * 300) || '');
+        else if (f.k) line(f.l, [].concat(draft[f.k] || []).join(', '));
+      });
+    });
+  });
+  return out.join('\n');
+}
+function planScreen(u, isAdmin) {
+  if (draftFor !== u.id) { draft = JSON.parse(JSON.stringify(planOf(u.id))); draftFor = u.id; }
+  var sums = [];
+  app.append(card(el('p', { class: 'note', text: isAdmin ? 'תוכנית של ' + u.name + '. המספרים הכלכליים ו"מי אני" לא מוצגים לצוות.' : '🔒 התוכנית נשמרת במערכת. הצוות רואה את החזון, המטרות, המשימות וגלגל החיים. המספרים הכלכליים ו"מי אני" לא מוצגים לצוות.' })));
+  app.append(tabs([['all', 'חזון'], ['career', 'תעסוקתי'], ['money', 'כלכלי'], ['personal', 'אישי']], planTab, function (t) { planTab = t; render(); }));
+  if (planTab === 'all') {
+    var top = card(el('h2', { text: '🔭 החזון שלי' }));
+    planFields([L('all_vision', 'החזון שלי ל-5 שנים'), T('all_goal_one', 'מטרה 1'), T('all_goal_two', 'מטרה 2'), T('all_goal_three', 'מטרה 3')], top, isAdmin, sums);
+    var map = card(el('h2', { text: '🗺️ מפת דרכים' }));
+    planFields(roadmap('all', '', '', '')[1], map, isAdmin, sums);
+    var list = card(el('h2', { text: '✅ משימות' }));
+    DOMAINS.forEach(function (d) { (draft[d + '_tasks'] || []).forEach(function (r) { if (r.text && !r.done) list.append(el('p', { class: 'muted', text: PLAN[d][0] + ': ' + r.text + (r.date ? ' · ' + r.date : '') })); }); });
+    list.append(taskList('all_tasks'));
+    app.append(wheelCard(), top, map, list);
+  } else {
+    PLAN[planTab][1].forEach(function (part) {
+      var key = planTab + part[0], d = el('details', { class: 'card' }, el('summary', { text: part[0] }));
+      d.open = !!planOpen[key];
+      d.addEventListener('toggle', function () { planOpen[key] = d.open; });
+      planFields(part[1], d, isAdmin, sums);
+      app.append(d);
+    });
+  }
+  app.append(btn('💾 שמירה', function () { act('savePlan', { userId: u.id, data: draft }, 'נשמר', function () { draftFor = ''; }); }, 'btn full'));
+  if (!isAdmin) app.append(btn('✉️ שלחו לי את התוכנית למייל', function () { act('mailPlan', { body: planText(u) }, 'נשלח למייל'); }, 'btn alt full'));
+}
+
 /* ───── צעיר / מנטור ───── */
 function home() {
   var young = me.role === 'young';
-  var items = (young ? [['weekly', 'שבועי'], ['monthly', 'חודשי'], ['quarterly', 'רבעוני']] : []).concat([['links', young ? 'החיבורים שלי' : 'הצעירים שלי'], ['profile', 'השאלון שלי']]);
+  var items = (young ? [['weekly', 'שבועי'], ['monthly', 'חודשי'], ['quarterly', 'רבעוני']] : []).concat([['area', 'אזור אישי']]).concat(young ? [['plan', 'התוכנית שלי']] : []);
   if (!tab) tab = items[0][0];
-  if (me.status === 'pending') app.append(card(el('b', { text: '⏳ ההרשמה ממתינה לאישור מנהל.' }), el('p', { class: 'muted', text: young ? 'בינתיים אפשר כבר לעשות מעקבים.' : 'אחרי האישור נחבר אליך צעירים.' })));
+  if (me.status === 'pending') app.append(card(el('b', { text: '⏳ ההרשמה ממתינה לאישור מנהל.' }), el('p', { class: 'muted', text: young ? 'המעקבים ייפתחו אחרי האישור.' : 'אחרי האישור נחבר אליך צעירים.' })));
   db.messages.filter(function (m) { return m.to === me.id; }).slice(-3).forEach(function (m) { app.append(card(el('b', { text: '✉️ הודעה מהמנהל' }), el('p', { text: m.text }))); });
   app.append(tabs(items, tab, function (t) { tab = t; render(); }));
-  if (tab === 'profile') app.append(card(el('p', { text: me.name + ' · ' + me.email }), btn('עריכת השאלון', function () { view = 'intro'; render(); })));
-  else if (tab === 'links') linksScreen();
+  if (tab === 'area') { app.append(card(el('h2', { text: 'השאלון שלי' }), el('p', { text: me.name + ' · ' + me.email }), btn('עריכת השאלון', function () { view = 'intro'; render(); })), card(el('h2', { text: young ? 'החיבורים שלי' : 'הצעירים שלי' }))); linksScreen(); }
+  else if (tab === 'plan') { if (me.status === 'active' && me.premium) planScreen(me, false); else if (me.status === 'active') app.append(lockedPlan()); else app.append(card(el('p', { class: 'muted', text: 'התוכנית תיפתח אחרי אישור ההרשמה.' }))); }
   else trackScreen(tab);
 }
 
@@ -342,8 +538,7 @@ function ratingCard(match) {
 function trackScreen(type) {
   var t = TYPES[type];
   var c = card(el('h2', { text: 'מעקב ' + t.tab }), el('p', { class: 'muted', text: t.tip + (didNow(me.id, type) ? ' · כבר מילאת ' + t.period + ' ✅' : '') }));
-  var last = db.entries.filter(function (e) { return e.user === me.id && e.type === type && e.data.next; }).pop();
-  if (last) c.append(el('p', { class: 'note', text: '🎯 רצית להתמקד ב: ' + last.data.next + ' · מדד: ' + last.data.measure }));
+  c.append(el('p', { class: 'note', text: '🔒 מה שאתה כותב נשלח אליך למייל ולא נשמר במערכת. אנחנו רואים רק שמילאת, אז תרגיש חופשי.' }));
   var withName = t.meet === 'buddy' ? 'חבר המחויבות' : 'המנטור';
   var match = t.meet ? matchesOf(me.id, t.meet)[0] : null;
   var how = null, oName, oMail;
@@ -375,7 +570,8 @@ function trackScreen(type) {
       data.together = how.value() !== 'לבד';
       if (!match) data.withWhom = { name: oName.i.value.trim(), email: oMail.i.value.trim() };
     }
-    act('entry', { type: type, data: data }, me.status === 'active' ? 'נשמר ונשלח למייל 🎯' : 'נשמר. המייל יישלח אחרי אישור ההרשמה');
+    if (me.status !== 'active') return say('אפשר לשלוח אחרי אישור ההרשמה');
+    act('entry', { type: type, data: data }, 'נשלח אליך למייל 🎯');
   }, 'btn full'));
   app.append(c);
   if (match && pendingMeeting(match)) { var r = ratingCard(match); r.id = 'rating'; app.append(r); }
@@ -473,7 +669,19 @@ function brief(u) {
   if (!u.q) return 'עוד לא מילא שאלון';
   return [u.q.age, u.role === 'mentor' ? [].concat(u.q.fields, u.q.fields_other || []).join(', ') : u.q.fields, u.q.area].filter(Boolean).join(' · ');
 }
-function approve(u) { act('approve', { id: u.id }, u.name + ' אושר'); }
+function approve(u, premium) { act('approve', { id: u.id, premium: !!premium }, u.name + ' אושר' + (premium ? ' כולל התוכנית' : '')); }
+function approveButtons(u) {
+  if (u.role !== 'young') return [btn('✔ אישור', function () { approve(u); }, 'btn sm')];
+  return [btn('✔ אישור בלי התוכנית', function () { approve(u); }, 'btn alt sm'), btn('⭐ אישור כולל התוכנית', function () { approve(u, true); }, 'btn sm')];
+}
+function premiumButton(u) {
+  return btn(u.premium ? 'סגירת התוכנית' : '⭐ פתיחת התוכנית', function () { act('setPremium', { id: u.id, premium: !u.premium }, u.premium ? 'התוכנית נסגרה' : 'התוכנית נפתחה'); }, u.premium ? 'btn alt sm' : 'btn sm');
+}
+function lockedPlan() {
+  var code = input('קוד פתיחה', { type: 'tel', inputmode: 'numeric', maxlength: '8' });
+  return card(el('h2', { text: '🔒 התוכנית שלי · פרימיום' }), el('p', { class: 'muted', text: 'התוכנית האישית נפתחת למצטרפים לליווי. קיבלת קוד? הכנס אותו כאן.' }), code.box,
+    btn('פתיחה', function () { act('unlockPlan', { code: code.i.value }, 'התוכנית נפתחה 🎉'); }, 'btn full'));
+}
 
 function person(u) {
   var head = el('summary', {}, u.name + ' · ' + (u.role === 'mentor' ? (u.q && u.q.gender === 'נקבה' ? 'מנטורית' : 'מנטור') : (u.q && u.q.gender === 'נקבה' ? 'צעירה' : 'צעיר')),
@@ -481,8 +689,8 @@ function person(u) {
   var tags = el('div', {});
   if (u.status === 'pending') tags.append(tag('ממתין לאישור', 'y'));
   if (u.role === 'young') {
-    var weekly = thisMonth(u, 'weekly');
-    tags.append(tag('שבועי החודש: ' + weekly, weekly ? 'g' : 'y'), tag('חודשי: ' + (thisMonth(u, 'monthly') ? 'מילא' : 'עוד לא'), thisMonth(u, 'monthly') ? 'g' : ''), matchTag(u, 'buddy'), matchTag(u, 'mentor'));
+    [['weekly', 'שבועי'], ['monthly', 'חודשי'], ['quarterly', 'רבעוני']].forEach(function (p) { var done = didNow(u.id, p[0]); tags.append(tag(p[1] + ' ' + (done ? '✓' : '✗'), done ? 'g' : 'y')); });
+    tags.append(matchTag(u, 'buddy'), matchTag(u, 'mentor'));
   } else if (u.q) {
     tags.append(free(u) > 0 ? tag('פנוי: ' + free(u) + ' מקומות', 'g') : tag('מלא', ''));
     matchesOf(u.id, 'mentor').forEach(function (m) { tags.append(tag(partner(m, u.id).name, problem(m) ? 'r' : 'g')); });
@@ -492,7 +700,9 @@ function person(u) {
   if (picked === u.id) d.open = true;
   d.addEventListener('toggle', function () { if (d.open) picked = u.id; });
   d.append(el('p', { class: 'muted', text: u.email + (u.q && u.q.phone ? ' · ' + u.q.phone : '') }));
-  if (u.status === 'pending') d.append(btn('✔ אישור', function () { approve(u); }, 'btn sm'));
+  if (u.status === 'pending') approveButtons(u).forEach(function (b) { d.append(b); });
+  else if (u.role === 'young') d.append(premiumButton(u));
+  if (u.role === 'young' && u.premium) d.append(btn('📘 התוכנית', function () { adminPlan = u.id; draftFor = ''; planTab = 'all'; render(); scrollTo(0, 0); }, 'btn alt sm'));
   d.append(btn('✏️ עריכת פרטים', function () { adminEditing = true; adminIn = false; me = u; view = 'intro'; render(); scrollTo(0, 0); }, 'btn alt sm'));
   if (u.role === 'young') d.append(el('p', { text: 'מעקבים בסך הכול: שבועי ' + count(u.id, 'weekly') + ' · חודשי ' + count(u.id, 'monthly') + ' · רבעוני ' + count(u.id, 'quarterly') }));
   if (u.q) {
@@ -518,7 +728,7 @@ function person(u) {
 function todoList() {
   var out = [];
   db.users.filter(function (u) { return u.status === 'pending'; }).forEach(function (u) {
-    out.push(card(el('h2', { text: '🕒 לאישור: ' + u.name }), el('p', { class: 'muted', text: (u.role === 'mentor' ? 'מנטור' : 'צעיר') + ' · ' + brief(u) + ' · ' + u.email }), u.q && u.q.about ? el('p', { text: u.q.about }) : null, btn('✔ אישור', function () { approve(u); }, 'btn sm')));
+    out.push(card(el('h2', { text: '🕒 לאישור: ' + u.name }), el('p', { class: 'muted', text: (u.role === 'mentor' ? 'מנטור' : 'צעיר') + ' · ' + brief(u) + ' · ' + u.email }), u.q && u.q.about ? el('p', { text: u.q.about }) : null, approveButtons(u)[0], approveButtons(u)[1] || null));
   });
   db.matches.filter(function (m) { return !m.ended && problem(m); }).forEach(function (m) {
     var bad = problem(m), young = byId(m.a);
@@ -542,7 +752,7 @@ function adminScreen() {
   [['צעירים', young.length], ['מנטורים', mentors.length], ['ממתינים לאישור', pending.length], ['בלי מנטור', young.filter(function (u) { return !matchesOf(u.id, 'mentor').length; }).length],
     ['בלי חבר', young.filter(function (u) { return !matchesOf(u.id, 'buddy').length; }).length], ['מקומות פנויים אצל מנטורים', mentors.reduce(function (t, m) { return t + (m.status === 'active' ? Math.max(0, free(m)) : 0); }, 0)]
   ].forEach(function (s) { stats.append(el('div', {}, el('b', { text: s[1] }), s[0])); });
-  app.append(stats, tabs([['todo', '⚡ לטיפול (' + todo.length + ')'], ['young', 'צעירים'], ['mentor', 'מנטורים'], ['matches', 'חיבורים'], ['feedback', 'משובים']], adminTab, function (t) { adminTab = t; picked = null; render(); }));
+  app.append(stats, tabs([['todo', '⚡ לטיפול (' + todo.length + ')'], ['young', 'צעירים'], ['mentor', 'מנטורים'], ['matches', 'חיבורים'], ['premium', '⭐ פרימיום'], ['feedback', 'משובים']], adminTab, function (t) { adminTab = t; picked = null; render(); }));
   if (adminTab === 'todo') {
     if (!todo.length) app.append(card(el('p', { class: 'muted', text: 'הכול מטופל 🎉' })));
     todo.forEach(function (c) { app.append(c); });
@@ -553,6 +763,13 @@ function adminScreen() {
     var fb = (db.feedback || []).slice().reverse();
     fb.forEach(function (f) { c.append(el('div', { class: 'row' }, el('b', { text: byId(f.user).name + ' · מעקב ' + TYPES[f.type].tab + ' ' }), tag(f.rate + '/5', f.rate <= 2 ? 'r' : 'g'), el('p', { class: 'muted', text: f.text || 'בלי הערה' }))); });
     if (!fb.length) c.append(el('p', { class: 'muted', text: 'עוד אין משובים' }));
+  } else if (adminTab === 'premium') {
+    var approved = young.filter(function (u) { return u.status === 'active'; });
+    [true, false].forEach(function (has) {
+      var group = approved.filter(function (u) { return !!u.premium === has; });
+      c.append(el('h2', { text: (has ? '⭐ עם התוכנית' : 'בלי התוכנית') + ' (' + group.length + ')' }));
+      group.forEach(function (u) { c.append(el('div', { class: 'row' }, el('b', { text: u.name + ' ' }), premiumButton(u))); });
+    });
   } else if (adminTab === 'matches') {
     var active = db.matches.filter(function (m) { return !m.ended; });
     active.forEach(function (m) {
@@ -571,7 +788,7 @@ function adminScreen() {
 /* ───── ראשי ───── */
 function logout() {
   if (token) { fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ trk: 'logout', token: token }) }).catch(function () {}); }
-  token = ''; sessionStorage.removeItem('trk_token'); localStorage.removeItem('trk_token'); localStorage.removeItem('hz_member'); adminEditing = false; me = null; adminIn = false; view = 'login'; ticket = ''; role = ''; render();
+  draft = null; draftFor = ''; adminPlan = ''; planTab = 'all'; token = ''; sessionStorage.removeItem('trk_token'); localStorage.removeItem('trk_token'); localStorage.removeItem('hz_member'); adminEditing = false; me = null; adminIn = false; view = 'login'; ticket = ''; role = ''; render();
 }
 function openAdmin() { if (token) logout(); view = 'admin'; render(); }
 function render() {
@@ -581,6 +798,7 @@ function render() {
   app.replaceChildren();
   app.className = adminIn ? 'wide' : '';
   if (adminEditing) introScreen();
+  else if (adminIn && adminPlan && byId(adminPlan)) { app.append(btn('→ חזרה לרשימה', function () { adminPlan = ''; draftFor = ''; render(); }, 'linkb')); planScreen(byId(adminPlan), true); }
   else if (adminIn) adminScreen();
   else if (!me) loginScreen();
   else if (view === 'intro') introScreen();
