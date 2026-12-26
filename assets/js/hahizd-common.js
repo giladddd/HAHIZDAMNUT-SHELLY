@@ -162,7 +162,7 @@
   resetHorizontalScroll();
   document.addEventListener('DOMContentLoaded', initHoneypotFields);
   document.addEventListener('DOMContentLoaded', renderNavUser);
-  (function injectNavUserStyle(){var s=document.createElement('style');s.textContent='@media(max-width:768px){.nav-user-chip{display:none!important}}';document.head.appendChild(s);})();
+  (function injectNavUserStyle(){var s=document.createElement('style');s.textContent='@media(max-width:768px){.nav-user-chip{margin-inline-start:auto;font-size:.76rem!important;padding:5px 10px!important}}';document.head.appendChild(s);})();
   window.addEventListener('load', initHoneypotFields);
   window.addEventListener('load', resetHorizontalScroll);
   window.addEventListener('pageshow', resetHorizontalScroll);
@@ -218,19 +218,16 @@
     var existing = document.getElementById('navUserChip');
     if (existing) existing.remove();
 
-    var s = getSession();
-    var chip = document.createElement('div');
+    // כפתור אחד: התחברות למעקבים שלי, או סימון שכבר מחוברים
+    var inside = false;
+    try { inside = !!sessionStorage.getItem('trk_token'); } catch (e) {}
+    var chip = document.createElement('a');
     chip.id = 'navUserChip';
-    chip.style.cssText = 'display:flex;align-items:center;gap:8px;flex-shrink:0';
     chip.className = 'nav-user-chip';
-
-    if (s) {
-      chip.innerHTML =
-        '<button onclick="window.haHizdLogout()" style="font-size:.78rem;color:#EF4444;background:none;border:1px solid #FCA5A5;border-radius:50px;padding:4px 12px;cursor:pointer;font-family:inherit;font-weight:600">התנתק</button>';
-    } else {
-      chip.innerHTML =
-        '<button onclick="window.haHizdShowAuth()" style="font-size:.82rem;color:#1A56A0;background:none;border:2px solid #1A56A0;border-radius:50px;padding:6px 16px;cursor:pointer;font-family:inherit;font-weight:700">התחבר</button>';
-    }
+    chip.href = 'tracking.html';
+    chip.textContent = inside ? '✅ מחובר' : '👤 התחברות';
+    chip.style.cssText = 'flex-shrink:0;white-space:nowrap;text-decoration:none;font-size:.82rem;font-weight:700;border-radius:50px;padding:6px 14px;border:2px solid ' +
+      (inside ? '#16A34A;color:#15803D;background:#F0FDF4' : '#1A56A0;color:#fff;background:#1A56A0');
     hamburger.parentNode.insertBefore(chip, hamburger);
   }
 
