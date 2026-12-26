@@ -220,7 +220,7 @@
 
     // כפתור אחד: התחברות למעקבים שלי, או סימון שכבר מחוברים
     var inside = false;
-    try { inside = !!sessionStorage.getItem('trk_token'); } catch (e) {}
+    try { inside = Number(localStorage.getItem('hz_member')) > Date.now(); } catch (e) {}
     var chip = document.createElement('a');
     chip.id = 'navUserChip';
     chip.className = 'nav-user-chip';

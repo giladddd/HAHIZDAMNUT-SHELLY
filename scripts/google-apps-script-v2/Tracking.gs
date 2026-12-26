@@ -82,6 +82,7 @@ function tLogin_(b) {
   tGuard_(email);
   var u = tLoad_().users.filter(function (x) { return x.email === email; })[0];
   if (!u || !u.pass || tHash_(String(b.pass || ''), u.salt) !== u.pass) tMiss_(email);
+  if (u.status === 'pending' && u.q) tFail_('ההרשמה ממתינה לאישור. נשלח לך מייל כשתאושר.');
   return tSession_(u.id);
 }
 function tForgot_(b, mails) {
@@ -211,6 +212,7 @@ function tAdmin_(db, a, b) {
     if (!u || u.status === 'active') return;
     u.status = 'active';
     tSave_(u);
+    if (!u.demo && quota_('TRACKMAIL', 40)) MailApp.sendEmail({ to: u.email, name: 'ההזדמנות שלי', subject: 'ההרשמה שלך אושרה 🎉', body: 'אפשר להתחבר: https://hahizdamnut-shelly.com/tracking.html\nאחרי ההתחברות נפתחים כל השלבים הנעולים במדריך.' });
     if (u.role === 'young' && !u.demo) add_('members', [now_(), u.name, (u.q && u.q.phone) || '', u.email, 'פעיל']);
   } else if (a === 'connect') {
     var young = tFind_(db.users, b.a), other = tFind_(db.users, b.b);

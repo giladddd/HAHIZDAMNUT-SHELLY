@@ -51,6 +51,7 @@ textarea{min-height:64px;resize:vertical}
 .tag.g{background:#DCFCE7;color:#166534}.tag.r{background:#FEE2E2;color:#991B1B}.tag.y{background:#FEF3C7;color:#92400E}
 details summary{cursor:pointer;font-weight:700}
 #msg{position:fixed;bottom:14px;right:14px;left:14px;max-width:480px;margin:0 auto;background:#0F172A;color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:700}
+[hidden]{display:none!important}
 #msg[hidden]{display:none}
 </style>
 </head>
@@ -80,18 +81,25 @@ var TYPES = {
 var QUESTIONS = {
   young: [
     ['age', 'בן/בת כמה אתה? (18 ומעלה)', 'number'], ['gender', 'מין', 'one', GENDERS], ['phone', 'מספר טלפון (לוואטסאפ עם החבר והמנטור)', 'tel'],
-    ['area', 'אזור מגורים', 'one', ['צפון', 'שרון', 'מרכז', 'ירושלים', 'דרום']],
-    ['about', 'ספר קצת על עצמך', 'long'],
+    ['area', 'עיר / אזור מגורים', 'text'],
+    ['about', 'ספר קצת על עצמך (בנקודות)', 'long', null, false, 'כמה מילים על כל נקודה', '• מי אתה?\n• מה מרגש אותך?\n• איך היית מסכם את עצמך בפסקה קצרה?'],
     ['education', 'השכלה', 'one', ['תיכונית', 'מכינה / שנת שירות', 'קורס מקצועי', 'סטודנט לתואר', 'תואר ראשון', 'תואר שני ומעלה']],
     ['study', 'מה הנושא של התואר? מה למדת?', 'text'],
-    ['jobs', 'אילו עבודות עשית לאחרונה? (ממלצרות ועד הייטק)', 'long'],
-    ['fields', 'באילו תחומים אתה מתעסק היום?', 'long'], ['goal', 'מה הכי חשוב לך להשיג בשנה הקרובה?', 'long'],
+    ['pathTitle', '🧭 מסלול החיים שלך, בנקודות', 'head', null, true],
+    ['school', 'בית ספר', 'long', null, false, '', 'איפה למדת, מגמה, משהו שאהבת'],
+    ['gap', 'מכינה / שנת שירות (אם היה)', 'text', null, true],
+    ['army', 'צבא / שירות לאומי', 'long', null, false, '', 'איפה שירתת, מה התפקיד, מה לקחת משם'],
+    ['jobs', 'עבודה מרכזית 1', 'text', null, false, 'עד 3 עבודות מרכזיות', 'שנה, איפה, ומה עשית'],
+    ['jobsB', 'עבודה מרכזית 2 (לא חובה)', 'text', null, true, '', 'שנה, איפה, ומה עשית'],
+    ['jobsC', 'עבודה מרכזית 3 (לא חובה)', 'text', null, true, '', 'שנה, איפה, ומה עשית'],
+    ['fields', 'באילו תחומים אתה מתעסק היום?', 'long'], ['goal', 'יעד 1 לשנה הקרובה', 'text', null, false, '1 עד 3 יעדים שהכי חשוב לך להשיג'],
+    ['goalB', 'יעד 2 (לא חובה)', 'text', null, true], ['goalC', 'יעד 3 (לא חובה)', 'text', null, true],
     ['buddyFields', 'באיזה תחום תרצה חבר מחויבות?', 'many', WANTED], ['buddyWant', 'מה חשוב לך בחבר מחויבות?', 'long'], ['buddyGender', 'חבר המחויבות שתרצה', 'one', PREF],
     ['mentorFields', 'מאילו תחומים תרצה מנטור?', 'many', WANTED], ['mentorWant', 'מה חשוב לך במנטור?', 'long'], ['mentorGender', 'המנטור שתרצה', 'one', PREF],
     ['format', 'איך נוח לך להיפגש?', 'one', ['זום', 'פנים אל פנים', 'גם וגם']]
   ],
   mentor: [
-    ['age', 'גיל', 'number'], ['gender', 'מין', 'one', GENDERS], ['phone', 'מספר טלפון', 'tel'], ['area', 'אזור מגורים', 'one', ['צפון', 'שרון', 'מרכז', 'ירושלים', 'דרום']],
+    ['age', 'גיל', 'number'], ['gender', 'מין', 'one', GENDERS], ['phone', 'מספר טלפון', 'tel'], ['area', 'עיר / אזור מגורים', 'text'],
     ['about', 'ספר קצת על עצמך', 'long'],
     ['jobs', 'קריירה: מה העבודות המרכזיות שעשית?', 'long'],
     ['story', 'הרחבה: על הניסיון התעסוקתי שלך, ולמה אתה רוצה ללוות צעירים', 'long'],
@@ -105,7 +113,7 @@ var QUESTIONS = {
 /* ───── נתונים: נשמרים בשרת, וכל אחד מקבל רק את מה שמותר לו לראות ───── */
 var API = 'https://script.google.com/macros/s/AKfycby1pCBXXBJd8LUfF3Qu2r1m4_9Fs8guSk9oQZo0SkkMoagIA7ULeTULz5OQa5_inAC6/exec';
 var db = { users: [], matches: [], entries: [], messages: [], feedback: [] };
-var token = sessionStorage.getItem('trk_token') || '', ticket = '', resetSent = '', role = '', busy = false;
+var token = sessionStorage.getItem('trk_token') || localStorage.getItem('trk_token') || '', ticket = '', resetSent = '', role = '', busy = false;
 function day(n) { return new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' }); }
 function act(action, data, ok, after) {
   if (busy) return;
@@ -116,10 +124,11 @@ function act(action, data, ok, after) {
     .then(function (r) {
       busy = false; document.getElementById('msg').hidden = true;
       if (!r.ok) {
-        if (r.error === 'session') { token = ''; sessionStorage.removeItem('trk_token'); logout(); return say('צריך להתחבר מחדש'); }
+        if (r.error === 'session') { token = ''; sessionStorage.removeItem('trk_token'); localStorage.removeItem('trk_token'); logout(); return say('צריך להתחבר מחדש'); }
         return say(r.error || 'משהו לא עבד, נסה שוב');
       }
       if (r.token) { token = r.token; sessionStorage.setItem('trk_token', token); }
+      if (r.db) markMember(r);
       if (r.db) { db = r.db; adminIn = !!r.admin; me = r.admin ? null : byId(r.meId); if (me && !me.q) view = 'intro'; }
       if (after) after(r);
       render(); if (ok) say(ok);
@@ -127,6 +136,14 @@ function act(action, data, ok, after) {
     .catch(function () { busy = false; say('אין חיבור, נסה שוב'); });
 }
 
+// מחובר = נרשם ואושר. הסימון פותח את השלבים הנעולים במדריך (6 שעות, כמו החיבור בשרת)
+function markMember(r) {
+  var u = !r.admin && r.db.users.filter(function (x) { return x.id === r.meId; })[0];
+  if (u && u.status === 'active') {
+    localStorage.setItem('trk_token', token);
+    if (!(Number(localStorage.getItem('hz_member')) > Date.now())) localStorage.setItem('hz_member', String(Date.now() + 216e5));
+  } else { localStorage.removeItem('trk_token'); localStorage.removeItem('hz_member'); }
+}
 var me = null, adminIn = false, view = 'login', tab = '', adminTab = 'todo', adminEditing = false, picked = null;
 function byId(id) { return db.users.filter(function (u) { return u.id === id; })[0]; }
 function matchesOf(id, type) { return db.matches.filter(function (m) { return !m.ended && (m.a === id || m.b === id) && (!type || m.type === type); }); }
@@ -259,6 +276,7 @@ function introScreen() {
     el('p', { class: 'muted', text: 'לפי השאלון נתאים לך ' + (me.role === 'mentor' ? 'צעירים.' : 'חבר מחויבות ומנטור.') + ' רק מנהל המערכת רואה את התשובות.' }));
   QUESTIONS[me.role].forEach(function (q) {
     var k = q[0];
+    if (q[2] === 'head') return c.append(el('h2', { text: q[1] }));
     if (q[2] === 'one' || q[2] === 'many') {
       var ch = chips(q[1], q[3], old[k], q[2] === 'many', k === 'education' ? function (v) { showStudy(v); } : null); controls[k] = ch.value; c.append(ch.box);
       if (q[5]) c.append(el('p', { class: 'muted', text: q[5] }));
@@ -272,6 +290,8 @@ function introScreen() {
     }
     var f = input(q[1], q[2] === 'number' ? { type: 'number', min: '0' } : q[2] === 'tel' ? { type: 'tel' } : {}, q[2] === 'long' ? 'textarea' : 'input');
     f.i.value = old[k] === undefined ? '' : old[k];
+    if (q[6]) { f.i.placeholder = q[6]; if (q[2] === 'long') f.i.rows = q[6].split('\n').length + 1; }
+    if (q[5]) c.append(el('p', { class: 'muted', text: q[5] }));
     controls[k] = function () { return f.i.value.trim(); };
     c.append(f.box);
     if (k === 'study') studyBox = f.box;
@@ -553,7 +573,7 @@ function adminScreen() {
 /* ───── ראשי ───── */
 function logout() {
   if (token) { fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ trk: 'logout', token: token }) }).catch(function () {}); }
-  token = ''; sessionStorage.removeItem('trk_token'); adminEditing = false; me = null; adminIn = false; view = 'login'; ticket = ''; role = ''; render();
+  token = ''; sessionStorage.removeItem('trk_token'); localStorage.removeItem('trk_token'); localStorage.removeItem('hz_member'); adminEditing = false; me = null; adminIn = false; view = 'login'; ticket = ''; role = ''; render();
 }
 function openAdmin() { if (token) logout(); view = 'admin'; render(); }
 function render() {

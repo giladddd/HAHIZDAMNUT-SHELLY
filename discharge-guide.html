@@ -1028,7 +1028,7 @@ function esc(t) {
 function getUnlocked() {
   try { return JSON.parse(localStorage.getItem('hahizd_unlocked') || '[]'); } catch(e) { return []; }
 }
-function isUnlocked(code) { return getUnlocked().indexOf(code) > -1; }
+function isUnlocked(code) { return Number(localStorage.getItem('hz_member')) > Date.now() || getUnlocked().indexOf(code) > -1; }
 
 function lockHtml(key, code, title) {
   return '<div style="text-align:center;padding:18px 6px">' +

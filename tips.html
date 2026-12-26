@@ -163,7 +163,7 @@ footer a{color:rgba(255,255,255,.75);font-weight:600}
     <li><a href="tracking.html">המעקבים שלי</a></li>
   </ul>
   <button onclick="document.getElementById('contact')?.scrollIntoView({behavior:'smooth'})||window.location.assign('hahazdamnut.html#contact')" class="btn btn-outline btn-sm nav-cta">לשיחת התאמה</button>
-  <a href="tracking.html" class="btn btn-primary btn-sm" style="white-space:nowrap;flex-shrink:0">👤 התחברות</a><script>if(sessionStorage.getItem("trk_token"))document.currentScript.previousElementSibling.textContent="✅ מחובר"</script>
+  <a href="tracking.html" class="btn btn-primary btn-sm" style="white-space:nowrap;flex-shrink:0">👤 התחברות</a><script>if(Number(localStorage.getItem("hz_member"))>Date.now())document.currentScript.previousElementSibling.textContent="✅ מחובר"</script>
   <button class="nav-hamburger" id="navHamburger"><span></span><span></span><span></span></button>
 </div>
 </nav>
