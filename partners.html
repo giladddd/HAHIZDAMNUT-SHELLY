@@ -230,6 +230,7 @@ footer{background:#060E1C;color:rgba(255,255,255,.75)}
       <li><a href="tips.html">טיפים</a></li>
     <li><a href="discharge-guide.html">מדריך למשוחרר 🎁</a></li>
     <li><a href="partners.html" style="color:var(--primary);font-weight:700">שיתופי פעולה</a></li>
+    <li><a href="tracking.html">המעקבים שלי</a></li>
     <li><a href="hahazdamnut.html#contact">צור קשר</a></li>
   </ul>
   <a href="hahazdamnut.html#contact" class="btn btn-outline btn-sm nav-cta">קבע פגישה</a>
@@ -248,6 +249,7 @@ footer{background:#060E1C;color:rgba(255,255,255,.75)}
     <a href="hahazdamnut.html#programs" class="drawer-link">📋 התוכנית שלנו</a>
     <a href="tips.html" class="drawer-link">💡 טיפים למשוחררים</a>
     <a href="partners.html" class="drawer-link" style="color:var(--primary);font-weight:700">🤝 שיתופי פעולה</a>
+    <a href="tracking.html" class="drawer-link">📈 המעקבים שלי</a>
     <a href="about.html" class="drawer-link">👋 אודות</a>
     <a href="hahazdamnut.html#contact" class="drawer-link">✉️ צור קשר</a>
   </div>
@@ -688,7 +690,7 @@ function submitPartnerContact(){
   if(!ok)return;
   btn.disabled=true;btn.textContent='שולח...';
   var qs='name='+encodeURIComponent(name)+'&phone='+encodeURIComponent(phone)+'&notes='+encodeURIComponent('ארגון: '+org+(role?' | תפקיד: '+role:'')+(notes?' | '+notes:''))+'&timestamp='+encodeURIComponent(new Date().toLocaleString('he-IL'))+'&form_type='+encodeURIComponent('שיתוף פעולה')+'&_hp=';
-  try{fetch('https://script.google.com/macros/s/AKfycbwjc_eLPFBQsXtbHNV4Th6YqDs2nlTeUUS6_D0BDtL9ck7qsXn42fPgWS_xKmrvdvEy/exec?'+qs,{method:'GET'});}catch(e){}
+  try{fetch('https://script.google.com/macros/s/AKfycby1pCBXXBJd8LUfF3Qu2r1m4_9Fs8guSk9oQZo0SkkMoagIA7ULeTULz5OQa5_inAC6/exec?'+qs,{method:'GET'});}catch(e){}
   document.getElementById('pContactForm').style.display='none';
   document.getElementById('pContactSuccess').style.display='block';
 }
@@ -713,6 +715,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&document.act
         <li><a href="hahazdamnut.html#programs">התוכנית שלנו</a></li>
       <li><a href="tips.html">טיפים</a></li>
         <li><a href="partners.html">שיתופי פעולה</a></li>
+        <li><a href="tracking.html">המעקבים שלי</a></li>
         <li><a href="hahazdamnut.html#contact">צור קשר</a></li>
       </ul>
     </div>

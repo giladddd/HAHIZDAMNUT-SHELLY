@@ -6,7 +6,7 @@
   'use strict';
 
   var HAHIZD_SHEETS_URL =
-    'https://script.google.com/macros/s/AKfycbzhzSzIkDHxwPihOMws8XZZbBQWGN11ZYICmf5MpCAoPA1Li6I99cYZdL163ZIt4s5rOw/exec';
+    'https://script.google.com/macros/s/AKfycby1pCBXXBJd8LUfF3Qu2r1m4_9Fs8guSk9oQZo0SkkMoagIA7ULeTULz5OQa5_inAC6/exec';
 
   var SESSION_KEY = 'hahizd_session';
   var RATE_KEY = 'hahizd_rl';

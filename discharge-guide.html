@@ -171,6 +171,7 @@ input[type=number]::placeholder{color:#A8B3C2;font-weight:500}
       <li><a href="tips.html">טיפים</a></li>
       <li><a href="discharge-guide.html" class="active">מדריך למשוחרר 🎁</a></li>
       <li><a href="partners.html">שיתופי פעולה</a></li>
+      <li><a href="tracking.html">המעקבים שלי</a></li>
       <li><a href="hahazdamnut.html#contact">צור קשר</a></li>
     </ul>
     <button onclick="document.getElementById('contact')?.scrollIntoView({behavior:'smooth'})||window.location.assign('hahazdamnut.html#contact')" class="btn btn-outline btn-sm nav-cta">קבע פגישה</button>
@@ -186,6 +187,7 @@ input[type=number]::placeholder{color:#A8B3C2;font-weight:500}
     <a href="hahazdamnut.html#programs" class="drawer-link">📋 התוכנית שלנו</a>
     <a href="tips.html" class="drawer-link">💡 טיפים למשוחררים</a>
     <a href="partners.html" class="drawer-link">🤝 שיתופי פעולה</a>
+    <a href="tracking.html" class="drawer-link">📈 המעקבים שלי</a>
     <a href="about.html" class="drawer-link">👋 אודות</a>
     <a href="hahazdamnut.html#contact" class="drawer-link">✉️ צור קשר</a>
   </div>
@@ -1258,7 +1260,7 @@ window.submitGuideForm = function(btn, p) {
   }
   btn.disabled = true;
   btn.textContent = 'שולח...';
-  var GAS = 'https://script.google.com/macros/s/AKfycbwjc_eLPFBQsXtbHNV4Th6YqDs2nlTeUUS6_D0BDtL9ck7qsXn42fPgWS_xKmrvdvEy/exec';
+  var GAS = 'https://script.google.com/macros/s/AKfycby1pCBXXBJd8LUfF3Qu2r1m4_9Fs8guSk9oQZo0SkkMoagIA7ULeTULz5OQa5_inAC6/exec';
   var qs = 'name=' + encodeURIComponent(name)
          + '&phone=' + encodeURIComponent(phone)
          + '&notes=' + encodeURIComponent((p === 'offer' ? 'הצעה 1,920 — ' : '') + (notes || 'מדריך למשוחרר'))

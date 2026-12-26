@@ -415,6 +415,7 @@ footer{background:#060E1C;color:rgba(255,255,255,.75)}
     <li><a href="discharge-guide.html">מדריך למשוחרר 🎁</a></li>
     <!-- -->
     <li><a href="partners.html">שיתופי פעולה</a></li>
+    <li><a href="tracking.html">המעקבים שלי</a></li>
     <li><a href="#contact" data-section="contact">צור קשר</a></li>
   </ul>
   <button onclick="openQuickModal()" class="btn btn-outline btn-sm nav-cta">קבע פגישה</button>
@@ -433,6 +434,7 @@ footer{background:#060E1C;color:rgba(255,255,255,.75)}
     <a href="#programs" class="drawer-link">📋 התוכנית שלנו</a>
     <a href="tips.html" class="drawer-link">💡 טיפים למשוחררים</a>
     <a href="partners.html" class="drawer-link">🤝 שיתופי פעולה</a>
+    <a href="tracking.html" class="drawer-link">📈 המעקבים שלי</a>
     <a href="about.html" class="drawer-link">👋 אודות</a>
     <a href="#contact" class="drawer-link">✉️ צור קשר</a>
   </div>
@@ -859,6 +861,7 @@ function toggleFaq(btn){
         <li><a href="tips.html">טיפים</a></li>
         <!-- -->
         <li><a href="partners.html">שיתופי פעולה</a></li>
+        <li><a href="tracking.html">המעקבים שלי</a></li>
         <li><a href="#contact">צור קשר</a></li>
       </ul>
     </div>
@@ -1471,7 +1474,7 @@ window.submitHeroForm = function() {
             '&timestamp=' + encodeURIComponent(new Date().toLocaleString('he-IL')) +
             '&form_type=lead&_hp=';
   try {
-    fetch('https://script.google.com/macros/s/AKfycbwjc_eLPFBQsXtbHNV4Th6YqDs2nlTeUUS6_D0BDtL9ck7qsXn42fPgWS_xKmrvdvEy/exec?' + qs, { method: 'GET' });
+    fetch('https://script.google.com/macros/s/AKfycby1pCBXXBJd8LUfF3Qu2r1m4_9Fs8guSk9oQZo0SkkMoagIA7ULeTULz5OQa5_inAC6/exec?' + qs, { method: 'GET' });
   } catch(e) {}
   btn.disabled = false;
   btn.style.background = '#16a34a';
@@ -1509,7 +1512,7 @@ window.submitQuickModal = function() {
             '&notes=' + encodeURIComponent('דרך מי הגעת: ' + source) +
             '&timestamp=' + encodeURIComponent(new Date().toLocaleString('he-IL')) +
             '&form_type=quick_lead&_hp=';
-  try { fetch('https://script.google.com/macros/s/AKfycbwjc_eLPFBQsXtbHNV4Th6YqDs2nlTeUUS6_D0BDtL9ck7qsXn42fPgWS_xKmrvdvEy/exec?' + qs, { method: 'GET' }); } catch(e) {}
+  try { fetch('https://script.google.com/macros/s/AKfycby1pCBXXBJd8LUfF3Qu2r1m4_9Fs8guSk9oQZo0SkkMoagIA7ULeTULz5OQa5_inAC6/exec?' + qs, { method: 'GET' }); } catch(e) {}
   document.getElementById('qmForm').style.display = 'none';
   document.getElementById('qmSuccess').style.display = 'block';
   btn.disabled = false;
