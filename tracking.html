@@ -51,11 +51,12 @@ textarea{min-height:64px;resize:vertical}
 .tag.g{background:#DCFCE7;color:#166534}.tag.r{background:#FEE2E2;color:#991B1B}.tag.y{background:#FEF3C7;color:#92400E}
 details summary{cursor:pointer;font-weight:700}
 #msg{position:fixed;bottom:14px;right:14px;left:14px;max-width:480px;margin:0 auto;background:#0F172A;color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:700}
-.task{display:flex;gap:6px;align-items:center;margin-top:6px}.task input[type=date]{width:auto}.task .linkb{margin:0}
+.task{display:flex;gap:6px;align-items:center;margin-top:6px}.task input[type=date]{width:auto}.task .linkb{margin:0}label.half{display:inline-block;width:48%;margin-inline-end:2%;vertical-align:top}.task.meal input[type=number]{width:64px;flex:none}
 details.card summary{font-size:1rem;color:#1A56A0;font-weight:900}
 .hive{margin-top:8px}.hive>div{display:flex;justify-content:center;gap:4px;margin-top:-14px}.hive>div:first-child{margin-top:0}
 .hive button{width:31%;max-width:112px;aspect-ratio:1/1.12;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border:0;background:#E2E8F0;color:#0F172A;font:inherit;font-size:.74rem;font-weight:700;line-height:1.2;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px}
 .hive button b{font-size:1.1rem}.hive button.set{background:#DBEAFE}.hive button[aria-pressed=true]{background:#1A56A0;color:#fff}
+.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:8px auto}summary .avatar{width:40px;height:40px;display:inline-block;vertical-align:middle;margin:0 0 0 8px}
 [hidden]{display:none!important}
 #msg[hidden]{display:none}
 </style>
@@ -65,10 +66,11 @@ details.card summary{font-size:1rem;color:#1A56A0;font-weight:900}
   <div class="bar" id="bar"></div>
   <a href="hahazdamnut.html" style="color:#fff;font-size:.8rem">→ חזרה לאתר</a>
   <h1>📈 המעקבים שלי</h1>
-  <p>מעקב, חבר מחויבות ומנטור במקום אחד</p>
+  <p>כל התוכנית והחזון שלי במקום אחד</p>
 </header>
 <main id="app"></main>
 <div id="msg" hidden role="status"></div>
+<script src="cv-builder.js"></script>
 <script>
 'use strict';
 /* הדגמה בלבד: הנתונים ב-localStorage, אין אימות. בגרסה האמיתית הכול עובר לשרת. */
@@ -331,30 +333,255 @@ var ASSETS = ['p_a_estate', 'p_a_car', 'p_a_gear', 'p_a_owed', 'p_a_other'];
 var INCOME = ['p_i_salary', 'p_i_scholar', 'p_i_side', 'p_i_business', 'p_i_grants', 'p_i_home', 'p_i_other'];
 var FIXED = ['p_f_rent', 'p_f_tax', 'p_f_bills', 'p_f_net', 'p_f_phone', 'p_f_insurance', 'p_f_subs', 'p_f_gym', 'p_f_car', 'p_f_study', 'p_f_loans'];
 var VARIABLE = ['p_v_super', 'p_v_eatout', 'p_v_coffee', 'p_v_fun', 'p_v_fuel', 'p_v_transport', 'p_v_shopping', 'p_v_care', 'p_v_gifts', 'p_v_health', 'p_v_other'];
+var DEBTS = ['p_l_mortgage', 'p_l_loans', 'p_l_overdraft', 'p_l_card', 'p_l_family', 'p_debt'];
+function half(f) { f.half = true; return f; }
 function nums(keys, labels) { return keys.map(function (k, i) { return N(k, labels[i]); }); }
+
+function area(n, icon, fields, key, title, m) { var name = title || AREAS[n]; return [icon + ' ' + name, fields.concat([H('הצעד הבא שלי'), { t: 'tasks', k: key }]), name, [AREAS[n]].concat(m ? [AREAS[m]] : [])]; }
+function bmi() { var w = Number(draft.p_weight), h = Number(draft.p_height) / 100; return w > 0 && h > 0 ? (w / h / h).toFixed(1) : ''; }
+/* קלוריות: הערכה כללית למנה אחת. [מילים לזיהוי, קלוריות, מנה] */
+var FOODS = [['אורז', 200, 'כוס מבושל'], ['פסטה|ספגטי', 220, 'כוס מבושלת'], ['קוסקוס|פתיתים', 190, 'כוס'], ['קינואה', 220, 'כוס'], ['בורגול', 150, 'כוס'], ['תפוח אדמה|תפוחי אדמה', 130, 'יחידה'], ['בטטה', 110, 'יחידה'], ['פירה', 220, 'כוס'], ["צ'יפס", 370, 'מנה'], ['לחם', 80, 'פרוסה'], ['פיתה', 250, 'יחידה'], ['לחמניה|לחמנייה', 200, 'יחידה'], ['חלה', 120, 'פרוסה'], ['טורטיה', 180, 'יחידה'], ['חביתה', 200, 'משתי ביצים'], ['ביצה|ביצים', 75, 'ביצה אחת'], ['שקשוקה', 300, 'מנה'], ['חזה עוף|עוף', 250, 'מנה 150 גרם'], ['שניצל', 300, 'יחידה'], ['הודו|פרגית', 260, 'מנה'], ['בשר|סטייק', 350, 'מנה'], ['קציצות|קציצה', 120, 'יחידה'], ['המבורגר', 550, 'מנה בלחמנייה'], ['שווארמה', 650, 'מנה בפיתה'], ['פלאפל', 550, 'מנה בפיתה'], ['פיצה', 280, 'משולש'], ['סושי', 300, '8 יחידות'], ['סלמון|דג', 280, 'מנה'], ['טונה', 180, 'קופסה'], ['עדשים', 230, 'כוס'], ['חומוס', 170, '100 גרם'], ['טחינה', 90, 'כף'], ['אבוקדו', 160, 'חצי'], ['שמן', 120, 'כף'], ['חמאה', 100, 'כף'], ['קוטג', 120, 'חצי גביע'], ['גבינה צהובה', 70, 'פרוסה'], ['גבינה לבנה|גבינה', 80, '100 גרם'], ['יוגורט', 120, 'גביע'], ['מעדן חלבון|יוגורט חלבון', 150, 'גביע'], ['חלב', 110, 'כוס'], ['שוקו', 180, 'כוס'], ['קפה', 60, 'כוס עם חלב'], ['שייק', 250, 'כוס'], ['מיץ', 110, 'כוס'], ['קולה', 140, 'פחית'], ['בירה', 150, 'בקבוק'], ['גרנולה', 220, 'חצי כוס'], ['דגני בוקר|קורנפלקס', 150, 'קערה'], ['שיבולת שועל|דייסה', 190, 'מנה'], ['סלט', 100, 'קערה בלי רוטב כבד'], ['ירקות|עגבניה|מלפפון|גזר', 30, 'יחידה או כוס'], ['מרק', 120, 'קערה'], ['בננה', 100, 'יחידה'], ['תפוח', 80, 'יחידה'], ['פרי|תפוז|אגס|אפרסק', 70, 'יחידה'], ['תמר', 60, 'יחידה'], ['אגוזים|שקדים', 180, 'חופן'], ['חמאת בוטנים', 95, 'כף'], ['שוקולד', 160, 'שורה וחצי'], ['עוגה', 300, 'פרוסה'], ['עוגיה|עוגיות', 80, 'יחידה'], ['בורקס', 300, 'יחידה'], ['גלידה', 200, 'כדור וחצי'], ['במבה|ביסלי|חטיף', 250, 'שקית'], ['חטיף חלבון', 200, 'יחידה']];
+var FOOD_KEYS = [];
+FOODS.forEach(function (f) { f[0].split('|').forEach(function (k) { FOOD_KEYS.push([k, f]); }); });
+FOOD_KEYS.sort(function (a, b) { return b[0].length - a[0].length; });
+function foodsIn(text) {
+  var rest = ' ' + String(text).replace(/['׳]/g, "'").replace(/[,+.]/g, ' ') + ' ', found = [];
+  FOOD_KEYS.forEach(function (k) {
+    var re = new RegExp(' (ו|עם )?' + k[0] + '(?= )');
+    if (re.test(rest)) { rest = rest.replace(re, ' '); found.push(k[1]); }
+  });
+  return found;
+}
+var MEALS = [['p_meals_morning', 'בוקר'], ['p_meals_noon', 'צהריים'], ['p_meals_evening', 'ערב']], mealTab = 'p_meals_morning';
+/* כל ארוחה נשמרת כמחרוזת: שם|מרכיבים|קלוריות */
+function mealRow(v) { var p = String(v).split('|'); return { name: p[0] || '', parts: p[1] || '', kcal: p[2] || '' }; }
+function mealSum(key) { return (draft[key] || []).reduce(function (t, v) { return t + (Number(mealRow(v).kcal) || 0); }, 0); }
+/* מרכיבים מופרדים בפסיק. מספר לפני מאכל = כמות מנות, או משקל אם כתוב "גרם" */
+function mealEstimate(text) {
+  var kcal = 0, missed = [];
+  String(text).split(/[,\n+]/).forEach(function (part) {
+    part = part.trim();
+    if (!part) return;
+    var found = foodsIn(part), num = part.match(/\d+(\.\d+)?/), qty = num ? Number(num[0]) : /חצי/.test(part) ? 0.5 : 1;
+    if (!found.length) return missed.push(part);
+    var grams = found[0][2].match(/(\d+) גרם/);
+    if (num && /גרם|גר'/.test(part)) qty = qty / (grams ? Number(grams[1]) : 150);
+    found.forEach(function (f) { kcal += f[1] * qty; });
+  });
+  return { kcal: Math.round(kcal), missed: missed };
+}
+var SAMPLES = {
+  p_meals_morning: [['חביתה ולחם', 'חביתה, 2 לחם, קוטג, סלט'], ['יוגורט וגרנולה', 'יוגורט, גרנולה, בננה'], ['דייסת שיבולת שועל', 'שיבולת שועל, בננה, חמאת בוטנים'], ['כריך אבוקדו וביצה', '2 לחם, אבוקדו, ביצה']],
+  p_meals_noon: [['עוף ואורז', 'חזה עוף, 1.5 אורז, סלט, טחינה'], ['פסטה וטונה', '1.5 פסטה, טונה, ירקות'], ['סלמון ובטטה', 'סלמון, 2 בטטה, סלט'], ['עדשים ואורז', 'עדשים, אורז, סלט, טחינה']],
+  p_meals_evening: [['שקשוקה', 'שקשוקה, 2 לחם, סלט'], ['טוסט וסלט', '2 לחם, 2 גבינה צהובה, סלט'], ['טורטיה עם עוף', 'טורטיה, חזה עוף, אבוקדו, ירקות'], ['סלט טונה', 'טונה, סלט, 2 לחם, ביצה']]
+};
+function mealBox(sums) {
+  var box = el('div', {}), total = el('p', { class: 'note' });
+  function sum() { var t = calorieTarget(); total.textContent = 'בארוחה: ' + mealSum(mealTab) + ' · בכל היום: ' + MEALS.reduce(function (a, m) { return a + mealSum(m[0]); }, 0) + (t ? ' מתוך ' + t : '') + ' קלוריות (הערכה בלבד)'; }
+  function paint() {
+    var rows = draft[mealTab] = draft[mealTab] || [];
+    box.replaceChildren(toggleChips(MEALS, [mealTab], function (k) { mealTab = k; paint(); }), el('h3', { text: 'ארוחות לדוגמה (לוחצים להוספה)' }));
+    var ready = el('div', { class: 'chips' });
+    SAMPLES[mealTab].forEach(function (x) {
+      var kcal = mealEstimate(x[1]).kcal;
+      ready.append(el('button', { type: 'button', text: x[0] + ' · ' + kcal + ' קל׳', title: x[1], onclick: function () { rows.push([x[0], x[1], kcal].join('|')); paint(); } }));
+    });
+    box.append(ready, el('h3', { text: 'הארוחות שלי' }));
+    rows.forEach(function (v, i) {
+      var r = mealRow(v), name = input('שם הארוחה', {}), parts = input('מה היא מרכיבה? (מופרד בפסיקים)', { placeholder: 'למשל: 2 ביצים, 2 לחם, אבוקדו' }, 'textarea'), kcal = input('קלוריות', { type: 'number', min: '0' }), hint = el('small', { class: 'muted' });
+      name.i.value = r.name; parts.i.value = r.parts; kcal.i.value = r.kcal;
+      function save() { rows[i] = [name.i.value, parts.i.value, kcal.i.value].map(function (x) { return String(x).replace(/\|/g, ' '); }).join('|'); sum(); }
+      function explain(est) { hint.textContent = est.missed.length ? 'לא זוהה: ' + est.missed.join(', ') + ' (אפשר לתקן את הקלוריות ידנית)' : ''; }
+      name.i.addEventListener('input', save); kcal.i.addEventListener('input', save);
+      parts.i.addEventListener('input', function () { var est = mealEstimate(parts.i.value); kcal.i.value = est.kcal || ''; explain(est); save(); });
+      explain(mealEstimate(r.parts));
+      box.append(el('div', { class: 'row' }, name.box, parts.box, kcal.box, hint, btn('✕ הסרת הארוחה', function () { rows.splice(i, 1); paint(); }, 'linkb')));
+    });
+    box.append(btn('+ הוספת ארוחה', function () { rows.push('||'); paint(); }, 'btn alt sm'), total);
+    sum();
+  }
+  paint();
+  sums.push(sum);
+  return box;
+}
+
+var DAYS = [['p_day_sun', 'ראשון'], ['p_day_mon', 'שני'], ['p_day_tue', 'שלישי'], ['p_day_wed', 'רביעי'], ['p_day_thu', 'חמישי'], ['p_day_fri', 'שישי'], ['p_day_sat', 'שבת']];
+var TRAIN = ['כוח', 'ריצה', 'הליכה', 'שחייה', 'אופניים', 'ספורט קבוצתי', 'יוגה ופילאטיס', 'אומנויות לחימה', 'אחר'];
+function trainDays() { return DAYS.filter(function (d) { return (draft[d[0]] || []).length; }); }
+function toggleChips(options, chosen, onChange) {
+  var wrap = el('div', { class: 'chips' });
+  options.forEach(function (o) {
+    var b = el('button', { type: 'button', text: o[1] });
+    b.setAttribute('aria-pressed', String(chosen.indexOf(o[0]) > -1));
+    b.addEventListener('click', function () { onChange(o[0]); });
+    wrap.append(b);
+  });
+  return wrap;
+}
+/* יום שסומן שומר מערך: ['on', סוגי אימון...] */
+function weekBox(sums) {
+  var box = el('div', {});
+  function paint() {
+    box.replaceChildren(el('h3', { text: 'באילו ימים אני מתאמן?' }), toggleChips(DAYS, trainDays().map(function (d) { return d[0]; }), function (k) {
+      draft[k] = (draft[k] || []).length ? [] : ['on']; paint();
+    }));
+    trainDays().forEach(function (d) {
+      box.append(el('h3', { text: 'יום ' + d[1] + ': איזה אימון?' }), toggleChips(TRAIN.map(function (t) { return [t, t]; }), draft[d[0]], function (t) {
+        var i = draft[d[0]].indexOf(t);
+        if (i < 0) draft[d[0]].push(t); else draft[d[0]].splice(i, 1);
+        paint();
+      }));
+      if (draft[d[0]].indexOf('אחר') > -1) {
+        var key = d[0].replace('p_day_', 'p_oth_'), other = input('איזה אימון ביום ' + d[1] + '?', {});
+        other.i.value = draft[key] || '';
+        other.i.addEventListener('input', function () { draft[key] = other.i.value; });
+        box.append(other.box);
+      }
+    });
+    box.append(el('p', { class: 'note', text: 'אימונים בשבוע: ' + trainDays().length }));
+    sums.forEach(function (s) { s(); });
+  }
+  paint();
+  return box;
+}
+/* יעד לשמירה על המשקל: נוסחת Mifflin-St Jeor כפול מקדם פעילות. לבגירים בלבד */
+function profile() {
+  var q = (me && me.q) || {};
+  return { age: Number(draft.p_age || q.age) || 0, sex: draft.p_sex || (/^(בת|אישה|נקבה)/.test(q.gender || '') ? 'אישה' : /^(בן|גבר|זכר)/.test(q.gender || '') ? 'גבר' : '') };
+}
+function calorieTarget() {
+  var p = profile(), w = Number(draft.p_weight), h = Number(draft.p_height), n = trainDays().length;
+  if (!(w > 0 && h > 0 && p.sex && p.age >= 18)) return 0;
+  var rest = 10 * w + 6.25 * h - 5 * p.age + (p.sex === 'גבר' ? 5 : -161);
+  return Math.round(rest * (n >= 6 ? 1.725 : n >= 3 ? 1.55 : n >= 1 ? 1.375 : 1.2) / 50) * 50;
+}
+var PCT = ['p_money_pct_world', 'p_money_pct_israel', 'p_money_pct_stocks', 'p_money_pct_gold', 'p_money_pct_crypto', 'p_money_pct_estate'];
+function num(k) { return Number(draft[k]) || 0; }
+function total(keys) { return keys.reduce(function (t, k) { return t + num(k); }, 0); }
+function shekels(n) { return n.toLocaleString('he-IL') + ' ₪'; }
+function pctTotal() { return total(PCT) + (draft.p_money_pct_more || []).reduce(function (t, v) { return t + (Number(String(v).split('|')[1]) || 0); }, 0); }
+function saveByPlan() { return Math.round(num('p_i_salary') * num('p_money_split_save') / 100); }
+/* אפיקים נוספים: כל שורה נשמרת כמחרוזת שם|אחוז */
+function customPct(sums) {
+  var box = el('div', {}), out = el('p', { class: 'note' });
+  function sum() { var t = pctTotal(); out.textContent = 'סה״כ השקעות: ' + t + '%' + (t === 100 ? ' ✓' : ' (צריך להגיע ל-100)'); }
+  function paint() {
+    var rows = draft.p_money_pct_more = draft.p_money_pct_more || [];
+    box.replaceChildren();
+    rows.forEach(function (v, i) {
+      var p = String(v).split('|'), name = el('input', { placeholder: 'שם האפיק', 'aria-label': 'שם האפיק' }), pct = el('input', { type: 'number', min: '0', max: '100', placeholder: '%', 'aria-label': 'אחוז' });
+      name.value = p[0] || ''; pct.value = p[1] || '';
+      function save() { rows[i] = name.value.replace(/\|/g, ' ') + '|' + pct.value; sum(); }
+      name.addEventListener('input', save); pct.addEventListener('input', save);
+      box.append(el('div', { class: 'task meal' }, name, pct, btn('✕', function () { rows.splice(i, 1); paint(); }, 'linkb')));
+    });
+    box.append(btn('+ הוספת אפיק', function () { rows.push('|'); paint(); }, 'btn alt sm'), out);
+    sum();
+  }
+  paint();
+  sums.push(sum);
+  return box;
+}
+
+var HEADS = { '🔭 חוק ה-300': function () { return num('p_month_cost') * 300; }, '💰 הכנסות (לחודש)': function () { return total(INCOME); }, '💸 הוצאות (לחודש)': function () { return total(FIXED.concat(VARIABLE)); }, '🏦 נכסים': function () { return total(SAVINGS.concat(ASSETS)); }, '📉 התחייבויות': function () { return total(DEBTS); } };
+/* רשימה עם כמה עמודות: כל שורה נשמרת כמחרוזת עמודה|עמודה|... */
+function ROWS(k, add, cols) { return { t: 'rows', k: k, add: add, cols: cols }; }
+function LINKS(list) { return { t: 'links', list: list }; }
+function rowsBox(f) {
+  var box = el('div', {});
+  function paint() {
+    var rows = draft[f.k] = draft[f.k] || [];
+    box.replaceChildren();
+    rows.forEach(function (v, i) {
+      var p = String(v).split('|'), row = el('div', { class: 'row' });
+      var fields = f.cols.map(function (c, n) {
+        var x = input(c, {});
+        x.i.value = p[n] || '';
+        x.i.addEventListener('input', function () { rows[i] = fields.map(function (y) { return y.i.value.replace(/\|/g, ' '); }).join('|'); });
+        row.append(x.box);
+        return x;
+      });
+      row.append(btn('✕ הסרה', function () { rows.splice(i, 1); paint(); }, 'linkb'));
+      box.append(row);
+    });
+    box.append(btn('+ ' + f.add, function () { rows.push(''); paint(); }, 'btn alt sm'));
+  }
+  paint();
+  return box;
+}
+
+/* צ'קליסט שכל אחד כותב לעצמו: שורה = טקסט|1 אם סומן */
+function checklistBox(f) {
+  var box = el('div', {});
+  function paint() {
+    var rows = draft[f.k] = draft[f.k] || [];
+    box.replaceChildren(el('h3', { text: f.l }));
+    rows.forEach(function (v, i) {
+      var p = String(v).split('|'), done = el('input', { type: 'checkbox', 'aria-label': 'בדקתי' }), what = el('input', { placeholder: 'כיוון', 'aria-label': 'כיוון' });
+      done.checked = p[1] === '1'; what.value = p[0] || '';
+      function save() { rows[i] = what.value.replace(/\|/g, ' ') + '|' + (done.checked ? '1' : ''); }
+      done.addEventListener('change', save); what.addEventListener('input', save);
+      box.append(el('div', { class: 'task' }, done, what, btn('✕', function () { rows.splice(i, 1); paint(); }, 'linkb')));
+    });
+    box.append(btn('+ הוספת כיוון', function () { rows.push('|'); paint(); }, 'btn alt sm'));
+  }
+  paint();
+  return box;
+}
+/* בחירה מרשימת ההזדמנויות: נפתח, בוחרים, וזה נאסף למטה */
+function pickBox(f) {
+  var box = el('div', {});
+  function paint() {
+    var chosen = draft[f.k] = draft[f.k] || [], select = el('select', { 'aria-label': 'בחירת הזדמנות' });
+    select.append(el('option', { value: '', text: 'בחר הזדמנות להוספה' }));
+    f.list.forEach(function (x) { if (chosen.indexOf(x[0]) < 0) select.append(el('option', { value: x[0], text: x[0] })); });
+    select.addEventListener('change', function () { if (select.value) { chosen.push(select.value); paint(); } });
+    box.replaceChildren(select);
+    chosen.forEach(function (name, i) {
+      var item = f.list.filter(function (x) { return x[0] === name; })[0];
+      box.append(el('p', {}, item ? el('a', { href: item[1], target: '_blank', rel: 'noopener', text: '🔗 ' + name }) : name, btn(' ✕', function () { chosen.splice(i, 1); paint(); }, 'linkb')));
+    });
+  }
+  paint();
+  return box;
+}
 
 var PLAN = {
   personal: ['אישי', [
-    ['🔍 להכיר את עצמי', [L('p_wheel_says', 'מה גלגל החיים מספר עליי?', 'התחום הכי גבוה, הכי נמוך, ומה היה משנה הכי הרבה'), L('p_who', 'מי אני?'), L('p_fear', 'ממה אני מפחד? ומה הייתי עושה בלי הפחד?'), L('p_strengths', 'מה החוזקות שלי? מה בא לי בקלות?'), L('p_energy', 'מה ממלא אותי באנרגיה, ומה מרוקן?'), L('p_values', 'הערכים שעליהם לא אוותר'), L('p_model', 'את מי אני מעריך, ולמה?'), T('p_personality', 'תוצאת 16 Personalities'), T('p_character', 'תוצאת שאלון חוזקות אופי'), T('p_improve', 'התחום שאני רוצה לשפר'), T('p_new', 'משהו חדש שגיליתי על עצמי')]],
-    ['🔭 חזון אישי ל-5 שנים', [L('personal_vision', 'איפה אני רוצה להיות בעוד 5 שנים?', '• באיזו סביבה או קהילה?\n• מי האדם שאני רוצה להיות?\n• משפחה וזוגיות\n• בריאות, אימונים ותזונה\n• תחביבים ופנאי')]],
-    roadmap('personal', 'ספרים, חברים חדשים', 'טיול גדול', 'זוגיות, הרגלים קבועים'),
-    tasksPart('personal'),
+    area(6, '🌱', [L('p_who', 'מי אני?'), L('p_excites', 'מה באמת מרגש אותי?'), L('p_scary', 'מה מפחיד אותי, ומה הייתי עושה בלי הפחד?'), L('p_annoys', 'מה מעצבן אותי?'), L('p_strengths', 'מה החוזקות שלי?'), L('p_weak', 'מה החולשות שלי?'), L('p_values', 'הערכים שעליהם לא אוותר'), L('p_proud', 'מה יגרום לי להרגיש גאה בעצמי?'), L('p_hobbies', 'מה אני עושה בזמן הפנוי, ומה הייתי רוצה לנסות?'), T('p_personality', 'תוצאת 16 Personalities'), T('p_character', 'תוצאת שאלון חוזקות אופי')], 'growth_tasks', 'פיתוח אישי', 7),
+    area(2, '❤️', [half(N('p_weight', 'משקל (ק״ג)')), half(N('p_weight_goal', 'משקל יעד')), half(N('p_height', 'גובה (ס״מ)')), half(N('p_age', 'גיל')), { t: 'one', k: 'p_sex', l: 'מין (לחישוב קלוריות)', o: ['גבר', 'אישה'] }, { t: 'bmi' }, { t: 'target' }, 
+      H('🏋️ כושר'), { t: 'week' }, L('p_fitness', 'תוכנית הכושר שלי', 'אפשר לכתוב כאן את התוכנית'), T('p_fit_file', 'קישור לקובץ התוכנית', 'קישור מ-Drive או מכל מקום אחר'),
+      C('p_fit_opps', 'הזדמנויות בתחום הכושר (כדאי לבדוק מה קופת החולים שלך מציעה)', ['קופת חולים: הנחות לחדר כושר וחוגים', 'קבוצות ריצה', 'ספורט קהילתי בעירייה', 'אפליקציית אימונים']), L('p_fit_more', 'עוד הזדמנות לכושר', 'שם, קישור, ולמה'),
+      H('🥗 התפריט שלי'), { t: 'meals' }, C('p_food_opps', 'הזדמנויות בתזונה', ['קופת חולים: דיאטנית', 'קופת חולים: סדנאות תזונה', 'קורס בישול בסיסי']),
+      H('🩺 בדיקות ודברים לשים לב אליהם'), L('p_checkup', 'בדיקות', 'רופא, שיניים, דם, ומתי'), L('p_allergies', 'רגישויות או דברים נוספים'), T('p_sleep_routine', 'שגרת שעות השינה שלי', 'מתי אני הולך לישון ומתי קם')], 'health_tasks'),
+    area(3, '💞', [{ t: 'one', k: 'p_love_status', l: 'איפה אני היום?', o: ['רווק/ה', 'בזוגיות'] }, L('p_love_want', 'מה אני צריך מבן או בת הזוג?'), L('p_love_give', 'מה אני מביא לקשר?'), L('p_love_do', 'אילו פעולות אני צריך לעשות?', 'לצאת ולהכיר, זמן זוגי קבוע, שיחה שאני דוחה'),
+      C('p_love_opps', 'הזדמנויות', ['אירועי היכרויות', 'אפליקציית היכרויות', 'קהילות וחוגים', 'סדנה או ייעוץ זוגי']), L('p_love_more', 'עוד הזדמנויות')], 'love_tasks'),
+    area(4, '🏠', [L('p_circle_five', '5 האנשים הכי קרובים אליי', 'שמות, ובסוגריים מי זה (אמא, אבא, אח, חבר...)'), L('p_circle_fifteen', 'המעגל השני (עד 15)'), L('p_circle_fifty', 'המעגל השלישי (עד 50)'), L('p_night_call', 'למי הייתי מתקשר ב-3 בלילה?'), L('p_family_get', 'מה אני מקבל מהם?'), L('p_family_give', 'מה אני נותן להם?'), L('p_family_fix', 'מה אני לא מצליח מספיק לתת או להעריך?'), L('p_family_respect', 'האם קשה לי יותר להתנהג בכבוד דווקא לקרובים אליי, למשל למשפחה הגרעינית?'), L('p_family_want', 'איך הייתי רוצה שזה ייראה?'), L('p_family_habit', 'אילו הרגלים הייתי רוצה שיהיו לנו?', 'ארוחת שישי, שיחה שבועית')], 'family_tasks', 'משפחה וסביבה', 5),
     opps('personal', ['קהילות צעירים', 'תוכניות משוחררים', 'סדנאות', 'קבוצת ההזדמנויות בוואטסאפ', 'קבוצות ריצה וספורט', 'תפריט תזונה', 'תוכנית אימונים', 'ריטריטים', 'ספרים וקורסים באתר', 'טיול גדול לבד', 'התנדבות', 'ארוחה משפחתית קבועה', 'לוחמים ללא גבולות', 'המיניבוס', 'החממה', 'מסע אל האופק', 'במבו קלאב', 'מבוע, תכנית אלול'])
   ]],
   money: ['כלכלי', [
-    ['🔍 המספרים שלי: חסכונות ונכסים', [H('חסכונות והשקעות (₪)')].concat(nums(SAVINGS, ['עו״ש', 'פיקדון צבאי', 'פיקדונות בבנק', 'פנסיה', 'קרן השתלמות', 'קופת גמל להשקעה', 'חיסכון לכל ילד', 'תיק השקעות עצמאי']), [SUM('סה״כ חסכונות', SAVINGS), H('נכסים וחובות (₪)')], nums(ASSETS, ['נדל״ן', 'רכב', 'ציוד ששווה כסף', 'כסף שחייבים לי', 'אחר']), [N('p_debt', 'חובות והלוואות (מינוס)'), SUM('השווי שלי', SAVINGS.concat(ASSETS), ['p_debt'])])],
-    ['💸 התזרים שלי (לחודש)', [H('הכנסות')].concat(nums(INCOME, ['משכורת נטו', 'מלגות', 'עבודות צד', 'עסק או פרילנס', 'מענקים והחזרים', 'עזרה מהבית', 'אחר']), [SUM('סה״כ הכנסות', INCOME), H('הוצאות קבועות')], nums(FIXED, ['שכירות או משכנתא', 'ארנונה', 'חשמל, מים וגז', 'אינטרנט', 'טלפון', 'ביטוחים', 'מנויים ואפליקציות', 'חדר כושר', 'רכב: ליסינג או הלוואה', 'לימודים', 'החזרי הלוואות']), [SUM('סה״כ קבועות', FIXED), H('הוצאות משתנות (ממוצע 3 חודשים)')], nums(VARIABLE, ['סופר ואוכל לבית', 'אוכל בחוץ ומשלוחים', 'קפה ונשנושים', 'בילויים', 'דלק וחניה', 'תחבורה ומוניות', 'קניות וביגוד', 'טיפוח', 'מתנות', 'בריאות', 'שונות']), [SUM('סה״כ משתנות', VARIABLE), SUM('נשאר לי בחודש', INCOME, FIXED.concat(VARIABLE)), N('p_saving', 'כמה מזה אני חוסך'), N('p_saving_goal', 'יעד חיסכון חודשי'), L('p_cut', 'על מה אני מקצץ כבר החודש?'), T('p_quadrant', 'באיזה רביע אני היום, ואיפה בעוד 5 שנים?')])],
-    ['🔭 חוק ה-300 וחזון כלכלי', [N('p_month_cost', 'כמה תעלה ההוצאה החודשית בחיים שאני רוצה?'), { t: 'free', l: 'מספר החופש שלי (300 × הוצאה חודשית)' }, L('money_vision', 'איפה אני רוצה להיות כלכלית בעוד 5 שנים?', '• איך נראה חודש רגיל?\n• איפה אני גר ועם מי?\n• ממה הפסקתי לדאוג?')]],
-    roadmap('money', 'קרן חירום מלאה', 'קניית רכב', 'הון עצמי לדירה'),
-    ['🧾 צ׳ק ליסט: סדר וחיסכון', [C('money_check', 'סמן מה כבר עשית', ['נרשמתי ל-COVER', 'הוצאתי תעודת זהות בנקאית', 'עמלות בנק 0', 'כרטיס אשראי בלי עמלות', 'השוויתי ביטוחים', 'השוויתי תקשורת וחשמל', 'ביטלתי מנויים מיותרים', 'דמי ניהול בפנסיה: עד 1% מהפקדה ו-0.22% מצבירה', 'השתלמות: עד 0.6% מצבירה', 'גמל להשקעה: 0.3%–0.4%', 'בדקתי החזר מס', 'הוראת קבע לחיסכון', 'קרן חירום'])]],
-    ['📈 השקעות (לא המלצת השקעה)', [C('money_types', 'סוגי השקעות שמתאימים לי', ['קרן כספית', 'קרן השתלמות', 'פנסיה', 'מדדי מניות', 'גמל להשקעה', 'תיק השקעות עצמאי', 'נדל״ן', 'פיקדון בנקאי', 'זהב', 'קריפטו']), H('אסטרטגיית ההשקעות שלי (%)'), N('money_pct_world', 'מדדים בחו״ל'), N('money_pct_israel', 'מדדים בארץ'), N('money_pct_stocks', 'מניות בודדות'), N('money_pct_gold', 'זהב'), N('money_pct_crypto', 'קריפטו'), SUM('סה״כ (צריך להגיע ל-100)', ['money_pct_world', 'money_pct_israel', 'money_pct_stocks', 'money_pct_gold', 'money_pct_crypto']), H('חלוקת המשכורת (%)'), N('money_split_living', 'מחיה'), N('money_split_save', 'חיסכון והשקעות (יוצא ראשון)'), N('money_split_fun', 'פינוקים'), N('money_split_self', 'השקעה בעצמי'), N('money_split_extra', 'בלת״מים או תרומה'), SUM('סה״כ חלוקה', ['money_split_living', 'money_split_save', 'money_split_fun', 'money_split_self', 'money_split_extra'])]],
+    ['🔭 חוק ה-300', [N('p_month_cost', 'כמה תעלה ההוצאה החודשית בחיים שאני רוצה?'), { t: 'free', l: 'מספר החופש שלי (300 × הוצאה חודשית)' }]],
+    ['💰 הכנסות (לחודש)', nums(INCOME, ['משכורת נטו', 'מלגות', 'עבודות צד', 'עסק או פרילנס', 'מענקים והחזרים', 'עזרה מהבית', 'אחר']).concat([SUM('סה״כ הכנסות', INCOME)])],
+    ['💸 הוצאות (לחודש)', [H('הוצאות קבועות')].concat(nums(FIXED, ['שכירות או משכנתא', 'ארנונה', 'חשמל, מים וגז', 'אינטרנט', 'טלפון', 'ביטוחים', 'מנויים ואפליקציות', 'חדר כושר', 'רכב: ליסינג או הלוואה', 'לימודים', 'החזרי הלוואות']), [SUM('סה״כ קבועות', FIXED), H('הוצאות משתנות (ממוצע 3 חודשים)')], nums(VARIABLE, ['סופר ואוכל לבית', 'אוכל בחוץ ומשלוחים', 'קפה ונשנושים', 'בילויים', 'דלק וחניה', 'תחבורה ומוניות', 'קניות וביגוד', 'טיפוח', 'מתנות', 'בריאות', 'שונות']), [SUM('סה״כ משתנות', VARIABLE), SUM('סה״כ הוצאות', FIXED.concat(VARIABLE)), SUM('נשאר לי בחודש', INCOME, FIXED.concat(VARIABLE)), N('p_saving', 'כמה מזה אני חוסך'), L('p_cut', 'על מה אני מקצץ כבר החודש?')])],
+    ['🏦 נכסים', [H('חסכונות והשקעות (₪)')].concat(nums(SAVINGS, ['עו״ש', 'פיקדון צבאי', 'פיקדונות בבנק', 'פנסיה', 'קרן השתלמות', 'קופת גמל להשקעה', 'חיסכון לכל ילד', 'תיק השקעות עצמאי']), [SUM('סה״כ חסכונות', SAVINGS), H('נכסים נוספים (₪)')], nums(ASSETS, ['נדל״ן', 'רכב', 'ציוד ששווה כסף', 'כסף שחייבים לי', 'אחר']), [SUM('סה״כ נכסים', SAVINGS.concat(ASSETS))])],
+    ['📉 התחייבויות', nums(DEBTS, ['משכנתא', 'הלוואות', 'מינוס בבנק', 'חוב בכרטיס אשראי', 'חוב למשפחה או חברים', 'חובות אחרים']).concat([SUM('סה״כ התחייבויות', DEBTS), SUM('השווי שלי (נכסים פחות התחייבויות)', SAVINGS.concat(ASSETS), DEBTS)])],
+    ['📈 אסטרטגיית ההשקעות שלי (לא המלצת השקעה)', [H('1. איך אני מחלק את המשכורת (%)'), N('p_money_split_living', 'מחיה'), N('p_money_split_save', 'חיסכון והשקעות (יוצא ראשון)'), N('p_money_split_fun', 'פינוקים'), N('p_money_split_self', 'השקעה בעצמי'), N('p_money_split_extra', 'בלת״מים או תרומה'), SUM('סה״כ חלוקה', ['p_money_split_living', 'p_money_split_save', 'p_money_split_fun', 'p_money_split_self', 'p_money_split_extra']),
+      N('p_saving_goal', 'יעד חיסכון חודשי (₪)'), { t: 'bysalary' },
+      H('2. איך אני מחלק את ההשקעות (%)'), N('p_money_pct_world', 'מדדים בחו״ל'), N('p_money_pct_israel', 'מדדים בארץ'), N('p_money_pct_stocks', 'מניות בודדות'), N('p_money_pct_gold', 'זהב'), N('p_money_pct_crypto', 'קריפטו'), N('p_money_pct_estate', 'נדל״ן'), { t: 'custom' }]],
     tasksPart('money'),
     opps('money', ['Finance 101', 'פעמונים', 'משקיעות', 'ישראכרט בייסיק', 'COVER', 'MyGemel', 'דירה ללוחם', 'דירה בהנחה', 'פרונט לייף', 'קמפוס IL', 'מועדוני צרכנות והנחות'])
   ]],
   career: ['תעסוקתי', [
-    ['🔍 להכיר את עצמי: 7 תרגילים', [L('p_energy_map', '1. מפת אנרגיה: 3 רגעים שנתנו ו-3 שרוקנו'), L('p_flow', '2. הזמן טס: מתי שכחתי מהטלפון?'), L('p_curious', '3. מסלול הסקרנות: 3 נושאים שחוזרים'), L('p_success', '4. שני סיפורי הצלחה: האתגר, מה עשיתי, מה יצא'), L('p_friends', '5. מה החברים היו אומרים שאני הכי טוב בו?'), L('p_heroes', '6. את מי הערצתי, ואילו תכונות?'), L('p_envy', '7. במי אני מקנא קצת, ובמה בדיוק?'), T('career_want', 'אני רוצה להיות...'), T('career_good', 'אני טוב ב...'), T('career_love', 'אני אוהב...'), L('career_values', '3 ערכים שחזרו, ואיך הם נראים ביום עבודה'), T('career_quiz', 'תוצאת שאלון נטיות תעסוקתיות')]],
-    ['🔭 חזון תעסוקתי ל-5 שנים', [L('career_vision', 'איפה אני רוצה להיות בעוד 5 שנים בקריירה?', '• באיזה תחום ותפקיד?\n• איך נראה יום עבודה?\n• עם מי ובאיזו סביבה?\n• כמה אני מרוויח, וכמה גמישות?\n• במה אני הכי גאה?')]],
-    roadmap('career', 'עבודה, טיול גדול', 'פסיכומטרי', 'תחילת לימודים'),
+    ['🔍 להכיר את עצמי', [L('career_love', 'מה אני אוהב לעשות?', 'מה הייתי עושה גם בחינם'), L('career_good', 'במה אני טוב?', 'החוזקות שלי, ומה אחרים אומרים'), L('career_need', 'מה העולם צריך, ואיזו בעיה בא לי לפתור?'), L('career_paid', 'על מה ישלמו לי?', 'באיזה תחום זה תואם את ציפיות השכר שלי'), L('career_values', '3 ערכים שחשובים לי בעבודה'), L('career_success', 'מה תהיה הצלחה מבחינתי?'), { t: 'checklist', k: 'career_directions', l: 'כיוונים שבא לי לבדוק' }]],
+    ['🧪 שאלונים', [LINKS([['שאלון הולנד (60 שאלות, אתר מסחרי חינמי)', 'https://jobcannon.io/he/tests/holland-code-test'], ['O*NET: תחומי עניין ומקצועות (באנגלית)', 'https://onetcenter.org/IP.html'], ['16 Personalities', 'https://www.16personalities.com'], ['VIA: חוזקות אופי', 'https://www.viacharacter.org']]), T('career_quiz', 'תוצאת שאלון נטיות'), L('career_quiz_learned', 'מה השאלונים חידשו לי, ומה לא מתאים?')]],
+    ['🎓 לימודים: מה ללמוד ואיפה', [ROWS('career_studies', 'הוספת מסלול', ['שם התואר או הקורס', 'איפה']), LINKS([['הישגים: ייעוץ לימודים', 'https://hesegim.org.il/haskala/']])]],
+    ['👀 יום בחיי', [{ t: 'head', l: 'מי אני מכיר שאפשר להתנסות אצלו?' }, ROWS('career_days', 'הוספת התנסות', ['מקצוע', 'איפה ועם מי'])]],
+    ['📇 אנשי קשר שכדאי לי לדבר איתם', [ROWS('p_contacts', 'הוספת איש קשר', ['שם', 'באיזה תחום'])]],
+    ['🏢 עמותות וארגונים שאני מעריך', [ROWS('career_orgs', 'הוספת ארגון', ['שם הארגון או קישור', 'למה אני מעריך אותו'])]],
+    ['⚖️ השוואת כיוונים: שוק ושכר', [{ t: 'head', l: 'לשכירים' }, LINKS([['MyRole: מקצועות ושכר', 'https://myrole.co.il/'], ['עבודאטה: ביקוש ושכר לפי מקצוע', 'https://avodata.labor.gov.il']]), { t: 'head', l: 'לעצמאים' }, LINKS([['BizData: מספרים לפני שפותחים עסק', 'https://bizdata.org.il/']]), ROWS('career_compare', 'הוספת כיוון להשוואה', ['כיוון', 'שכר או הכנסה צפויה', 'ביקוש בשוק', 'התאמה לי (1-10)']), T('career_choice', 'הכיוון שאני בודק קודם, ועד מתי')]],
+    ['📝 קורות חיים', [{ t: 'cv' }]],
+    ['📄 חיפוש עבודה', [C('career_ready', 'מה כבר מוכן?', ['קורות חיים', 'פרופיל לינקדאין', 'תיק עבודות', '2-3 ממליצים', 'תרגלתי ראיון']), ROWS('career_applications', 'הוספת מועמדות', ['מקום ותפקיד', 'מתי שלחתי', 'איפה זה עומד'])]],
+    ['🧭 הכוונה וייעוץ תעסוקתי', [{ t: 'pick', k: 'career_guides', l: 'שירותי הכוונה שבחרתי', list: [['אבחון הכוונה ותעסוקה (הקרן לחיילים משוחררים)', 'https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/Career-Assessment-Platform.aspx'], ['הכוונה וייעוץ (האגף והקרן)', 'https://www.hachvana.mod.gov.il/ConsultationAndDirection/Consultation/Pages/default.aspx'], ['שאלון נטיות תעסוקתיות (Logipass)', 'https://logipass.net/assessment'], ['ידיד נפש: מרכז להכוונה תעסוקתית', 'https://taasuka.org/workers-info/employment-programs/'], ['שירות התעסוקה', 'https://www.taasuka.gov.il'], ['הישגים: ייעוץ לימודים', 'https://hesegim.org.il/haskala/']] }, LINKS([['כל ההזדמנויות בתעסוקה באתר', 'employment.html']])]],
     tasksPart('career'),
     opps('career', ['18X', 'שירות התעסוקה', 'מחשבון לימודים', 'עבודאטה', 'ביזדאטה', 'הישגים', 'קורסי הייטק למשוחררים', 'פרונט לייף, מנטורים', 'קורס יזמות', 'קורס יזמות לנשים', 'מעוף', 'עצמאים, גב ללוחם', 'יוזמות עתיד', 'מאמן אישי (AI)'])
   ]]
@@ -371,6 +598,40 @@ function planFields(list, box, isAdmin, sums) {
   list.forEach(function (f) {
     if (f.k && isAdmin && f.k.indexOf('p_') === 0) return;
     if (f.t === 'head') return box.append(el('h3', { text: f.l }));
+    if (isAdmin && (f.t === 'meals' || f.t === 'week' || f.t === 'target' || f.t === 'week' || f.t === 'target')) return;
+    if (f.t === 'meals') return box.append(mealBox(sums));
+    if (f.t === 'week') return box.append(weekBox(sums));
+    if (f.t === 'one') {
+      if (isAdmin) return;
+      var one = el('div', {}), draw = function () {
+        one.replaceChildren(el('h3', { text: f.l }), toggleChips(f.o.map(function (o) { return [o, o]; }), [f.k === 'p_sex' ? profile().sex : draft[f.k]], function (v) { draft[f.k] = v; draw(); sums.forEach(function (s) { s(); }); }));
+      };
+      draw(); return box.append(one);
+    }
+    if (f.t === 'target') {
+      var goal = el('p', { class: 'note' }), show2 = function () {
+        var t = calorieTarget(), p = profile();
+        goal.textContent = t ? 'יעד קלורי לשמירה על המשקל: כ-' + t + ' ביום (הערכה, לא ייעוץ תזונתי)' + (Number(bmi()) < 18.5 ? ' · ה-BMI נמוך, כדאי להתייעץ עם רופא או דיאטנית' : '')
+          : (p.age && p.age < 18 ? 'מתחת לגיל 18 כדאי לקבוע יעד עם רופא או דיאטנית' : 'ליעד קלורי ממלאים משקל, גובה, גיל ומין');
+      };
+      sums.push(show2); show2(); return box.append(goal);
+    }
+    if (f.t === 'cv') return isAdmin ? undefined : box.append(el('p', { class: 'muted', text: 'מחולל קורות חיים עם תמונה. הנתונים נשמרים בדפדפן הזה בלבד.' }), btn('📄 בניית קורות חיים', function () { window.openCvBuilder(); }, 'btn full'));
+    if (f.t === 'checklist') return box.append(checklistBox(f));
+    if (f.t === 'pick') return box.append(pickBox(f));
+    if (f.t === 'rows') return box.append(rowsBox(f));
+    if (f.t === 'links') return f.list.forEach(function (l) { box.append(el('p', {}, el('a', { href: l[1], target: '_blank', rel: 'noopener', text: '🔗 ' + l[0] }))); });
+    if (f.t === 'custom') return box.append(customPct(sums));
+    if (f.t === 'bysalary') {
+      if (isAdmin) return;
+      var by = el('small', { class: 'muted' }), upd2 = function () { by.textContent = saveByPlan() ? 'לפי החלוקה והמשכורת: ' + shekels(saveByPlan()) + ' בחודש' : ''; };
+      sums.push(upd2); upd2(); return box.append(by);
+    }
+    if (f.t === 'bmi') {
+      if (isAdmin) return;
+      var res = el('p', { class: 'note' }), upd = function () { res.textContent = 'BMI: ' + (bmi() || 'ממלאים משקל וגובה') + ' · מדד כללי בלבד, לא אבחון'; };
+      sums.push(upd); upd(); return box.append(res);
+    }
     if (f.t === 'sum' || f.t === 'free') {
       if (isAdmin && (f.t === 'free' || f.keys[0].indexOf('p_') === 0)) return;
       var out = el('p', { class: 'note' }), show = function () { out.textContent = f.l + ': ' + (f.t === 'free' ? ((Number(draft.p_month_cost) || 0) * 300).toLocaleString('he-IL') + ' ₪' : sumOf(f)); };
@@ -395,6 +656,7 @@ function planFields(list, box, isAdmin, sums) {
     x.i.value = draft[f.k] || '';
     if (f.ph) { x.i.placeholder = f.ph; if (f.t === 'long') x.i.rows = f.ph.split('\n').length + 1; }
     x.i.addEventListener('input', function () { draft[f.k] = x.i.value; sums.forEach(function (s) { s(); }); });
+    if (f.half) x.box.className = 'half';
     box.append(x.box);
   });
 }
@@ -460,9 +722,10 @@ function planText(u) {
   var out = ['התוכנית שלי · ' + u.name];
   function line(l, v) { if (v !== undefined && v !== '' && String(v).length) out.push(l + ': ' + v); }
   line('החזון שלי', draft.all_vision);
-  ['all_goal_one', 'all_goal_two', 'all_goal_three'].forEach(function (k, i) { line('מטרה ' + (i + 1), draft[k]); });
+  
   line('השנה', draft.all_year_one); line('שנה הבאה', draft.all_year_two); line('השנה שאחריה', draft.all_year_three);
   (draft.all_tasks || []).forEach(function (r) { if (r.text) out.push((r.done ? '✓ ' : '• ') + r.text + (r.date ? ' (' + r.date + ')' : '')); });
+  line('הזדמנויות', draft.all_opps_more);
   var wheel = (draft.wheel_log || []).slice(-1)[0];
   if (wheel) out.push('גלגל החיים: ' + AREAS.filter(function (a) { return wheel.scores[a]; }).map(function (a) { return a + ' ' + wheel.scores[a]; }).join(', '));
   DOMAINS.forEach(function (d) {
@@ -471,7 +734,15 @@ function planText(u) {
       out.push('', part[0]);
       part[1].forEach(function (f) {
         if (f.t === 'tasks') (draft[f.k] || []).forEach(function (r) { if (r.text) out.push((r.done ? '✓ ' : '• ') + r.text + (r.date ? ' (' + r.date + ')' : '')); });
-        else if (f.t === 'sum') line(f.l, sumOf(f));
+        else if (f.t === 'sum') { if (String(sumOf(f)) !== '0') line(f.l, sumOf(f)); }
+        else if (f.t === 'meals') MEALS.forEach(function (m) { line('ארוחת ' + m[1], (draft[m[0]] || []).map(mealRow).filter(function (r) { return r.name || r.parts; }).map(function (r) { return r.name + ' (' + r.parts + (r.kcal ? ', ' + r.kcal + ' קל׳' : '') + ')'; }).join(', ')); });
+        else if (f.t === 'week') trainDays().forEach(function (d) { line('אימון יום ' + d[1], draft[d[0]].slice(1).map(function (t) { return t === 'אחר' ? draft[d[0].replace('p_day_', 'p_oth_')] || t : t; }).join(', ') || 'סומן'); });
+        else if (f.t === 'target') line('יעד קלורי', calorieTarget() || '');
+        else if (f.t === 'one') line(f.l, f.k === 'p_sex' ? profile().sex : draft[f.k]);
+        else if (f.t === 'checklist') (draft[f.k] || []).forEach(function (v) { var p = String(v).split('|'); if (p[0]) out.push((p[1] ? '✓ ' : '• ') + p[0]); });
+        else if (f.t === 'rows') (draft[f.k] || []).forEach(function (v) { var t = String(v).split('|').map(function (x, n) { return x ? f.cols[n] + ': ' + x : ''; }).filter(Boolean).join(' · '); if (t) out.push('• ' + t); });
+        else if (f.t === 'custom') { (draft.p_money_pct_more || []).forEach(function (v) { var p = String(v).split('|'); if (p[0]) line(p[0], p[1] + '%'); }); line('סה״כ השקעות', pctTotal() ? pctTotal() + '%' : ''); }
+        else if (f.t === 'bmi') line('BMI', bmi());
         else if (f.t === 'free') line(f.l, ((Number(draft.p_month_cost) || 0) * 300) || '');
         else if (f.k) line(f.l, [].concat(draft[f.k] || []).join(', '));
       });
@@ -482,23 +753,30 @@ function planText(u) {
 function planScreen(u, isAdmin) {
   if (draftFor !== u.id) { draft = JSON.parse(JSON.stringify(planOf(u.id))); draftFor = u.id; }
   var sums = [];
-  app.append(card(el('p', { class: 'note', text: isAdmin ? 'תוכנית של ' + u.name + '. המספרים הכלכליים ו"מי אני" לא מוצגים לצוות.' : '🔒 התוכנית נשמרת במערכת. הצוות רואה את החזון, המטרות, המשימות וגלגל החיים. המספרים הכלכליים ו"מי אני" לא מוצגים לצוות.' })));
+  app.append(card(el('p', { class: 'note', text: isAdmin ? 'תוכנית של ' + u.name + '. המספרים הכלכליים ו"מי אני" לא מוצגים לצוות.' : '🔒 התוכנית נשמרת במערכת. הצוות רואה את החזון, מפת הדרכים, המשימות, ההזדמנויות, גלגל החיים והחלק התעסוקתי (בלי אנשי הקשר). המספרים הכלכליים, "מי אני" והפרטים האישיים (בריאות, משפחה, חברים) לא מוצגים לצוות.' })));
   app.append(tabs([['all', 'חזון'], ['career', 'תעסוקתי'], ['money', 'כלכלי'], ['personal', 'אישי']], planTab, function (t) { planTab = t; render(); }));
   if (planTab === 'all') {
-    var top = card(el('h2', { text: '🔭 החזון שלי' }));
-    planFields([L('all_vision', 'החזון שלי ל-5 שנים'), T('all_goal_one', 'מטרה 1'), T('all_goal_two', 'מטרה 2'), T('all_goal_three', 'מטרה 3')], top, isAdmin, sums);
+    var top = card(el('h2', { text: '🔭 החזון שלי ל-5 שנים' }));
+    planFields([L('all_vision', 'החזון שלי ל-5 שנים', '• אישי: מי אני רוצה להיות ואיך נראים החיים?\n• כלכלי: איך נראה חודש רגיל?\n• תעסוקתי: במה אני עובד ואיך נראה יום?')], top, isAdmin, sums);
     var map = card(el('h2', { text: '🗺️ מפת דרכים' }));
     planFields(roadmap('all', '', '', '')[1], map, isAdmin, sums);
     var list = card(el('h2', { text: '✅ משימות' }));
-    DOMAINS.forEach(function (d) { (draft[d + '_tasks'] || []).forEach(function (r) { if (r.text && !r.done) list.append(el('p', { class: 'muted', text: PLAN[d][0] + ': ' + r.text + (r.date ? ' · ' + r.date : '') })); }); });
+    DOMAINS.forEach(function (d) { PLAN[d][1].forEach(function (part) { part[1].forEach(function (f) { if (f.t === 'tasks') (draft[f.k] || []).forEach(function (r) { if (r.text && !r.done) list.append(el('p', { class: 'muted', text: (part[2] || PLAN[d][0]) + ': ' + r.text + (r.date ? ' · ' + r.date : '') })); }); }); }); });
     list.append(taskList('all_tasks'));
-    app.append(wheelCard(), top, map, list);
+    var more = card(el('h2', { text: '🎯 הזדמנויות' }));
+    planFields([L('all_opps_more', 'הזדמנויות שאני רוצה לקדם', 'שם, קישור, ולמה')], more, isAdmin, sums);
+    app.append(wheelCard(), top, map, list, more);
   } else {
     PLAN[planTab][1].forEach(function (part) {
-      var key = planTab + part[0], d = el('details', { class: 'card' }, el('summary', { text: part[0] }));
+      if (isAdmin && part[1].every(function (f) { return f.t === 'head' || f.t === 'sum' || f.t === 'bmi' || f.t === 'bysalary' || f.t === 'meals' || (f.k && f.k.indexOf('p_') === 0); })) return;
+      var key = planTab + part[0], d = el('details', { class: 'card' }, el('summary', { text: part[0] + (part[3] || []).map(function (n) { var v = (((draft.wheel_log || []).slice(-1)[0] || {}).scores || {})[n]; return v ? ' · ' + n.split(' ')[0] + ' ' + v : ''; }).join('') }));
       d.open = !!planOpen[key];
       d.addEventListener('toggle', function () { planOpen[key] = d.open; });
       planFields(part[1], d, isAdmin, sums);
+      if (HEADS[part[0]] && !isAdmin) {
+        var head = d.querySelector('summary'), upHead = function () { head.textContent = part[0] + ' · ' + shekels(HEADS[part[0]]()); };
+        sums.push(upHead); upHead();
+      }
       app.append(d);
     });
   }
@@ -514,9 +792,30 @@ function home() {
   if (me.status === 'pending') app.append(card(el('b', { text: '⏳ ההרשמה ממתינה לאישור מנהל.' }), el('p', { class: 'muted', text: young ? 'המעקבים ייפתחו אחרי האישור.' : 'אחרי האישור נחבר אליך צעירים.' })));
   db.messages.filter(function (m) { return m.to === me.id; }).slice(-3).forEach(function (m) { app.append(card(el('b', { text: '✉️ הודעה מהמנהל' }), el('p', { text: m.text }))); });
   app.append(tabs(items, tab, function (t) { tab = t; render(); }));
-  if (tab === 'area') { app.append(card(el('h2', { text: 'השאלון שלי' }), el('p', { text: me.name + ' · ' + me.email }), btn('עריכת השאלון', function () { view = 'intro'; render(); })), card(el('h2', { text: young ? 'החיבורים שלי' : 'הצעירים שלי' }))); linksScreen(); }
+  if (tab === 'area') areaScreen(young);
   else if (tab === 'plan') { if (me.status === 'active' && me.premium) planScreen(me, false); else if (me.status === 'active') app.append(lockedPlan()); else app.append(card(el('p', { class: 'muted', text: 'התוכנית תיפתח אחרי אישור ההרשמה.' }))); }
   else trackScreen(tab);
+}
+
+/* האזור האישי: כל דבר בלשונית משלו */
+var areaTab = 'about';
+function areaScreen(young) {
+  var items = [['about', 'עליי']].concat(young ? [['buddy', 'חבר מחויבות']] : []).concat([['quiz', 'שאלון'], ['links', young ? 'חיבורים' : 'הצעירים שלי'], ['fb', 'משובים']]);
+  app.append(tabs(items, areaTab, function (t) { areaTab = t; render(); }));
+  if (areaTab === 'buddy') app.append(suggestCard());
+  else if (areaTab === 'quiz') app.append(card(el('h2', { text: 'השאלון שלי' }), el('p', { text: me.name + ' · ' + me.email }), btn('עריכת השאלון', function () { view = 'intro'; render(); })));
+  else if (areaTab === 'links') { app.append(card(el('h2', { text: young ? 'החיבורים שלי' : 'הצעירים שלי' }))); linksScreen(); }
+  else if (areaTab === 'fb') app.append(myFeedback());
+  else app.append(profileCard());
+}
+function myFeedback() {
+  var rate = chips('איך הולך לך? (1–5)', ['1', '2', '3', '4', '5'], '');
+  var good = input('מה עוזר לך?', { maxlength: '280' }, 'textarea'), bad = input('מה לא עובד, ומה היית רוצה?', { maxlength: '280' }, 'textarea');
+  return card(el('h2', { text: 'משובים' }), el('p', { class: 'muted', text: 'הצוות של ההזדמנות שלי רואה את מה שתשלח כאן.' }), rate.box, good.box, bad.box, btn('שליחת משוב', function () {
+    if (!rate.value()) return say('בחר דירוג');
+    var text = [good.i.value.trim() && 'עוזר: ' + good.i.value.trim(), bad.i.value.trim() && 'לשפר: ' + bad.i.value.trim()].filter(Boolean).join(' · ');
+    act('feedback', { type: 'general', rate: rate.value(), text: text }, 'תודה על המשוב');
+  }, 'btn full'));
 }
 
 /* דירוג פגישה: נפתח רק אחרי שהמעקב נשלח למייל, ונשלח פעם אחת */
@@ -538,7 +837,7 @@ function ratingCard(match) {
 function trackScreen(type) {
   var t = TYPES[type];
   var c = card(el('h2', { text: 'מעקב ' + t.tab }), el('p', { class: 'muted', text: t.tip + (didNow(me.id, type) ? ' · כבר מילאת ' + t.period + ' ✅' : '') }));
-  c.append(el('p', { class: 'note', text: '🔒 מה שאתה כותב נשלח אליך למייל ולא נשמר במערכת. אנחנו רואים רק שמילאת, אז תרגיש חופשי.' }));
+  c.append(el('p', { class: 'note', text: '🔒 מה שאתה כותב נשלח אליך למייל ולא נשמר במערכת. במסך הצוות רואים רק שמילאת. עותק של המייל עשוי להישמר בתיבת השליחה של ההזדמנות שלי.' }));
   var withName = t.meet === 'buddy' ? 'חבר המחויבות' : 'המנטור';
   var match = t.meet ? matchesOf(me.id, t.meet)[0] : null;
   var how = null, oName, oMail;
@@ -683,10 +982,68 @@ function lockedPlan() {
     btn('פתיחה', function () { act('unlockPlan', { code: code.i.value }, 'התוכנית נפתחה 🎉'); }, 'btn full'));
 }
 
+/* תמונה וביו: התמונה מוקטנת בדפדפן לריבוע קטן לפני השמירה */
+function shrink(file, done) {
+  var url = URL.createObjectURL(file), img = new Image();
+  img.onload = function () {
+    var c = el('canvas', { width: '240', height: '240' }), side = Math.min(img.width, img.height), q = 0.85, out;
+    c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 240, 240);
+    do { out = c.toDataURL('image/jpeg', q); q -= 0.1; } while (out.length > 20000 && q > 0.2);
+    URL.revokeObjectURL(url); done(out);
+  };
+  img.onerror = function () { URL.revokeObjectURL(url); say('לא הצלחתי לקרוא את התמונה'); };
+  img.src = url;
+}
+function avatar(src) { return el('img', { class: 'avatar', src: src, alt: 'תמונת פרופיל' }); }
+function profileCard() {
+  var p = me.profile || {}, photo = p.photo || '', box = el('div', {}), file = input('התמונה שלי', { type: 'file', accept: 'image/*' });
+  var bio = input('ספר על עצמך בכמה משפטים', { rows: '4', maxlength: '500', placeholder: 'מי אני, מה אני אוהב, ואת מי הייתי שמח להכיר' }, 'textarea');
+  bio.i.value = p.bio || '';
+  var meet = el('input', { type: 'checkbox' });
+  meet.checked = !!p.meet;
+  var meetRow = me.role === 'young' ? el('label', {}, meet, ' אני רוצה הצעות לחבר מחויבות. השם הפרטי, התמונה, הביו ומספר הטלפון שלי יוצגו לצעירים אחרים בקהילה שסימנו גם') : null;
+  function paint() { box.replaceChildren(); if (photo) box.append(avatar(photo), btn('הסרת התמונה', function () { photo = ''; file.i.value = ''; paint(); }, 'linkb')); }
+  file.i.addEventListener('change', function () { if (file.i.files[0]) shrink(file.i.files[0], function (d) { photo = d; paint(); }); });
+  paint();
+  var gender = (me.q && me.q.buddyGender) || 'גם וגם', genderBox = el('div', {});
+  function paintGender() {
+    if (me.role !== 'young') return;
+    genderBox.replaceChildren(el('h3', { text: 'חבר המחויבות שאני רוצה' }), toggleChips(PREF.map(function (o) { return [o, o]; }), [gender], function (v) { gender = v; paintGender(); }));
+  }
+  paintGender();
+  return card(el('h2', { text: 'קצת עליי' }), box, file.box, bio.box,
+    el('p', { class: 'muted', text: 'התמונה והכמה משפטים נשמרים במערכת ומוצגים לצוות ההזדמנות שלי, לצורך התאמות.' }), meetRow || '', genderBox,
+    btn('💾 שמירה', function () { act('saveProfile', { photo: photo, bio: bio.i.value, meet: meet.checked, gender: gender }, 'נשמר'); }, 'btn full'));
+}
+function oldBuddies(id) { return matchesOf(id, 'buddy').filter(function (m) { return Date.now() - new Date(m.since).getTime() > 120 * 86400000; }); }
+function waButton(x) {
+  var digits = String(x.phone || '').replace(/\D/g, '').replace(/^0/, '972');
+  if (!digits) return '';
+  var text = 'היי ' + x.name + ', אני ' + String(me.name).split(' ')[0] + ' מההזדמנות שלי. יצא לנו התאמה לחבר מחויבות, בא לך לדבר?';
+  return el('a', { class: 'btn sm', href: 'https://wa.me/' + digits + '?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener', text: '💬 שליחת הודעה בוואטסאפ' });
+}
+function suggestCard() {
+  var c = card(el('h2', { text: '🤝 למי אני יכול להיות חבר מחויבות טוב' }), el('p', { class: 'muted', text: 'מומלץ להחליף חבר מחויבות כל 4 חודשים.' })), list = db.suggestions || [];
+  if (oldBuddies(me.id).length) c.append(el('p', { class: 'note', text: 'עברו 4 חודשים עם חבר המחויבות הנוכחי. זה זמן טוב להחליף.' }));
+  if (!(me.profile && me.profile.meet)) c.append(el('p', { class: 'muted', text: 'מסמנים "אני רוצה הצעות לחבר מחויבות" ושומרים, ואז יופיעו כאן אנשים שמתאימים לך.' }));
+  else if (!list.length) c.append(el('p', { class: 'muted', text: 'עוד אין התאמות. ההצעות מופיעות אחרי אישור ההרשמה ומילוי השאלון.' }));
+  else list.forEach(function (x) {
+    c.append(el('div', { class: 'row' }, x.photo ? avatar(x.photo) : '', el('b', { text: x.name + ' · התאמה ' + x.pts + '%' }), el('p', { class: 'muted', text: x.why }), el('p', { text: x.bio || '' }),
+      waButton(x),
+      btn(x.liked ? '✓ עדכנת את הצוות (ביטול)' : 'לעדכן את הצוות שהוא חבר המחויבות שלי', function () { act('likePerson', { id: x.id, on: !x.liked }, x.liked ? 'בוטל' : 'נשלח לצוות'); }, 'linkb')));
+  });
+  return c;
+}
+function likesOf(u) {
+  return ((u.profile && u.profile.likes) || []).map(byId).filter(function (o) { return o && o.name; });
+}
 function person(u) {
   var head = el('summary', {}, u.name + ' · ' + (u.role === 'mentor' ? (u.q && u.q.gender === 'נקבה' ? 'מנטורית' : 'מנטור') : (u.q && u.q.gender === 'נקבה' ? 'צעירה' : 'צעיר')),
     el('div', { class: 'muted', text: brief(u) }));
   var tags = el('div', {});
+  if (u.profile && u.profile.photo) head.prepend(avatar(u.profile.photo));
+  if (likesOf(u).length) tags.append(el('p', { text: '👋 ביקש כחבר מחויבות: ' + likesOf(u).map(function (o) { return o.name + (likesOf(o).indexOf(u) > -1 ? ' (הדדי)' : ''); }).join(', ') }));
+  if (u.profile && u.profile.bio) tags.append(el('p', { class: 'muted', text: u.profile.bio }));
   if (u.status === 'pending') tags.append(tag('ממתין לאישור', 'y'));
   if (u.role === 'young') {
     [['weekly', 'שבועי'], ['monthly', 'חודשי'], ['quarterly', 'רבעוני']].forEach(function (p) { var done = didNow(u.id, p[0]); tags.append(tag(p[1] + ' ' + (done ? '✓' : '✗'), done ? 'g' : 'y')); });
@@ -712,7 +1069,6 @@ function person(u) {
   }
   var msg = input('הודעה', {}, 'textarea');
   d.append(msg.box, btn('שליחה', function () { if (!msg.i.value.trim()) return say('ההודעה ריקה'); act('message', { to: u.id, text: msg.i.value.trim() }, 'ההודעה תופיע אצל ' + u.name); }, 'btn sm'));
-  if (!u.demo) d.append(btn('🔁 איפוס סיסמה לטלפון', function () { act('resetPass', { id: u.id }, 'הסיסמה אופסה למספר הטלפון'); }, 'btn alt sm'));
   if (u.role === 'young' && u.q && u.status === 'active') ['buddy', 'mentor'].forEach(function (type) {
     var current = matchesOf(u.id, type)[0];
     d.append(el('h3', { text: type === 'buddy' ? 'חבר מחויבות' : 'מנטור' }));
@@ -726,6 +1082,7 @@ function person(u) {
 
 /* כל מה שמחכה לטיפול: אישורים, בקשות החלפה, ומי בלי חיבור */
 function todoList() {
+  var wants = db.users.filter(function (u) { return likesOf(u).length; }).map(function (u) { return card(el('h2', { text: '👋 ' + u.name + ' מבקש חבר מחויבות' }), el('p', { class: 'muted', text: likesOf(u).map(function (o) { return o.name + (likesOf(o).indexOf(u) > -1 ? ' (הדדי)' : ''); }).join(', ') })); });
   var out = [];
   db.users.filter(function (u) { return u.status === 'pending'; }).forEach(function (u) {
     out.push(card(el('h2', { text: '🕒 לאישור: ' + u.name }), el('p', { class: 'muted', text: (u.role === 'mentor' ? 'מנטור' : 'צעיר') + ' · ' + brief(u) + ' · ' + u.email }), u.q && u.q.about ? el('p', { text: u.q.about }) : null, approveButtons(u)[0], approveButtons(u)[1] || null));
@@ -742,7 +1099,8 @@ function todoList() {
       out.push(card(el('h2', { text: (type === 'buddy' ? '🤝 בלי חבר: ' : '🧭 בלי מנטור: ') + u.name }), el('p', { class: 'muted', text: brief(u) }), suggestions(u, type, false)));
     });
   });
-  return out;
+  db.users.filter(function (u) { return u.role === 'young' && oldBuddies(u.id).length; }).forEach(function (u) { out.push(card(el('h2', { text: '🔄 4 חודשים עם אותו חבר: ' + u.name }), el('p', { class: 'muted', text: 'מומלץ להציע החלפה' }))); });
+  return wants.concat(out);
 }
 
 function adminScreen() {
@@ -761,7 +1119,7 @@ function adminScreen() {
   var c = card();
   if (adminTab === 'feedback') {
     var fb = (db.feedback || []).slice().reverse();
-    fb.forEach(function (f) { c.append(el('div', { class: 'row' }, el('b', { text: byId(f.user).name + ' · מעקב ' + TYPES[f.type].tab + ' ' }), tag(f.rate + '/5', f.rate <= 2 ? 'r' : 'g'), el('p', { class: 'muted', text: f.text || 'בלי הערה' }))); });
+    fb.forEach(function (f) { c.append(el('div', { class: 'row' }, el('b', { text: byId(f.user).name + ' · ' + (TYPES[f.type] ? 'מעקב ' + TYPES[f.type].tab : 'משוב כללי') + ' ' }), tag(f.rate + '/5', f.rate <= 2 ? 'r' : 'g'), el('p', { class: 'muted', text: f.text || 'בלי הערה' }))); });
     if (!fb.length) c.append(el('p', { class: 'muted', text: 'עוד אין משובים' }));
   } else if (adminTab === 'premium') {
     var approved = young.filter(function (u) { return u.status === 'active'; });
@@ -786,18 +1144,84 @@ function adminScreen() {
 }
 
 /* ───── ראשי ───── */
+/* המנטור האישי: דף עם הפרומפט, העתקה וקישורים. הנתונים נשארים בדף ולא עוברים בקישור */
+var aiOpen = false;
+function aiPrompt() {
+  return [
+    'אתה המנטור האישי שלי. המטרה שלך אחת: למקד אותי ולגרום לדברים לקרות.',
+    'בהודעה הבאה אדביק את התוכנית שלי: חזון, מפת דרכים, משימות ומצב בתעסוקה, בכלכלה ובחיים האישיים.',
+    '',
+    'בתחילת כל שבוע:',
+    '1. שאל אותי במה אני רוצה להתמקד השבוע. אם אני לא יודע, הצע עד 3 אפשרויות מהתוכנית.',
+    '2. תעזור לי לבחור דבר אחד בלבד.',
+    '3. פרק אותו לצעדים קטנים, ושאל מתי בדיוק אעשה כל צעד.',
+    '4. תן לי לכל צעד נוסח מוכן ליומן (כותרת, יום, שעה ומשך), ובקש שאקבע אותו עכשיו ואאשר לך.',
+    '',
+    'במהלך השבוע: אם אני תקוע, הצע את הצעד הכי קטן האפשרי. אם אני מתפזר, החזר אותי לדבר שבחרתי.',
+    'בסוף השבוע: שאל מה קרה בפועל, מה עצר אותי ומה למדתי. סכם: איך הרגשתי, במה התמקדתי, במה אתמקד ואיך אמדוד.',
+    'פעם בחודש וברבעון: בדוק איתי התקדמות מול מפת הדרכים והחזון, ומה לשנות.',
+    '',
+    'ענה בעברית, קצר וישיר, ושאל שאלה אחת בכל פעם. אל תמציא עובדות, ובכסף, בבריאות ובנפש הפנה אותי לאיש מקצוע.'
+  ].join('\n');
+}
+function aiPlan() {
+  if (draftFor !== me.id) { draft = JSON.parse(JSON.stringify(planOf(me.id))); draftFor = me.id; }
+  return cleanPlan(planText(me));
+}
+/* בלי סכומים ריקים ובלי כותרות שאין מתחתיהן כלום */
+function cleanPlan(t) {
+  var titles = [];
+  DOMAINS.forEach(function (d) { titles.push('══ ' + PLAN[d][0] + ' ══'); PLAN[d][1].forEach(function (p) { titles.push(p[0]); }); });
+  var head = { test: function (l) { return titles.indexOf(l) > -1; } };
+  var lines = t.split('\n').filter(Boolean);
+  return lines.filter(function (l, i) { var next = lines[i + 1]; return !head.test(l) || l.indexOf('══') === 0 || (next && !head.test(next)); }).join('\n');
+}
+function copyCard(title, text, label) {
+  var box = el('textarea', { rows: '8', readonly: 'readonly', 'aria-label': title });
+  box.value = text;
+  var copy = btn(label, function () {
+    function done() { copy.textContent = '✓ הועתק'; }
+    function manual() { box.select(); if (document.execCommand('copy')) done(); else copy.textContent = 'סימנתי את הטקסט, העתק ידנית'; }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, manual); else manual();
+  }, 'btn full');
+  return card(el('h2', { text: title }), box, copy);
+}
+function aiScreen() {
+  var prompt = aiPrompt(), plan = aiPlan();
+  var links = [['Claude', 'https://claude.ai/new'], ['ChatGPT', 'https://chatgpt.com/'], ['Gemini', 'https://gemini.google.com/app']].map(function (l) {
+    return el('a', { href: l[1], target: '_blank', rel: 'noopener', class: 'btn alt sm', style: 'text-decoration:none;margin-inline-end:8px', text: 'פתיחת ' + l[0] });
+  });
+  app.append(
+    btn('→ חזרה לתוכנית', function () { aiOpen = false; render(); }, 'linkb'),
+    card(el('h2', { text: '🤖 המנטור שלי' }),
+      el('p', { text: '1. מעתיקים את הפרומפט.' }),
+      el('p', { text: '2. מדביקים ב-AI המועדף ושולחים.' }),
+      el('p', { text: '3. מעתיקים את התוכנית ומדביקים אחריו.' }),
+      el('div', { style: 'margin-top:12px' }, links),
+      el('p', { class: 'muted', text: 'מה שמדביקים נשלח לשירות חיצוני, אפשר למחוק לפני כן פרטים רגישים. עדכנת את החזון? מדביקים שוב את התוכנית.' })),
+    copyCard('💬 הפרומפט', prompt, '📋 העתקת הפרומפט'),
+    copyCard('🗺️ התוכנית שלי', plan, '📋 העתקת התוכנית'),
+    btn('✉️ לשלוח את שניהם גם למייל שלי', function () { act('mailPlan', { body: prompt + '\n\n──────────\n\n' + plan, ai: true }, 'נשלח למייל שלך'); }, 'linkb')
+  );
+}
+/* השרת שומר עד 1500 תווים לשדה ו-200 למשימה, אז לא נותנים לכתוב יותר */
+document.addEventListener('focusin', function (e) {
+  var x = e.target;
+  if (tab === 'plan' && x.matches('textarea:not([readonly]), input:not([type]), input[type=text]') && !x.hasAttribute('maxlength')) x.maxLength = x.closest('.task') ? 200 : 1500;
+});
 function logout() {
   if (token) { fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ trk: 'logout', token: token }) }).catch(function () {}); }
-  draft = null; draftFor = ''; adminPlan = ''; planTab = 'all'; token = ''; sessionStorage.removeItem('trk_token'); localStorage.removeItem('trk_token'); localStorage.removeItem('hz_member'); adminEditing = false; me = null; adminIn = false; view = 'login'; ticket = ''; role = ''; render();
+  aiOpen = false; draft = null; draftFor = ''; adminPlan = ''; planTab = 'all'; areaTab = 'about'; token = ''; sessionStorage.removeItem('trk_token'); localStorage.removeItem('trk_token'); localStorage.removeItem('hz_member'); adminEditing = false; me = null; adminIn = false; view = 'login'; ticket = ''; role = ''; render();
 }
 function openAdmin() { if (token) logout(); view = 'admin'; render(); }
 function render() {
   var bar = document.getElementById('bar'), inside = me || adminIn || adminEditing;
-  bar.replaceChildren(inside ? btn('התנתקות', logout, '') : el('span', {}), adminIn ? btn('🔄 רענון', function () { act('state'); }, '') : inside ? el('span', {}) : btn('🔑 כניסת מנהלים', openAdmin, ''));
+  bar.replaceChildren(inside ? btn('התנתקות', logout, '') : el('span', {}), adminIn ? btn('🔄 רענון', function () { act('state'); }, '') : me && !adminEditing && me.role === 'young' && me.premium && me.status === 'active' ? btn('🤖 יצירת מנטור AI', function () { aiOpen = true; render(); window.scrollTo(0, 0); }, '') : inside ? el('span', {}) : btn('🔑 כניסת מנהלים', openAdmin, ''));
   [].forEach.call(bar.querySelectorAll('button'), function (b) { b.removeAttribute('class'); });
   app.replaceChildren();
   app.className = adminIn ? 'wide' : '';
-  if (adminEditing) introScreen();
+  if (aiOpen && me && !adminEditing) aiScreen();
+  else if (adminEditing) introScreen();
   else if (adminIn && adminPlan && byId(adminPlan)) { app.append(btn('→ חזרה לרשימה', function () { adminPlan = ''; draftFor = ''; render(); }, 'linkb')); planScreen(byId(adminPlan), true); }
   else if (adminIn) adminScreen();
   else if (!me) loginScreen();
