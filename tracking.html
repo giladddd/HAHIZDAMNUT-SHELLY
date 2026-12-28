@@ -64,7 +64,7 @@ details.card summary{font-size:1rem;color:#1A56A0;font-weight:900}
 <body>
 <header>
   <div class="bar" id="bar"></div>
-  <a href="hahazdamnut.html" style="color:#fff;font-size:.8rem">→ חזרה לאתר</a>
+  <a id="back" href="hahazdamnut.html" style="color:#fff;font-size:.8rem">→ חזרה לאתר</a>
   <h1>📈 המעקבים שלי</h1>
   <p>כל התוכנית והחזון שלי במקום אחד</p>
 </header>
@@ -89,16 +89,16 @@ var QUESTIONS = {
   young: [
     ['age', 'בן/בת כמה אתה? (18 ומעלה)', 'number'], ['gender', 'מין', 'one', GENDERS], ['phone', 'מספר טלפון (לוואטסאפ עם החבר והמנטור)', 'tel'],
     ['area', 'עיר / אזור מגורים', 'text'],
-    ['about', 'מי אתה? ספר על עצמך', 'long', null, false, '', '• מי אתה?\n• מה מרגש אותך?\n• איך היית מסכם את עצמך בפסקה קצרה?'],
+    ['about', 'מי אתה? ספר על עצמך', 'long', null, false, '', 'ומה מרגש אותך?'],
     ['pathTitle', '🧭 מסלול החיים שלך', 'head', null, true],
-    ['gap', 'מכינה / שנת שירות (אם היה)', 'text', null, true, '', 'איפה, ומה לקחת משם'],
-    ['army', 'צבא / שירות לאומי', 'text', null, false, '', 'איפה שירתת ובאיזה תפקיד'],
-    ['trip', 'טיול גדול (אם עשית)', 'text', null, true, '', 'לאן, ולכמה זמן'],
+    ['gap', 'מכינה / שנת שירות', 'text', null, true, '', 'אם היה: איפה ומה לקחת'],
+    ['army', 'צבא / שירות לאומי', 'text', null, false, '', 'איפה ובאיזה תפקיד'],
+    ['trip', 'טיול גדול', 'text', null, true, '', 'אם עשית: לאן ולכמה זמן'],
     ['education', 'לימודים: תואר או קורס', 'one', ['תיכונית', 'סטודנט לתואר', 'תואר אקדמי', 'קורס מקצועי']],
     ['study', 'במה? (התואר או הקורס)', 'text'],
-    ['jobs', 'עבודות משמעותיות בקריירה', 'long', null, false, '', 'איפה עבדת, מתי, ומה עשית'],
+    ['jobs', 'עבודות משמעותיות בקריירה', 'long', null, false, '', 'איפה, מתי ומה'],
     ['fields', 'במה אתה עוסק היום?', 'text'],
-    ['goal', 'מה היעדים שלך לשנה הקרובה? (1 עד 3 יעדים)', 'long', null, false, '', '1.\n2.\n3.'],
+    ['goal', 'מה היעדים שלך לשנה הקרובה? (1 עד 3 יעדים)', 'long', null, false],
     ['buddyFields', 'באיזה תחום תרצה חבר מחויבות?', 'many', WANTED], ['buddyWant', 'מה חשוב לך בחבר מחויבות?', 'long'], ['buddyGender', 'חבר המחויבות שתרצה', 'one', PREF],
     ['mentorFields', 'מאילו תחומים תרצה מנטור?', 'many', WANTED], ['mentorWant', 'מה חשוב לך במנטור?', 'long'], ['mentorGender', 'המנטור שתרצה', 'one', PREF],
     ['format', 'איך נוח לך להיפגש?', 'one', ['זום', 'פנים אל פנים', 'גם וגם']]
@@ -146,7 +146,7 @@ function markMember(r) {
   var u = !r.admin && r.db.users.filter(function (x) { return x.id === r.meId; })[0];
   if (u && u.status === 'active') {
     localStorage.setItem('trk_token', token);
-    if (!(Number(localStorage.getItem('hz_member')) > Date.now())) localStorage.setItem('hz_member', String(Date.now() + 216e5));
+    if (!(Number(localStorage.getItem('hz_member')) > Date.now())) localStorage.setItem('hz_member', String(Date.now() + 30 * 864e5));
   } else { localStorage.removeItem('trk_token'); localStorage.removeItem('hz_member'); }
 }
 var me = null, adminIn = false, view = 'login', tab = '', adminTab = 'todo', adminEditing = false, picked = null;
@@ -293,9 +293,9 @@ function introScreen() {
       }
       return;
     }
-    var f = input(q[1], q[2] === 'number' ? { type: 'number', min: '0' } : q[2] === 'tel' ? { type: 'tel' } : {}, q[2] === 'long' ? 'textarea' : 'input');
+    var f = input(q[1] + (q[6] ? ' (' + q[6] + ')' : ''), q[2] === 'number' ? { type: 'number', min: '0' } : q[2] === 'tel' ? { type: 'tel' } : {}, q[2] === 'long' ? 'textarea' : 'input');
     f.i.value = old[k] === undefined ? '' : old[k];
-    if (q[6]) { f.i.placeholder = q[6]; if (q[2] === 'long') f.i.rows = q[6].split('\n').length + 1; }
+    if (q[2] === 'long') f.i.rows = 3;
     if (q[5]) c.append(el('p', { class: 'muted', text: q[5] }));
     controls[k] = function () { return f.i.value.trim(); };
     c.append(f.box);
@@ -303,6 +303,14 @@ function introScreen() {
   });
   function showStudy(v) { if (studyBox) studyBox.hidden = !/תואר|קורס/.test(v); }
   showStudy(old.education || '');
+  var photo = (me.profile && me.profile.photo) || '', newPhoto = false;
+  if (!adminEditing) {
+    var preview = el('div', {}), file = input('תמונה שלי (לא חובה)', { type: 'file', accept: 'image/*' });
+    var paint = function () { preview.replaceChildren(); if (photo) preview.append(avatar(photo), btn('הסרת התמונה', function () { photo = ''; newPhoto = true; file.i.value = ''; paint(); }, 'linkb')); };
+    file.i.addEventListener('change', function () { if (file.i.files[0]) shrink(file.i.files[0], function (d) { photo = d; newPhoto = true; paint(); }); });
+    paint();
+    c.append(file.box, preview, el('p', { class: 'muted', text: 'התמונה נשמרת במערכת ומוצגת לצוות ההזדמנות שלי. צעירים אחרים יראו אותה רק אם תסמן באזור האישי שאתה רוצה הצעות לחבר מחויבות.' }));
+  }
   c.append(btn('שליחה', function () {
     var a = {};
     Object.keys(controls).forEach(function (k) { a[k] = controls[k](); });
@@ -312,7 +320,10 @@ function introScreen() {
     if (Number(a.age) < 18) return say('ההרשמה מגיל 18');
     if (!/^0\d{8,9}$/.test(a.phone.replace(/[\s-]/g, ''))) return say('מספר טלפון לא תקין');
     var editing = adminEditing;
-    act('saveQ', { q: a, userId: me.id }, editing ? 'הפרטים עודכנו' : 'נשמר', function () { adminEditing = false; view = 'home'; tab = ''; });
+    act('saveQ', { q: a, userId: me.id }, editing ? 'הפרטים עודכנו' : 'נשמר', function () {
+      adminEditing = false; view = 'home'; tab = '';
+      if (!editing && newPhoto) { var p = me.profile || {}; act('saveProfile', { photo: photo, bio: p.bio || '', meet: !!p.meet, gender: a.buddyGender || '' }, 'נשמר'); }
+    });
   }, 'btn full'));
   app.append(c);
 }
@@ -325,7 +336,7 @@ function C(k, l, opts) { return { t: 'check', k: k, l: l, o: opts }; }
 function H(l) { return { t: 'head', l: l }; }
 function SUM(l, keys, minus) { return { t: 'sum', l: l, keys: keys, minus: minus || [] }; }
 function roadmap(x, a, b, c) { return ['🗺️ מפת דרכים', [L(x + '_year_one', 'השנה', a), L(x + '_year_two', 'שנה הבאה', b), L(x + '_year_three', 'השנה שאחריה', c)]]; }
-function tasksPart(x) { return ['✅ משימות (ספציפי, מדיד, בר השגה, עם תאריך)', [{ t: 'tasks', k: x + '_tasks' }, L(x + '_ai', 'איך להוריד מחזון למשימות?', '• איך אדע שהצלחתי?\n• מה עלול לעצור אותי, ומה אעשה אז?\n• מי יכול לעזור?\n• מה הצעד הכי קטן השבוע?')]]; }
+function tasksPart(x) { return ['✅ משימות (ספציפי, מדיד, בר השגה, עם תאריך)', [{ t: 'tasks', k: x + '_tasks' }, L(x + '_ai', 'איך להוריד מחזון למשימות?', 'איך אדע שהצלחתי, ומה הצעד הראשון?')]]; }
 function opps(x, list) { return ['🎯 הזדמנויות שמתאימות לי', [C(x + '_opps', 'סמן מה מתאים לך', list), L(x + '_opps_more', 'עוד הזדמנויות וארגונים שאהבתי', 'שם, קישור, ולמה')]]; }
 
 var SAVINGS = ['p_s_bank', 'p_s_army', 'p_s_deposit', 'p_s_pension', 'p_s_study', 'p_s_gemel', 'p_s_child', 'p_s_portfolio'];
@@ -554,9 +565,9 @@ var PLAN = {
       C('p_fit_opps', 'הזדמנויות בתחום הכושר (כדאי לבדוק מה קופת החולים שלך מציעה)', ['קופת חולים: הנחות לחדר כושר וחוגים', 'קבוצות ריצה', 'ספורט קהילתי בעירייה', 'אפליקציית אימונים']), L('p_fit_more', 'עוד הזדמנות לכושר', 'שם, קישור, ולמה'),
       H('🥗 התפריט שלי'), { t: 'meals' }, C('p_food_opps', 'הזדמנויות בתזונה', ['קופת חולים: דיאטנית', 'קופת חולים: סדנאות תזונה', 'קורס בישול בסיסי']),
       H('🩺 בדיקות ודברים לשים לב אליהם'), L('p_checkup', 'בדיקות', 'רופא, שיניים, דם, ומתי'), L('p_allergies', 'רגישויות או דברים נוספים'), T('p_sleep_routine', 'שגרת שעות השינה שלי', 'מתי אני הולך לישון ומתי קם')], 'health_tasks'),
-    area(3, '💞', [{ t: 'one', k: 'p_love_status', l: 'איפה אני היום?', o: ['רווק/ה', 'בזוגיות'] }, L('p_love_want', 'מה אני צריך מבן או בת הזוג?'), L('p_love_give', 'מה אני מביא לקשר?'), L('p_love_do', 'אילו פעולות אני צריך לעשות?', 'לצאת ולהכיר, זמן זוגי קבוע, שיחה שאני דוחה'),
+    area(3, '💞', [{ t: 'one', k: 'p_love_status', l: 'איפה אני היום?', o: ['רווק/ה', 'בזוגיות'] }, L('p_love_want', 'מה אני צריך מבן או בת הזוג?'), L('p_love_give', 'מה אני מביא לקשר?'), L('p_love_do', 'אילו פעולות אני צריך לעשות?', 'להכיר, זמן זוגי, שיחה שאני דוחה'),
       C('p_love_opps', 'הזדמנויות', ['אירועי היכרויות', 'אפליקציית היכרויות', 'קהילות וחוגים', 'סדנה או ייעוץ זוגי']), L('p_love_more', 'עוד הזדמנויות')], 'love_tasks'),
-    area(4, '🏠', [L('p_circle_five', '5 האנשים הכי קרובים אליי', 'שמות, ובסוגריים מי זה (אמא, אבא, אח, חבר...)'), L('p_circle_fifteen', 'המעגל השני (עד 15)'), L('p_circle_fifty', 'המעגל השלישי (עד 50)'), L('p_night_call', 'למי הייתי מתקשר ב-3 בלילה?'), L('p_family_get', 'מה אני מקבל מהם?'), L('p_family_give', 'מה אני נותן להם?'), L('p_family_fix', 'מה אני לא מצליח מספיק לתת או להעריך?'), L('p_family_respect', 'האם קשה לי יותר להתנהג בכבוד דווקא לקרובים אליי, למשל למשפחה הגרעינית?'), L('p_family_want', 'איך הייתי רוצה שזה ייראה?'), L('p_family_habit', 'אילו הרגלים הייתי רוצה שיהיו לנו?', 'ארוחת שישי, שיחה שבועית')], 'family_tasks', 'משפחה וסביבה', 5),
+    area(4, '🏠', [L('p_circle_five', '5 האנשים הכי קרובים אליי', 'שם ומי זה'), L('p_circle_fifteen', 'המעגל השני (עד 15)'), L('p_circle_fifty', 'המעגל השלישי (עד 50)'), L('p_night_call', 'למי הייתי מתקשר ב-3 בלילה?'), L('p_family_get', 'מה אני מקבל מהם?'), L('p_family_give', 'מה אני נותן להם?'), L('p_family_fix', 'מה אני לא מצליח מספיק לתת או להעריך?'), L('p_family_respect', 'האם קשה לי יותר להתנהג בכבוד דווקא לקרובים אליי, למשל למשפחה הגרעינית?'), L('p_family_want', 'איך הייתי רוצה שזה ייראה?'), L('p_family_habit', 'אילו הרגלים הייתי רוצה שיהיו לנו?', 'ארוחת שישי, שיחה שבועית')], 'family_tasks', 'משפחה וסביבה', 5),
     opps('personal', ['קהילות צעירים', 'תוכניות משוחררים', 'סדנאות', 'קבוצת ההזדמנויות בוואטסאפ', 'קבוצות ריצה וספורט', 'תפריט תזונה', 'תוכנית אימונים', 'ריטריטים', 'ספרים וקורסים באתר', 'טיול גדול לבד', 'התנדבות', 'ארוחה משפחתית קבועה', 'לוחמים ללא גבולות', 'המיניבוס', 'החממה', 'מסע אל האופק', 'במבו קלאב', 'מבוע, תכנית אלול'])
   ]],
   money: ['כלכלי', [
@@ -572,7 +583,7 @@ var PLAN = {
     opps('money', ['Finance 101', 'פעמונים', 'משקיעות', 'ישראכרט בייסיק', 'COVER', 'MyGemel', 'דירה ללוחם', 'דירה בהנחה', 'פרונט לייף', 'קמפוס IL', 'מועדוני צרכנות והנחות'])
   ]],
   career: ['תעסוקתי', [
-    ['🔍 להכיר את עצמי', [L('career_love', 'מה אני אוהב לעשות?', 'מה הייתי עושה גם בחינם'), L('career_good', 'במה אני טוב?', 'החוזקות שלי, ומה אחרים אומרים'), L('career_need', 'מה העולם צריך, ואיזו בעיה בא לי לפתור?'), L('career_paid', 'על מה ישלמו לי?', 'באיזה תחום זה תואם את ציפיות השכר שלי'), L('career_values', '3 ערכים שחשובים לי בעבודה'), L('career_success', 'מה תהיה הצלחה מבחינתי?'), { t: 'checklist', k: 'career_directions', l: 'כיוונים שבא לי לבדוק' }]],
+    ['🔍 להכיר את עצמי', [L('career_love', 'מה אני אוהב לעשות?', 'מה הייתי עושה גם בחינם'), L('career_good', 'במה אני טוב?', 'החוזקות שלי, ומה אחרים אומרים'), L('career_need', 'מה העולם צריך, ואיזו בעיה בא לי לפתור?'), L('career_paid', 'על מה ישלמו לי?', 'תחום וציפיות שכר'), L('career_values', '3 ערכים שחשובים לי בעבודה'), L('career_success', 'מה תהיה הצלחה מבחינתי?'), { t: 'checklist', k: 'career_directions', l: 'כיוונים שבא לי לבדוק' }]],
     ['🧪 שאלונים', [LINKS([['שאלון הולנד (60 שאלות, אתר מסחרי חינמי)', 'https://jobcannon.io/he/tests/holland-code-test'], ['O*NET: תחומי עניין ומקצועות (באנגלית)', 'https://onetcenter.org/IP.html'], ['16 Personalities', 'https://www.16personalities.com'], ['VIA: חוזקות אופי', 'https://www.viacharacter.org']]), T('career_quiz', 'תוצאת שאלון נטיות'), L('career_quiz_learned', 'מה השאלונים חידשו לי, ומה לא מתאים?')]],
     ['🎓 לימודים: מה ללמוד ואיפה', [ROWS('career_studies', 'הוספת מסלול', ['שם התואר או הקורס', 'איפה']), LINKS([['הישגים: ייעוץ לימודים', 'https://hesegim.org.il/haskala/']])]],
     ['👀 יום בחיי', [{ t: 'head', l: 'מי אני מכיר שאפשר להתנסות אצלו?' }, ROWS('career_days', 'הוספת התנסות', ['מקצוע', 'איפה ועם מי'])]],
@@ -654,7 +665,7 @@ function planFields(list, box, isAdmin, sums) {
     if (f.t === 'tasks') return box.append(taskList(f.k));
     var x = input(f.l, f.t === 'num' ? { type: 'number', inputmode: 'numeric' } : {}, f.t === 'long' ? 'textarea' : 'input');
     x.i.value = draft[f.k] || '';
-    if (f.ph) { x.i.placeholder = f.ph; if (f.t === 'long') x.i.rows = f.ph.split('\n').length + 1; }
+    if (f.ph) { x.box.firstChild.textContent += ' (' + f.ph + ')'; if (f.t === 'long') x.i.rows = 3; }
     x.i.addEventListener('input', function () { draft[f.k] = x.i.value; sums.forEach(function (s) { s(); }); });
     if (f.half) x.box.className = 'half';
     box.append(x.box);
@@ -757,7 +768,7 @@ function planScreen(u, isAdmin) {
   app.append(tabs([['all', 'חזון'], ['career', 'תעסוקתי'], ['money', 'כלכלי'], ['personal', 'אישי']], planTab, function (t) { planTab = t; render(); }));
   if (planTab === 'all') {
     var top = card(el('h2', { text: '🔭 החזון שלי ל-5 שנים' }));
-    planFields([L('all_vision', 'החזון שלי ל-5 שנים', '• אישי: מי אני רוצה להיות ואיך נראים החיים?\n• כלכלי: איך נראה חודש רגיל?\n• תעסוקתי: במה אני עובד ואיך נראה יום?')], top, isAdmin, sums);
+    planFields([L('all_vision', 'החזון שלי ל-5 שנים', 'אישי, כלכלי ותעסוקתי')], top, isAdmin, sums);
     var map = card(el('h2', { text: '🗺️ מפת דרכים' }));
     planFields(roadmap('all', '', '', '')[1], map, isAdmin, sums);
     var list = card(el('h2', { text: '✅ משימות' }));
@@ -875,8 +886,23 @@ function trackScreen(type) {
   app.append(c);
   if (match && pendingMeeting(match)) { var r = ratingCard(match); r.id = 'rating'; app.append(r); }
   else if (t.meet) app.append(card(el('p', { class: 'muted', text: '🔒 דירוג הפגישה נפתח רק אחרי שמסיימים ושולחים למייל' })));
+  app.append(calendarCard(type));
   app.append(feedbackBox(type));
   app.append(card(el('p', { text: 'מילאת ' + count(me.id, type) + ' פעמים' })));
+}
+
+/* קביעת הפעם הבאה ביומן גוגל: פעם אחת או קבוע. ברירת מחדל 20:00, אפשר לשנות ביומן */
+function calendarCard(type) {
+  var days = { weekly: 7, monthly: 30, quarterly: 91 }[type];
+  var rule = { weekly: 'FREQ=WEEKLY', monthly: 'FREQ=MONTHLY', quarterly: 'FREQ=MONTHLY;INTERVAL=3' }[type];
+  var date = day(-days).replace(/-/g, '');
+  var url = 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Asia/Jerusalem&dates=' + date + 'T200000/' + date + 'T203000'
+    + '&text=' + encodeURIComponent('מעקב ' + TYPES[type].tab + ' · ההזדמנות שלי')
+    + '&details=' + encodeURIComponent('ממלאים כאן: https://hahizdamnut-shelly.com/tracking.html');
+  function link(text, href, cls) { return el('a', { class: cls, href: href, target: '_blank', rel: 'noopener', style: 'text-decoration:none;display:block;text-align:center;margin-top:8px', text: text }); }
+  return card(el('h3', { text: '📅 עוד לא קבעת זמן למעקב ה' + TYPES[type].tab + '?' }),
+    link('לקבוע מעקב קבוע ביומן גוגל', url + '&recur=' + encodeURIComponent('RRULE:' + rule), 'btn full'),
+    link('לקבוע רק את הפעם הבאה', url, 'btn alt full'));
 }
 
 /* משוב על המעקבים עצמם: נפתח בחץ קטן */
@@ -1214,7 +1240,27 @@ function logout() {
   aiOpen = false; draft = null; draftFor = ''; adminPlan = ''; planTab = 'all'; areaTab = 'about'; token = ''; sessionStorage.removeItem('trk_token'); localStorage.removeItem('trk_token'); localStorage.removeItem('hz_member'); adminEditing = false; me = null; adminIn = false; view = 'login'; ticket = ''; role = ''; render();
 }
 function openAdmin() { if (token) logout(); view = 'admin'; render(); }
+/* מתוך מסך פנימי "חזרה" מחזירה למעקבים, גם בכפתור של הדפדפן והטלפון. רק מהמסך הראשי חוזרים לאתר */
+function inSub() {
+  if (!me || adminIn) return false;
+  if (adminEditing || aiOpen) return true;
+  if (view === 'intro') return !!me.q;
+  return !!tab && (tab !== (me.role === 'young' ? 'weekly' : 'area') || (tab === 'area' && areaTab !== 'about'));
+}
+function goMain() { aiOpen = false; adminEditing = false; view = 'home'; tab = ''; areaTab = 'about'; render(); window.scrollTo(0, 0); }
+window.addEventListener('popstate', function () { if (inSub()) goMain(); });
+document.getElementById('back').addEventListener('click', function (e) {
+  if (!inSub()) return;
+  e.preventDefault();
+  if (history.state && history.state.sub) history.back(); else goMain();
+});
+function backLink() {
+  var sub = inSub();
+  document.getElementById('back').textContent = sub ? '→ חזרה למעקבים שלי' : '→ חזרה לאתר';
+  if (sub && !(history.state && history.state.sub)) history.pushState({ sub: 1 }, '');
+}
 function render() {
+  setTimeout(backLink, 0);
   var bar = document.getElementById('bar'), inside = me || adminIn || adminEditing;
   bar.replaceChildren(inside ? btn('התנתקות', logout, '') : el('span', {}), adminIn ? btn('🔄 רענון', function () { act('state'); }, '') : me && !adminEditing && me.role === 'young' && me.premium && me.status === 'active' ? btn('🤖 יצירת מנטור AI', function () { aiOpen = true; render(); window.scrollTo(0, 0); }, '') : inside ? el('span', {}) : btn('🔑 כניסת מנהלים', openAdmin, ''));
   [].forEach.call(bar.querySelectorAll('button'), function (b) { b.removeAttribute('class'); });
