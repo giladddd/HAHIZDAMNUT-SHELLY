@@ -51,7 +51,7 @@ textarea{min-height:64px;resize:vertical}
 .tag.g{background:#DCFCE7;color:#166534}.tag.r{background:#FEE2E2;color:#991B1B}.tag.y{background:#FEF3C7;color:#92400E}
 .slide{margin-top:10px}.slide input[type=range]{width:100%;margin:4px 0;padding:0;accent-color:#1A56A0}.slide small{display:block}.two{display:flex;gap:10px}.two>div{flex:1;background:#f0f6ff;border-radius:12px;padding:10px;text-align:center}.two small,.two b{display:block}
 .lines{display:flex;flex-direction:column}.lines .extras{display:contents}.lines .extras>.btn{order:999}
-.money .amt{display:flex;gap:4px}.money .amt input{flex:1;min-width:0}.money .amt .mv{width:34px;flex:none;margin:0;padding:0;border:1px solid #b9cdea;border-radius:8px;background:#fff;color:#1A56A0;cursor:pointer}
+.insrow{margin-top:10px}.insrow input.title{width:100%;border:0;border-bottom:1px dashed #b9c8dd;border-radius:0;background:transparent;font-weight:700;padding:2px 0;margin-bottom:4px}.amt{display:flex;gap:4px}.amt input{flex:1;min-width:0}.amt .mv{width:34px;flex:none;margin:0;padding:0;border:1px solid #b9cdea;border-radius:8px;background:#fff;color:#1A56A0;cursor:pointer}
 .money{margin-top:10px}.money input{width:100%}.money input.title{border:0;border-bottom:1px dashed #b9c8dd;border-radius:0;background:transparent;font-weight:700;padding:2px 0;margin-bottom:4px}.money .linkb{margin:2px 0 0}
 .topics{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.topics button{width:auto;margin:0;padding:4px 12px;border:1px solid #b9cdea;border-radius:99px;background:#fff;color:#1A56A0;font:inherit;font-size:.8rem;cursor:pointer}.topics button[aria-pressed=true]{background:#1A56A0;border-color:#1A56A0;color:#fff}
 .mentorrow{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:22px 0 4px;font-size:.9rem;cursor:pointer}.mentorrow input{width:18px;height:18px;margin:0;flex:none}
@@ -64,7 +64,9 @@ details summary{cursor:pointer;font-weight:700}
 #msg{position:fixed;bottom:14px;right:14px;left:14px;max-width:480px;margin:0 auto;background:#0F172A;color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:700}
 .task{flex-wrap:wrap;display:flex;gap:6px;align-items:center;margin-top:6px}.task input:not([type=checkbox]){flex:1;min-width:0}.task .cal{order:9;width:100%;padding-inline-start:26px;white-space:nowrap;font-weight:700;font-size:.9rem}.task .linkb{margin:0}label.half{display:inline-block;width:48%;margin-inline-end:2%;vertical-align:top}.task.meal input[type=number]{width:64px;flex:none}
 details.sub{border:1px solid #dbe5f3;border-radius:12px;padding:8px 10px;margin-top:8px}
-.money{position:relative}.money .plus{position:absolute;top:0;left:0;width:auto;height:22px;margin:0;padding:0 8px;font-size:.75rem;border:1px solid #b9cdea;border-radius:99px;background:#fff;color:#1A56A0;font-weight:700;line-height:1;cursor:pointer}.money .plus.ok{background:#e6f7ea;border-color:#2e9e4f;color:#1c7a39}.tip .best{display:table;width:auto;margin:8px auto 0 0;padding:3px 10px;border:1px solid #2e9e4f;border-radius:99px;background:#e6f7ea;color:#1c7a39;font:inherit;font-size:.75rem;font-weight:700;cursor:pointer}.tip .best[aria-pressed=true]{background:#2e9e4f;color:#fff}.money .ins,.ins{margin:6px 0;border:1px dashed #b9cdea;border-radius:10px;padding:6px 10px}.ins summary{cursor:pointer;color:#1A56A0;font-weight:700;font-size:.85rem}.tip{margin:4px 0 10px}.tip p{margin:6px 0}.tip a{display:block;margin:2px 0;font-size:.85rem}
+.money{border:1.5px solid #d6e2f5;border-radius:14px;padding:10px 12px;background:#fff}.mhead{display:flex;align-items:center;gap:6px}.money .mhead input.title{flex:1;min-width:0;margin:0}.mhead .mv,.part .mv{width:32px;height:30px;flex:none;margin:0;padding:0;border:1px solid #b9cdea;border-radius:8px;background:#fff;color:#1A56A0;cursor:pointer}.money .amt{margin-top:6px}.part{display:flex;gap:6px;margin-top:6px}.part input{min-width:0}.part input:first-child{flex:2}.part input[type=number]{flex:1}
+.money .plus{display:table;width:auto;margin:6px 0 0;padding:4px 10px;font-size:.78rem;border:1px solid #b9cdea;border-radius:99px;background:#EAF1FD;color:#1A56A0;font-weight:700;cursor:pointer}
+.money .plus.ok{background:#e6f7ea;border-color:#2e9e4f;color:#1c7a39}
 .status{margin:0;padding:8px 12px;border-radius:10px;font-weight:700;text-align:center}.status.ok{background:#e6f7ea;color:#1c7a39}.status.wait{background:#fff6e0;color:#8a5a00}.status.late{background:#fdecec;color:#a12626}.sched{display:flex;gap:6px;align-items:center}.sched select,.sched input{flex:1;min-width:0;margin:0}.sched a{flex:0 0 auto;text-decoration:none;white-space:nowrap;margin:0;width:auto}.fixed{margin:8px 0 0;text-align:center}.fixed .linkb{display:inline;width:auto;margin:0}
 details.card summary{font-size:1rem;color:#1A56A0;font-weight:900}
 .hive{margin-top:8px}.hive>div{display:flex;justify-content:center;gap:4px;margin-top:-14px}.hive>div:first-child{margin-top:0}
@@ -579,14 +581,14 @@ function lineName(f) { return (isMoneyLine(f.k) && draft['p_nm_' + f.k.slice(2)]
 function orderKey(extraKey) { return 'p_order_' + extraKey.split('_')[1]; }
 function arrange(wrap) {
   var saved = String(draft[wrap.dataset.order] || '').split(',');
-  var rows = [].slice.call(wrap.querySelectorAll('.money'));
+  var rows = [].slice.call(wrap.querySelectorAll(wrap.dataset.row || '.money'));
   var rank = function (r, n) { var i = saved.indexOf(r.dataset.id); return i < 0 ? 1000 + n : i; };
   rows.map(function (r, n) { return [r, rank(r, n)]; }).sort(function (a, b) { return a[1] - b[1]; }).forEach(function (x, n) { x[0].style.order = n; });
 }
 function amountRow(row, amount) {
   function move(step) {
     var wrap = row.closest('.lines');
-    var rows = [].slice.call(wrap.querySelectorAll('.money')).sort(function (a, b) { return a.style.order - b.style.order; });
+    var rows = [].slice.call(wrap.querySelectorAll(wrap.dataset.row || '.money')).sort(function (a, b) { return a.style.order - b.style.order; });
     var i = rows.indexOf(row), j = i + step;
     if (j < 0 || j >= rows.length) return;
     rows.splice(i, 1); rows.splice(j, 0, row);
@@ -597,6 +599,54 @@ function amountRow(row, amount) {
   var up = el('button', { type: 'button', class: 'mv', text: '▲', 'aria-label': 'להזיז למעלה' }), down = el('button', { type: 'button', class: 'mv', text: '▼', 'aria-label': 'להזיז למטה' });
   up.addEventListener('click', function () { move(-1); }); down.addEventListener('click', function () { move(1); });
   return el('div', { class: 'amt' }, amount, up, down);
+}
+/* כל שורה: שם וחיצים, מתחת הטיפ של אותה שורה, ואז הסכום והפירוט */
+function lineCard(row, amount) {
+  var title = row.querySelector('input.title'), head = el('div', { class: 'mhead' }, title), wrap = amountRow(row, amount);
+  [].slice.call(wrap.querySelectorAll('.mv')).forEach(function (b) { head.append(b); });
+  var plus = el('button', { type: 'button', class: 'mv', text: '+', 'aria-label': 'להוסיף שורה מתחת', title: 'להוסיף שורה מתחת' });
+  plus.addEventListener('click', function () { row.closest('.lines').addAfter(row); });
+  head.append(plus);
+  row.prepend(head);
+  row.append(wrap);
+}
+/* פירוט לשורת הוצאה. הכל נשמר בשדה אחד: "מזהה|שם~סכום^שם~סכום" */
+function partsOf(id) {
+  var found = (draft.p_breakdown || []).filter(function (v) { return v.split('|')[0] === id; })[0];
+  return found ? found.slice(id.length + 1).split('^').map(function (p) { return p.split('~'); }) : [];
+}
+function breakdownBox(id, amount, apply) {
+  var parts = partsOf(id), head = el('summary', {}), list = el('div', {}), d = el('details', { class: 'ins' }, head, list);
+  function filled() { return parts.some(function (p) { return Number(p[1]); }); }
+  function state() { head.textContent = '📋 פירוט' + (parts.length ? ' (' + parts.length + ')' : ''); amount.readOnly = filled(); }
+  function save(changedAmount) {
+    var others = (draft.p_breakdown || []).filter(function (v) { return v.split('|')[0] !== id; });
+    if (parts.length) others.push(id + '|' + parts.map(function (p) { return p[0] + '~' + p[1]; }).join('^'));
+    draft.p_breakdown = others;
+    if (changedAmount) { var t = parts.reduce(function (sum, p) { return sum + (Number(p[1]) || 0); }, 0); amount.value = t ? String(t) : ''; apply(amount.value); }
+    state();
+  }
+  function paint() {
+    list.replaceChildren();
+    parts.forEach(function (p, i) {
+      var name = el('input', { maxlength: '40', placeholder: 'שם', 'aria-label': 'שם בפירוט' }), cost = el('input', { type: 'number', inputmode: 'numeric', placeholder: '₪', 'aria-label': 'סכום בפירוט' });
+      name.value = p[0] || ''; cost.value = p[1] || '';
+      name.addEventListener('input', function () { p[0] = name.value.replace(/[|~^]/g, ' '); save(false); });
+      cost.addEventListener('input', function () { p[1] = cost.value; save(true); });
+      var del = el('button', { type: 'button', class: 'mv', text: '✕', 'aria-label': 'הסרה מהפירוט' });
+      del.addEventListener('click', function () { var had = filled(); parts.splice(i, 1); save(had); paint(); });
+      list.append(el('div', { class: 'part' }, name, cost, del));
+    });
+    list.append(btn('+ הוספה לפירוט', function () {
+      if (parts.length >= 20 || (!parts.length && (draft.p_breakdown || []).length >= 40)) return say('אי אפשר להוסיף עוד פירוט');
+      // הסכום שכבר רשום בשורה הופך לפריט הראשון, כדי שלא ילך לאיבוד
+      if (!parts.length && amount.value) parts.push(['', amount.value]);
+      parts.push(['', '']); save(false); paint();
+    }, 'btn alt sm'));
+    state();
+  }
+  paint();
+  return d;
 }
 function extraBox(f, sums) {
   var box = el('div', { class: 'extras' });
@@ -614,13 +664,32 @@ function extraBox(f, sums) {
       name.addEventListener('input', save); amount.addEventListener('input', save);
       var line = el('div', { class: 'money' }, name);
       line.dataset.id = 'x' + id;
-      line.append(amountRow(line, amount), btn('✕ הסרה', function () { rows.splice(i, 1); paint(); changed(); }, 'linkb'));
+      lineCard(line, amount);
+      if (f.k === 'p_expense_more' || f.k === 'p_income_more') line.append(breakdownBox('x' + id, amount, save));
+      line.append(btn('✕ הסרה', function () { rows.splice(i, 1); draft.p_breakdown = (draft.p_breakdown || []).filter(function (v) { return v.split('|')[0] !== 'x' + id; }); paint(); changed(); }, 'linkb'));
       box.append(line);
     });
     box.append(btn('+ ' + f.add, function () { if (rows.length >= 40) return say('עד 40 שורות'); rows.push('|'); paint(); }, 'btn alt sm'));
     if (box.parentNode) arrange(box.parentNode);
   }
   paint();
+  // שורה חדשה בדיוק מתחת לשורה שלחצו בה על הפלוס
+  box.addAfter = function (after) {
+    var rows = draft[f.k] = draft[f.k] || [];
+    if (rows.length >= 40) return say('עד 40 שורות');
+    var wrap = box.parentNode, id = Math.random().toString(36).slice(2, 8);
+    var ids = [].slice.call(wrap.querySelectorAll('.money')).sort(function (a, b) { return a.style.order - b.style.order; }).map(function (r) { return r.dataset.id; });
+    ids.splice(ids.indexOf(after.dataset.id) + 1, 0, 'x' + id);
+    draft[wrap.dataset.order] = ids.join(',');
+    var base = after.querySelector('input.title').value.replace(/ \d+$/, '');
+    var taken = [].map.call(wrap.querySelectorAll('.money input.title'), function (t) { return t.value; }), n = 2;
+    while (taken.indexOf(base + ' ' + n) > -1) n++;
+    rows.push((base ? base.replace(/\|/g, ' ') + ' ' + n : '') + '||' + id);
+    paint();
+    var added = wrap.querySelector('.money[data-id="x' + id + '"]');
+    added.scrollIntoView({ block: 'nearest' });
+    added.querySelector('input.title').select();
+  };
   return box;
 }
 /* מד באחוזים: תווית, סליידר, ושורת הסבר שמתעדכנת */
@@ -902,11 +971,14 @@ function addTip(row, t, label, key) {
   var plus = el('button', { type: 'button', class: 'plus', 'aria-expanded': 'false', text: '' });
   function paint() {
     var on = has();
-    plus.textContent = on ? '✓ ' + goal : (body.hidden ? '+ ' : '− ') + label; plus.classList.toggle('ok', on);
+    var title = row.querySelector('input.title'), about = title ? title.value.replace(/\s*\(.*\)/, '') : '';
+    plus.textContent = on ? '✓ ' + goal : (body.hidden ? '💡 ' : '− ') + label + (about ? (label === 'איך לחסוך' ? ' ב' : ': ') + about : ''); plus.classList.toggle('ok', on);
     done.textContent = on ? '🏆 ' + goal : '✓ עברתי, ' + goal; done.setAttribute('aria-pressed', String(on));
   }
   done.addEventListener('click', function () { var on = has(); draft.p_best = (draft.p_best || []).filter(function (k) { return k !== key; }); if (!on && draft.p_best.length < 40) { draft.p_best.push(key); body.hidden = true; plus.setAttribute('aria-expanded', 'false'); } paint(); });
   paint();
+  var named = row.querySelector('input.title');
+  if (named) named.addEventListener('input', paint);
   plus.addEventListener('click', function () { body.hidden = !body.hidden; paint(); plus.setAttribute('aria-expanded', String(!body.hidden)); });
   row.append(plus, body);
 }
@@ -936,17 +1008,27 @@ function fundBox(list) {
 function insuranceBox(amount, sums) {
   var d = el('details', { class: 'ins' }, el('summary', { text: '📂 סוגי הביטוחים שלי' }));
   function lock() { amount.readOnly = INSURANCE.some(function (x) { return draft[x[0]]; }); }
+  var list = el('div', { class: 'lines' });
+  list.dataset.order = 'p_order_insurance';
+  list.dataset.row = '.insrow';
   INSURANCE.forEach(function (x) {
-    var f = input(x[1] + ' (₪ בחודש)', { type: 'number', inputmode: 'numeric' });
-    f.i.value = draft[x[0]] || '';
-    f.i.addEventListener('input', function () {
-      draft[x[0]] = f.i.value;
+    var nameKey = 'p_nm_' + x[0].slice(2), title = el('input', { class: 'title', maxlength: '60', 'aria-label': 'שם הביטוח, אפשר לשנות' });
+    var cost = el('input', { type: 'number', inputmode: 'numeric', placeholder: '₪ בחודש', 'aria-label': x[1] + ' בחודש' });
+    title.value = draft[nameKey] || x[1]; cost.value = draft[x[0]] || '';
+    title.addEventListener('input', function () { draft[nameKey] = title.value; });
+    cost.addEventListener('input', function () {
+      draft[x[0]] = cost.value;
       var t = INSURANCE.reduce(function (sum, y) { return sum + (Number(draft[y[0]]) || 0); }, 0);
       draft.p_f_insurance = amount.value = t ? String(t) : '';
       lock(); sums.forEach(function (s) { s(); });
     });
-    d.append(f.box);
+    var row = el('div', { class: 'insrow' }, title);
+    row.dataset.id = x[0];
+    row.append(amountRow(row, cost));
+    list.append(row);
   });
+  d.append(list);
+  arrange(list);
   lock();
   return d;
 }
@@ -1002,7 +1084,7 @@ function planFields(list, box, isAdmin, sums) {
     }
     if (f.t === 'site') return isAdmin ? undefined : box.append(siteBox(f));
     if (f.t === 'advisors') return isAdmin ? undefined : box.append(advisorsBox());
-    if (f.t === 'extra') { if (isAdmin) return; lines.append(extraBox(f, sums)); return arrange(lines); }
+    if (f.t === 'extra') { if (isAdmin) return; var extras = extraBox(f, sums); lines.append(extras); lines.addAfter = extras.addAfter; return arrange(lines); }
     if (f.when && draft.p_love_status !== f.when) return;
     if (f.iff && draft[f.iff] !== 'יש') return;
     if (f.t === 'love') return isAdmin ? undefined : box.append(loveOpps());
@@ -1052,9 +1134,11 @@ function planFields(list, box, isAdmin, sums) {
       amount.addEventListener('input', function () { draft[f.k] = amount.value; sums.forEach(function (s) { s(); }); });
       var row = el('div', { class: 'money' }, title);
       row.dataset.id = f.k;
-      row.append(lines ? amountRow(row, amount) : amount);
+      if (!lines) row.append(amount);
       if (TIPS[f.k]) addTip(row, TIPS[f.k], /^p_(i|s)_/.test(f.k) ? 'איך לשפר' : 'איך לחסוך', f.k);
+      if (lines) lineCard(row, amount);
       if (f.k === 'p_f_insurance') row.append(insuranceBox(amount, sums));
+      else if (INCOME.indexOf(f.k) > -1 || FIXED.indexOf(f.k) > -1 || VARIABLE.indexOf(f.k) > -1) row.append(breakdownBox(f.k, amount, function (v) { draft[f.k] = v; sums.forEach(function (s) { s(); }); }));
       return (lines || box).append(row);
     }
     var x = input(draft.p_love_status === 'בזוגיות' && f.couple ? f.couple : f.l, f.t === 'num' ? { type: 'number', inputmode: 'numeric' } : {}, f.t === 'long' ? 'textarea' : 'input');
@@ -1385,7 +1469,7 @@ function planText(u) {
         else if (f.t === 'bmi') line('BMI', bmi());
         else if (f.t === 'free') line(f.l, ((Number(draft.p_month_cost) || 0) * 300) || '');
         else if (f.t === 'leverage') { var lv = leverage(); if (lv.total) { lv.rows.forEach(function (x) { line('מינוף · ' + x.name, shekels(x.amount)); }); line('יכולת מינוף משוערת', shekels(lv.total)); } }
-        else if (f.k) { line(lineName(f), [].concat(draft[f.k] || []).join(', ')); (DETAILS[f.k] || []).forEach(function (x) { line('   ' + x[1], draft[x[0]]); }); }
+        else if (f.k) { line(lineName(f), [].concat(draft[f.k] || []).join(', ')); partsOf(f.k).forEach(function (p) { line('   ' + (p[0] || 'ללא שם'), p[1]); }); (DETAILS[f.k] || []).forEach(function (x) { line('   ' + (draft['p_nm_' + x[0].slice(2)] || x[1]), draft[x[0]]); }); }
       });
     });
   });
