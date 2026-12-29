@@ -50,9 +50,12 @@ textarea{min-height:64px;resize:vertical}
 .tag{display:inline-block;border-radius:20px;padding:1px 9px;font-size:.74rem;font-weight:700;margin:2px 0 2px 4px;background:#E2E8F0}
 .tag.g{background:#DCFCE7;color:#166534}.tag.r{background:#FEE2E2;color:#991B1B}.tag.y{background:#FEF3C7;color:#92400E}
 .slide{margin-top:10px}.slide input[type=range]{width:100%;margin:4px 0;padding:0;accent-color:#1A56A0}.slide small{display:block}.two{display:flex;gap:10px}.two>div{flex:1;background:#f0f6ff;border-radius:12px;padding:10px;text-align:center}.two small,.two b{display:block}
+.lines{display:flex;flex-direction:column}.lines .extras{display:contents}.lines .extras>.btn{order:999}
+.money .amt{display:flex;gap:4px}.money .amt input{flex:1;min-width:0}.money .amt .mv{width:34px;flex:none;margin:0;padding:0;border:1px solid #b9cdea;border-radius:8px;background:#fff;color:#1A56A0;cursor:pointer}
 .money{margin-top:10px}.money input{width:100%}.money input.title{border:0;border-bottom:1px dashed #b9c8dd;border-radius:0;background:transparent;font-weight:700;padding:2px 0;margin-bottom:4px}.money .linkb{margin:2px 0 0}
 .topics{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.topics button{width:auto;margin:0;padding:4px 12px;border:1px solid #b9cdea;border-radius:99px;background:#fff;color:#1A56A0;font:inherit;font-size:.8rem;cursor:pointer}.topics button[aria-pressed=true]{background:#1A56A0;border-color:#1A56A0;color:#fff}
 .mentorrow{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:22px 0 4px;font-size:.9rem;cursor:pointer}.mentorrow input{width:18px;height:18px;margin:0;flex:none}
+.jrow{display:flex;gap:6px;margin-top:10px}.fixed .btn{margin:0 8px}.jcell{flex:1;display:flex;flex-direction:column;align-items:center;padding:5px 2px;border:1.5px solid #d6e2f5;border-radius:10px;background:#fff;min-width:0}.jcell b{font-size:1.05rem;color:#b6c4dd;line-height:1.2}.jcell small{font-size:.72rem}.jcell em{font-style:normal;font-size:.62rem;color:#1A56A0}.jcell.done{background:#16A34A;border-color:#16A34A;color:#fff}.jcell.done b,.jcell.done em{color:#fff}.jcell.now{box-shadow:0 0 0 2px #1A56A0}.jcell.next{opacity:.5}
 .hstrip{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}.hstrip .opcard{flex:0 0 170px;scroll-snap-align:start}
 .hstrip .saved{flex:0 0 150px;scroll-snap-align:start;border:1px solid #dbe5f3;border-radius:14px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}.saved em{font-style:normal;font-size:.7rem;background:#e8f1fc;color:#1A56A0;border-radius:99px;padding:1px 8px}.saved b{font-size:.85rem}.saved>span{margin-top:auto;display:flex;flex-direction:column;gap:2px;font-size:.8rem}.saved .linkb{margin:0;width:auto}
 .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.opcard{border:1px solid #dbe5f3;border-radius:14px;background:#fff;padding:0 0 10px;overflow:hidden;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font:inherit;color:inherit;cursor:pointer}.opcard .pic{width:100%;height:96px;display:flex;align-items:center;justify-content:center;background:#f0f6ff;font-size:2rem}.opcard img{width:100%;height:96px;object-fit:contain;background:#fff}.opcard em{font-style:normal;font-size:.7rem;background:#e8f1fc;color:#1A56A0;border-radius:99px;padding:1px 8px}.opcard b{font-size:.9rem;padding:0 6px}.opcard .desc{font-size:.75rem;color:#5b6b80;padding:0 8px}.opcard small{margin-top:auto;color:#1A56A0;font-weight:700}
@@ -224,7 +227,10 @@ function period(type, d) {
   var month = t.getUTCFullYear() * 12 + t.getUTCMonth();
   return type === 'monthly' ? month : Math.floor(month / 3);
 }
-function didNow(id, type) { return db.entries.some(function (e) { return e.user === id && e.type === type && period(type, e.date) === period(type, day(0)); }); }
+// מעקב גדול מכסה גם את הקטנים: חודשי נחשב גם כשבועי, ורבעוני גם כחודשי
+var LEVEL = { weekly: 1, monthly: 2, quarterly: 3 };
+function doneIn(id, type, p) { return db.entries.some(function (e) { return e.user === id && LEVEL[e.type] >= LEVEL[type] && period(type, e.date) === p; }); }
+function didNow(id, type) { return doneIn(id, type, period(type, day(0))); }
 function count(id, type) { var s = {}; db.entries.forEach(function (e) { if (e.user === id && e.type === type) s[period(type, e.date)] = 1; }); return Object.keys(s).length; }
 
 /* ───── בניית מסך (textContent בלבד) ───── */
@@ -432,7 +438,7 @@ function opps(x, list) {
 var SAVINGS = ['p_s_bank', 'p_s_army', 'p_s_deposit', 'p_s_pension', 'p_s_study', 'p_s_study_self', 'p_s_gemel', 'p_s_child', 'p_s_portfolio', 'p_s_emergency'];
 var ASSETS = ['p_a_estate', 'p_a_land', 'p_a_car', 'p_a_gear', 'p_a_owed', 'p_a_other'];
 var INCOME = ['p_i_salary', 'p_i_scholar', 'p_i_benefits', 'p_i_business', 'p_i_dividends', 'p_i_other'];
-var FIXED = ['p_f_rent', 'p_f_mortgage', 'p_f_tax', 'p_f_bills', 'p_f_net', 'p_f_phone', 'p_f_insurance', 'p_f_subs', 'p_f_gym', 'p_f_car', 'p_f_study', 'p_f_loans'];
+var FIXED = ['p_f_rent', 'p_f_mortgage', 'p_f_tax', 'p_f_bills', 'p_f_water', 'p_f_gas', 'p_f_net', 'p_f_phone', 'p_f_insurance', 'p_f_subs', 'p_f_gym', 'p_f_car', 'p_f_study', 'p_f_loans'];
 var VARIABLE = ['p_v_super', 'p_v_eatout', 'p_v_coffee', 'p_v_fun', 'p_v_fuel', 'p_v_parking', 'p_v_transport', 'p_v_shopping', 'p_v_general', 'p_v_care', 'p_v_gifts', 'p_v_health', 'p_v_other'];
 var DEBTS = ['p_l_mortgage', 'p_l_loans', 'p_l_overdraft', 'p_l_card', 'p_l_family', 'p_debt'];
 function half(f) { f.half = true; return f; }
@@ -569,8 +575,31 @@ function extraSum(keys) {
 function total(keys) { return keys.reduce(function (t, k) { return t + num(k); }, extraSum(keys)); }
 function isMoneyLine(k) { return [].concat(INCOME, FIXED, VARIABLE, SAVINGS, ASSETS, DEBTS).indexOf(k) > -1; }
 function lineName(f) { return (isMoneyLine(f.k) && draft['p_nm_' + f.k.slice(2)]) || f.l; }
+/* סדר השורות בתעודת הזהות הכלכלית: נשמר כמחרוזת אחת של מזהים */
+function orderKey(extraKey) { return 'p_order_' + extraKey.split('_')[1]; }
+function arrange(wrap) {
+  var saved = String(draft[wrap.dataset.order] || '').split(',');
+  var rows = [].slice.call(wrap.querySelectorAll('.money'));
+  var rank = function (r, n) { var i = saved.indexOf(r.dataset.id); return i < 0 ? 1000 + n : i; };
+  rows.map(function (r, n) { return [r, rank(r, n)]; }).sort(function (a, b) { return a[1] - b[1]; }).forEach(function (x, n) { x[0].style.order = n; });
+}
+function amountRow(row, amount) {
+  function move(step) {
+    var wrap = row.closest('.lines');
+    var rows = [].slice.call(wrap.querySelectorAll('.money')).sort(function (a, b) { return a.style.order - b.style.order; });
+    var i = rows.indexOf(row), j = i + step;
+    if (j < 0 || j >= rows.length) return;
+    rows.splice(i, 1); rows.splice(j, 0, row);
+    draft[wrap.dataset.order] = rows.map(function (r) { return r.dataset.id; }).join(',');
+    arrange(wrap);
+    row.scrollIntoView({ block: 'nearest' });
+  }
+  var up = el('button', { type: 'button', class: 'mv', text: '▲', 'aria-label': 'להזיז למעלה' }), down = el('button', { type: 'button', class: 'mv', text: '▼', 'aria-label': 'להזיז למטה' });
+  up.addEventListener('click', function () { move(-1); }); down.addEventListener('click', function () { move(1); });
+  return el('div', { class: 'amt' }, amount, up, down);
+}
 function extraBox(f, sums) {
-  var box = el('div', {});
+  var box = el('div', { class: 'extras' });
   function changed() { sums.forEach(function (s) { s(); }); }
   function paint() {
     var rows = draft[f.k] = draft[f.k] || [];
@@ -578,11 +607,18 @@ function extraBox(f, sums) {
     rows.forEach(function (v, i) {
       var p = String(v).split('|'), name = el('input', { class: 'title', maxlength: '60', placeholder: f.ph, 'aria-label': f.ph }), amount = el('input', { type: 'number', inputmode: 'numeric', placeholder: 'סכום', 'aria-label': 'סכום' });
       name.value = p[0] || ''; amount.value = p[1] || '';
-      function save() { rows[i] = name.value.replace(/\|/g, ' ') + '|' + amount.value; changed(); }
+      // מזהה קבוע לכל שורה, כדי שהסדר יישמר גם אחרי הסרה
+      var id = p[2] || Math.random().toString(36).slice(2, 8);
+      if (!p[2]) rows[i] = (p[0] || '') + '|' + (p[1] || '') + '|' + id;
+      function save() { rows[i] = name.value.replace(/\|/g, ' ') + '|' + amount.value + '|' + id; changed(); }
       name.addEventListener('input', save); amount.addEventListener('input', save);
-      box.append(el('div', { class: 'money' }, name, amount, btn('✕ הסרה', function () { rows.splice(i, 1); paint(); changed(); }, 'linkb')));
+      var line = el('div', { class: 'money' }, name);
+      line.dataset.id = 'x' + id;
+      line.append(amountRow(line, amount), btn('✕ הסרה', function () { rows.splice(i, 1); paint(); changed(); }, 'linkb'));
+      box.append(line);
     });
     box.append(btn('+ ' + f.add, function () { if (rows.length >= 40) return say('עד 40 שורות'); rows.push('|'); paint(); }, 'btn alt sm'));
+    if (box.parentNode) arrange(box.parentNode);
   }
   paint();
   return box;
@@ -756,7 +792,7 @@ var PLAN = {
   money: ['כלכלי', [
     ['🔭 חוק ה-300', [N('p_month_cost', 'כמה תעלה ההוצאה החודשית בחיים שאני רוצה?'), { t: 'free', l: 'מספר החופש שלי (300 × הוצאה חודשית)' }]],
     ['💰 הכנסות (לחודש)', [N('p_gross', 'משכורת ברוטו')].concat(nums(INCOME, ['משכורת נטו', 'מלגות', 'קצבאות (ביטוח לאומי)', 'עסק או פרילנס', 'דיבידנדים', 'אחר'])).concat([{ t: 'extra', k: 'p_income_more', add: 'הוספת הכנסה', ph: 'שם ההכנסה' }, SUM('סה״כ הכנסות', INCOME)]), '', [], 'id'],
-    ['💸 הוצאות (לחודש)', [N('p_f_rent', 'שכירות'), N('p_f_mortgage', 'משכנתא'), N('p_f_tax', 'ארנונה'), N('p_f_bills', 'חשמל, מים וגז'), N('p_f_net', 'אינטרנט'), N('p_f_phone', 'טלפון'), N('p_f_insurance', 'ביטוחים (כולל בריאות)'), N('p_v_health', 'בריאות (תרופות וטיפולים)'), N('p_f_subs', 'מנויים ואפליקציות'), N('p_f_gym', 'חדר כושר'), N('p_f_car', 'רכב: ליסינג או הלוואה'), N('p_f_study', 'לימודים'), N('p_f_loans', 'החזרי הלוואות'), N('p_v_super', 'סופר ואוכל לבית'), N('p_v_eatout', 'אוכל בחוץ ומשלוחים'), N('p_v_coffee', 'קפה ונשנושים'), N('p_v_fun', 'בילויים'), N('p_v_fuel', 'דלק'), N('p_v_parking', 'חניה'), N('p_v_transport', 'תחבורה ומוניות'), N('p_v_shopping', 'ביגוד'), N('p_v_general', 'קניות כלליות'), N('p_v_other', 'שונות'), N('p_v_care', 'טיפוח'), N('p_v_gifts', 'מתנות'), SUM('סה״כ הוצאות', FIXED.concat(VARIABLE)), SUM('נשאר לי בחודש', INCOME, FIXED.concat(VARIABLE))].concat([{ t: 'extra', k: 'p_expense_more', add: 'הוספת הוצאה', ph: 'שם ההוצאה' }]), '', [], 'id'],
+    ['💸 הוצאות (לחודש)', [N('p_f_rent', 'שכירות'), N('p_f_mortgage', 'משכנתא'), N('p_f_tax', 'ארנונה'), N('p_f_bills', 'חשמל'), N('p_f_water', 'מים'), N('p_f_gas', 'גז'), N('p_f_net', 'אינטרנט'), N('p_f_phone', 'טלפון'), N('p_f_insurance', 'ביטוחים (כולל בריאות)'), N('p_v_health', 'בריאות (תרופות וטיפולים)'), N('p_f_subs', 'מנויים ואפליקציות'), N('p_f_gym', 'חדר כושר'), N('p_f_car', 'רכב: ליסינג או הלוואה'), N('p_f_study', 'לימודים'), N('p_f_loans', 'החזרי הלוואות'), N('p_v_super', 'סופר ואוכל לבית'), N('p_v_eatout', 'אוכל בחוץ ומשלוחים'), N('p_v_coffee', 'קפה ונשנושים'), N('p_v_fun', 'בילויים'), N('p_v_fuel', 'דלק'), N('p_v_parking', 'חניה'), N('p_v_transport', 'תחבורה ומוניות'), N('p_v_shopping', 'ביגוד'), N('p_v_general', 'קניות כלליות'), N('p_v_other', 'שונות'), N('p_v_care', 'טיפוח'), N('p_v_gifts', 'מתנות'), SUM('סה״כ הוצאות', FIXED.concat(VARIABLE)), SUM('נשאר לי בחודש', INCOME, FIXED.concat(VARIABLE))].concat([{ t: 'extra', k: 'p_expense_more', add: 'הוספת הוצאה', ph: 'שם ההוצאה' }]), '', [], 'id'],
     ['🏦 נכסים', nums(SAVINGS, ['עו״ש', 'פיקדון צבאי', 'פיקדונות בבנק', 'פנסיה', 'קרן השתלמות', 'קרן השתלמות עצמאית', 'קופת גמל להשקעה', 'חיסכון לכל ילד', 'תיק השקעות עצמאי', 'קרן חירום']).concat(nums(ASSETS, ['נדל״ן', 'קרקעות', 'רכב', 'ציוד ששווה כסף', 'כסף שחייבים לי', 'אחר']), [{ t: 'extra', k: 'p_asset_more', add: 'הוספת נכס', ph: 'שם הנכס' }, SUM('סה״כ נכסים', SAVINGS.concat(ASSETS))]), '', [], 'id'],
     ['📉 התחייבויות ויכולת מינוף', nums(DEBTS, ['משכנתא', 'הלוואות', 'מינוס בבנק', 'חוב בכרטיס אשראי', 'חוב למשפחה או חברים', 'חובות אחרים']).concat([{ t: 'extra', k: 'p_debt_more', add: 'הוספת התחייבות', ph: 'שם ההתחייבות' }, SUM('סה״כ התחייבויות', DEBTS), SUM('השווי שלי (נכסים פחות התחייבויות)', SAVINGS.concat(ASSETS), DEBTS), { t: 'leverage' }]), '', [], 'id'],
     ['💰 אסטרטגיית חיסכון', [{ t: 'saved' }, { t: 'split' }, H('🌟 הזדמנויות לחיסכון'), LINKS([['MyGemel: להשוות פנסיה, השתלמות וגמל', 'https://www.mygemel.net/'], ['פגישה עם יועץ פיננסי בחינם', 'https://wa.me/972523960215?text=' + encodeURIComponent('היי, אני מעוניין בייעוץ פיננסי')]])]],
@@ -829,7 +865,9 @@ var TIPS = {
   p_f_rent: ['לנהל משא ומתן לפני חידוש חוזה, לגור עם שותפים, או לגור ביישוב שמזכה בהטבת מס.', [['הטבת מס לתושבי יישובים (כל זכות)', 'https://www.kolzchut.org.il/he/' + encodeURIComponent('זיכוי_ממס_הכנסה_לתושבים_בפריפריה')]]],
   p_f_mortgage: ['לבדוק עם יועץ משכנתאות אם אפשר לשפר או למחזר את המשכנתא.', [['לדבר איתנו על יועץ משכנתאות', wa('היי, אני מעוניין בייעוץ משכנתאות')]]],
   p_f_tax: ['לבדוק אם מגיעה לך הנחה: חיילים משוחררים (לזמן מוגבל אחרי השחרור), מילואימניקים, סטודנטים ובעלי הכנסה נמוכה, לפי הרשות המקומית. מגישים בקשה בעירייה.', [['הנחה לחיילים ומשוחררים (כל זכות)', 'https://www.kolzchut.org.il/he/' + encodeURIComponent('פטור_מארנונה_לחיילים_בשירות_חובה_וחיילים_משוחררים')], ['הנחה למשרתי מילואים (כל זכות)', 'https://www.kolzchut.org.il/he/' + encodeURIComponent('הנחה_בארנונה_לחיילי_מילואים')]]],
-  p_f_bills: ['בחשמל אפשר לעבור לספק פרטי שנותן הנחה. כדאי להשוות לפי השעות שבהן אתם צורכים. במים ובגז: מקלחות קצרות, ולבדוק נזילות ומחיר הגז.', [['השוואת ספקי חשמל (אתר מסחרי)', 'https://www.supermarker.themarker.com/bills/electricity'], ['מדריך רשות החשמל למעבר ספק', 'https://www.gov.il/BlobFolder/generalpage/madrich_mahavr_mesapkim/he/Files_Tzarchanut_madrich_mahavar_mesapkim_09_2025.pdf']]],
+  p_f_water: ['מקלחות קצרות, חסכמים בברזים, ולבדוק שאין נזילות.', []],
+  p_f_gas: ['להשוות מחיר בין חברות הגז ולבקש הנחה. אפשר לעבור ספק.', []],
+  p_f_bills: ['בחשמל אפשר לעבור לספק פרטי שנותן הנחה. כדאי להשוות לפי השעות שבהן אתם צורכים.', [['השוואת ספקי חשמל (אתר מסחרי)', 'https://www.supermarker.themarker.com/bills/electricity'], ['מדריך רשות החשמל למעבר ספק', 'https://www.gov.il/BlobFolder/generalpage/madrich_mahavr_mesapkim/he/Files_Tzarchanut_madrich_mahavar_mesapkim_09_2025.pdf']]],
   p_f_net: ['להשוות מחיר כולל של תשתית וספק יחד, ולבדוק מתי נגמר המבצע.', [['השוואת מחירי תקשורת (אתר מסחרי)', 'https://kamaze.co.il/']]],
   p_f_phone: ['להשוות חבילות, ולבדוק את המחיר שאחרי תקופת המבצע.', [['השוואת חבילות סלולר (אתר מסחרי)', 'https://www.supermarker.themarker.com/bills/guides/how-to-choose-cellular-plan']]],
   p_f_insurance: ['לבדוק כפל ביטוחים בהר הביטוח (חינם), ולעבור על הכל עם סוכן ביטוח.', [['הר הביטוח', 'https://harb.cma.gov.il/'], ['פגישה עם סוכן הביטוח שלנו', wa('היי, אני מעוניין בפגישה עם סוכן ביטוח')]]],
@@ -939,6 +977,8 @@ function leverageBox(sums) {
   return d;
 }
 function planFields(list, box, isAdmin, sums) {
+  var extra = !isAdmin && list.filter(function (f) { return f.t === 'extra'; })[0], lines = null;
+  if (extra) { lines = el('div', { class: 'lines' }); lines.dataset.order = orderKey(extra.k); box.append(lines); }
   list.forEach(function (f) {
     if (f.k && isAdmin && f.k.indexOf('p_') === 0) return;
     if (f.t === 'head') return box.append(el('h3', { text: f.l }));
@@ -962,7 +1002,7 @@ function planFields(list, box, isAdmin, sums) {
     }
     if (f.t === 'site') return isAdmin ? undefined : box.append(siteBox(f));
     if (f.t === 'advisors') return isAdmin ? undefined : box.append(advisorsBox());
-    if (f.t === 'extra') return isAdmin ? undefined : box.append(extraBox(f, sums));
+    if (f.t === 'extra') { if (isAdmin) return; lines.append(extraBox(f, sums)); return arrange(lines); }
     if (f.when && draft.p_love_status !== f.when) return;
     if (f.iff && draft[f.iff] !== 'יש') return;
     if (f.t === 'love') return isAdmin ? undefined : box.append(loveOpps());
@@ -1010,10 +1050,12 @@ function planFields(list, box, isAdmin, sums) {
       title.value = draft[nameKey] || f.l; amount.value = draft[f.k] || '';
       title.addEventListener('input', function () { draft[nameKey] = title.value; });
       amount.addEventListener('input', function () { draft[f.k] = amount.value; sums.forEach(function (s) { s(); }); });
-      var row = el('div', { class: 'money' }, title, amount);
+      var row = el('div', { class: 'money' }, title);
+      row.dataset.id = f.k;
+      row.append(lines ? amountRow(row, amount) : amount);
       if (TIPS[f.k]) addTip(row, TIPS[f.k], /^p_(i|s)_/.test(f.k) ? 'איך לשפר' : 'איך לחסוך', f.k);
       if (f.k === 'p_f_insurance') row.append(insuranceBox(amount, sums));
-      return box.append(row);
+      return (lines || box).append(row);
     }
     var x = input(draft.p_love_status === 'בזוגיות' && f.couple ? f.couple : f.l, f.t === 'num' ? { type: 'number', inputmode: 'numeric' } : {}, f.t === 'long' ? 'textarea' : 'input');
     x.i.value = draft[f.k] || '';
@@ -1466,9 +1508,42 @@ function ratingCard(match) {
   }, 'btn full'));
 }
 
+function replacedBy(type, now) {
+  if (type === 'quarterly') return '';
+  var quarter = function (d) { return QMONTHS.indexOf(d.getMonth()) > -1; };
+  if (type === 'monthly') return quarter(now) ? 'quarterly' : '';
+  for (var i = 0; i < 7; i++) {
+    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + i);
+    if (d.getDate() === schedOf(quarter(d) ? 'quarterly' : 'monthly').day) return quarter(d) ? 'quarterly' : 'monthly';
+  }
+  return '';
+}
+
+var MONTH_NAMES = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+/* פס קטן עם וי: בשבועי שבועיים אחורה וקדימה, בחודשי ורבעוני שלוש התקופות האחרונות */
+function recentStrip(type) {
+  var today = new Date(), y = today.getFullYear(), m = today.getMonth(), now = period(type, day(0)), row = el('div', { class: 'jrow' });
+  function iso(d) { var p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+  (type === 'weekly' ? [-2, -1, 0, 1, 2] : [-2, -1, 0]).forEach(function (step) {
+    var d, label;
+    if (type === 'weekly') { d = new Date(y, m, today.getDate() + 6 - today.getDay() + 7 * step); label = d.getDate() + '/' + (d.getMonth() + 1); }
+    else if (type === 'monthly') { d = new Date(y, m + step, 1); label = MONTH_NAMES[d.getMonth()]; }
+    else { d = new Date(y, Math.floor(m / 3) * 3 + 2 + 3 * step, 1); label = MONTH_NAMES[d.getMonth()]; }
+    var p = period(type, iso(d)), done = doneIn(me.id, type, p);
+    row.append(el('span', { class: 'jcell' + (done ? ' done' : '') + (p === now ? ' now' : '') + (p > now ? ' next' : '') },
+      el('b', { text: done ? '✓' : '·' }), el('small', { text: label })));
+  });
+  return row;
+}
+
 function trackScreen(type) {
+  var up = replacedBy(type, new Date()), own = type;
+  app.append(scheduleCard(own));
+  if (up) {
+    app.append(card(el('p', { class: 'note', text: '🔁 ' + (own === 'weekly' ? 'השבוע' : 'החודש') + ' המעקב ה' + TYPES[up].tab + ' מחליף את ה' + TYPES[own].tab + '. ממלאים פעם אחת, והוי נרשם בשניהם.' })));
+    type = up;
+  }
   var t = TYPES[type];
-  app.append(scheduleCard(type));
   var c = card(el('h2', { text: 'מעקב ' + t.tab }), el('p', { class: 'muted', text: t.tip }));
   c.append(el('p', { class: 'note', text: '🔒 מה שאתה כותב נשלח אליך למייל ולא נשמר במערכת. במסך הצוות רואים רק שמילאת. עותק של המייל עשוי להישמר בתיבת השליחה של ההזדמנות שלי.' }));
   var withName = t.meet === 'buddy' ? 'חבר המחויבות' : 'המנטור';
@@ -1509,14 +1584,13 @@ function trackScreen(type) {
   if (match && pendingMeeting(match)) { var r = ratingCard(match); r.id = 'rating'; app.append(r); }
   else if (t.meet) app.append(card(el('p', { class: 'muted', text: '🔒 דירוג הפגישה נפתח רק אחרי שמסיימים ושולחים למייל' })));
   app.append(feedbackBox(type));
-  app.append(card(el('p', { text: 'מילאת ' + count(me.id, type) + ' פעמים' })));
 }
 
 /* סטטוס המעקב ומועד קבוע. המועד נשמר במכשיר הזה */
 var WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 function schedKey(type) { return 'trk_sched_' + me.id + '_' + type; }
-/* ברירת מחדל עד שמשנים: שבת, או 28 בחודש, בעשר. ברבעון: ינואר, אפריל, אוגוסט ודצמבר */
-var QMONTHS = [0, 3, 7, 11];
+/* ברירת מחדל עד שמשנים: שבת, או 28 בחודש, בעשר. ברבעון: מרץ, יוני, ספטמבר ודצמבר */
+var QMONTHS = [2, 5, 8, 11];
 function schedOf(type) {
   try { var saved = JSON.parse(localStorage.getItem(schedKey(type))); if (saved && saved.time) return saved; } catch (e) { }
   return { day: type === 'weekly' ? 6 : 28, time: '10:00' };
@@ -1539,7 +1613,7 @@ function nextDate(type, s) {
 function calendarUrl(type, s) {
   function stamp(d) { var p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + 'T' + p(d.getHours()) + p(d.getMinutes()) + '00'; }
   var from = nextDate(type, s), to = new Date(from.getTime() + 30 * 60000);
-  var rule = { weekly: 'FREQ=WEEKLY', monthly: 'FREQ=MONTHLY', quarterly: 'FREQ=YEARLY;BYMONTH=1,4,8,12;BYMONTHDAY=' + s.day }[type];
+  var rule = { weekly: 'FREQ=WEEKLY', monthly: 'FREQ=MONTHLY', quarterly: 'FREQ=YEARLY;BYMONTH=3,6,9,12;BYMONTHDAY=' + s.day }[type];
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Asia/Jerusalem&dates=' + stamp(from) + '/' + stamp(to)
     + '&text=' + encodeURIComponent('מעקב ' + TYPES[type].tab + ' · ההזדמנות שלי')
     + '&details=' + encodeURIComponent('ממלאים כאן: https://hahizdamnut-shelly.com/tracking.html')
@@ -1551,9 +1625,10 @@ function scheduleCard(type) {
   function paint() {
     var s = schedOf(type), done = didNow(me.id, type), late = !done && schedPassed(type, s, new Date()), period = TYPES[type].period;
     var status = el('p', { class: 'status ' + (done ? 'ok' : late ? 'late' : 'wait'), text: done ? '✓ מילאת את המעקב ה' + name + ' ' + period : late ? '⚠️ עבר המועד, ועוד לא מילאת ' + period : '⏳ המעקב ה' + name + ' מחכה למילוי' });
-    var when = type === 'weekly' ? 'יום ' + WEEKDAYS[s.day] : s.day + (type === 'monthly' ? ' בכל חודש' : ' בינואר, אפריל, אוגוסט ודצמבר');
+    var when = type === 'weekly' ? 'יום ' + WEEKDAYS[s.day] : s.day + (type === 'monthly' ? ' בכל חודש' : ' במרץ, יוני, ספטמבר ודצמבר');
     var go = el('a', { class: 'btn sm', target: '_blank', rel: 'noopener', text: '📅 קביעה ביומן גוגל', href: calendarUrl(type, s) });
     var line = el('p', { class: 'fixed' }, el('span', { text: 'קבוע: ' + when + ' בשעה ' + s.time + ' ' }), btn(editing ? 'סגירה' : 'שינוי', function () { editing = !editing; paint(); }, 'linkb'));
+    line.append(go);
     box.replaceChildren(status, line);
     if (editing) {
       var pick = el('select', { 'aria-label': type === 'weekly' ? 'יום בשבוע' : 'יום בחודש' });
@@ -1566,13 +1641,13 @@ function scheduleCard(type) {
         var v = { day: Number(pick.value), time: time.value || '10:00' };
         localStorage.setItem(schedKey(type), JSON.stringify(v));
         go.href = calendarUrl(type, v);
-        line.firstChild.textContent = 'קבוע: ' + (type === 'weekly' ? 'יום ' + WEEKDAYS[v.day] : v.day + (type === 'monthly' ? ' בכל חודש' : ' בינואר, אפריל, אוגוסט ודצמבר')) + ' בשעה ' + v.time + ' ';
+        line.firstChild.textContent = 'קבוע: ' + (type === 'weekly' ? 'יום ' + WEEKDAYS[v.day] : v.day + (type === 'monthly' ? ' בכל חודש' : ' במרץ, יוני, ספטמבר ודצמבר')) + ' בשעה ' + v.time + ' ';
         saved.textContent = '✓ נשמר אוטומטית';
       };
       pick.addEventListener('change', keep); time.addEventListener('change', keep); time.addEventListener('input', keep);
       box.append(el('div', { class: 'sched' }, pick, time), saved);
     }
-    box.append(el('p', { class: 'fixed' }, go));
+    box.append(recentStrip(type));
   }
   paint();
   return wrap;
