@@ -73,6 +73,10 @@ textarea{min-height:64px;resize:vertical}
 .channel[hidden]{display:none}
 .channel [hidden]{display:none}
 .dep{margin:8px 0}.dep b{display:block;font-size:.9rem;color:#1a56a8}.dep input{width:100%}
+.totask{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:.78rem;color:#1a56a8;cursor:pointer;white-space:nowrap}.totask[hidden]{display:none}
+.pointrow{display:flex;align-items:flex-start;gap:6px}.pointrow label{flex:1}
+.task{flex-wrap:wrap}
+.linkrow{display:flex;align-items:center;justify-content:space-between;gap:8px}.cardwrap{flex:0 0 170px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;align-items:center}.cardwrap .opcard{flex:1;width:100%}
 .hstrip{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}.hstrip .opcard{flex:0 0 170px;scroll-snap-align:start}
 .hstrip .saved{flex:0 0 150px;scroll-snap-align:start;border:1px solid #dbe5f3;border-radius:14px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}.saved em{font-style:normal;font-size:.7rem;background:#e8f1fc;color:#1A56A0;border-radius:99px;padding:1px 8px}.saved b{font-size:.85rem}.saved>span{margin-top:auto;display:flex;flex-direction:column;gap:2px;font-size:.8rem}.saved .linkb{margin:0;width:auto}
 .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.opcard{border:1px solid #dbe5f3;border-radius:14px;background:#fff;padding:0 0 10px;overflow:hidden;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font:inherit;color:inherit;cursor:pointer}.opcard .pic{width:100%;height:96px;display:flex;align-items:center;justify-content:center;background:#f0f6ff;font-size:2rem}.opcard img{width:100%;height:96px;object-fit:contain;background:#fff}.opcard em{font-style:normal;font-size:.7rem;background:#e8f1fc;color:#1A56A0;border-radius:99px;padding:1px 8px}.opcard b{font-size:.9rem;padding:0 6px}.opcard .desc{font-size:.75rem;color:#5b6b80;padding:0 8px}.opcard small{margin-top:auto;color:#1A56A0;font-weight:700}
@@ -1122,7 +1126,8 @@ function allocBox(sums) {
   var channel = function (key, title, needLabel, need) {
     var have = el('p', { class: 'nowlabel' }), needOut = el('p', { class: 'need' });
     var order = el('div', {}), hk = 'p_money_hk_' + key;
-    function drawOrder() { order.replaceChildren(el('small', { class: 'muted', text: 'יש הוראת קבע?' }), toggleChips([['כן', 'כן'], ['לא', 'לא']], [draft[hk]], function (v) { draft[hk] = v; drawOrder(); })); }
+    var task = taskButton(function () { return 'לפתוח הוראת קבע ל' + title + (deposit(key) ? ', ' + shekels(deposit(key)) + ' בחודש' : ''); });
+    function drawOrder() { task.hidden = draft[hk] === 'כן'; order.replaceChildren(el('small', { class: 'muted', text: 'יש הוראת קבע?' }), toggleChips([['כן', 'כן'], ['לא', 'לא']], [draft[hk]], function (v) { draft[hk] = v; drawOrder(); }), task); }
     drawOrder();
     var upd = function () {
       var from = HOLDINGS[key] || (key === 'portfolio' ? ['p_s_portfolio'] : null), v = need ? need() : null;
@@ -1288,19 +1293,19 @@ var PLAN = {
   ]],
   career: ['תעסוקתי', [
     ['🔍 להכיר את עצמי – מבחן האיקיגאי', [L('career_love', 'מה אני אוהב לעשות?', 'מה הייתי עושה גם בחינם'), L('career_good', 'במה אני טוב?', 'החוזקות שלי, ומה אחרים אומרים'), L('career_need', 'מה העולם צריך, ואיזו בעיה בא לי לפתור?'), L('career_paid', 'על מה ישלמו לי?', 'תחום וציפיות שכר')]],
-    ['🧭 הכוונה וייעוץ תעסוקתי', [H('1. שאלונים'), LINKS([['שאלון נטיות תעסוקתיות', 'https://logipass.net/assessment'], ['שאלון הולנד (60 שאלות, אתר מסחרי חינמי)', 'https://jobcannon.io/he/tests/holland-code-test'], ['O*NET: תחומי עניין ומקצועות (באנגלית)', 'https://onetcenter.org/IP.html'], ['16 Personalities', 'https://www.16personalities.com'], ['VIA: חוזקות אופי', 'https://www.viacharacter.org']]), L('career_quiz_learned', 'מה למדתי מהשאלונים?'), H('2. הכוונה אישית בחינם לתעסוקה'), LINKS([['ידיד נפש: מרכז להכוונה תעסוקתית', 'https://taasuka.org/workers-info/employment-programs/']])]],
-    ['⚖️ השוואת כיוונים: שוק ושכר', [T('career_dir_one', 'כיוון ראשון'), T('career_dir_two', 'כיוון שני'), T('career_dir_three', 'כיוון שלישי'), { t: 'head', l: 'השוואה לשכירים' }, LINKS([['MyRole: מקצועות ושכר', 'https://myrole.co.il/'], ['עבודאטה: ביקוש ושכר לפי מקצוע', 'https://avodata.labor.gov.il']]), { t: 'head', l: 'השוואה לעצמאים' }, LINKS([['BizData: מספרים לפני שפותחים עסק', 'https://bizdata.org.il/']])]],
-    ['📇 אנשי קשר ויום בחיי', [{ t: 'head', l: 'מהמאגר של הקהילה, לפי נושאים' }, { t: 'advisors' }, { t: 'head', l: 'אנשי קשר שלי' }, ROWS('p_contacts', 'הוספת איש קשר', ['שם', 'באיזה תחום']), { t: 'head', l: '👀 יום בחיי: אצל מי אפשר להתנסות?' }, { t: 'note', l: 'אפשר להציע את זה לאנשי הקשר שלמעלה, למכרים מהמשפחה והחברים, או דרך פרונט לייף.' }, LINKS([['יום בחיי: פרונט לייף', 'https://www.frontlife.org.il/adayinthelife']]), ROWS('career_days', 'הוספת התנסות', ['מקצוע', 'איפה ועם מי'])]],
+    ['🧭 הכוונה וייעוץ תעסוקתי', [H('1. שאלונים'), LINKS([['שאלון נטיות תעסוקתיות', 'https://logipass.net/assessment', 'למלא שאלון נטיות תעסוקתיות'], ['שאלון הולנד (60 שאלות, אתר מסחרי חינמי)', 'https://jobcannon.io/he/tests/holland-code-test', 'למלא שאלון הולנד'], ['O*NET: תחומי עניין ומקצועות (באנגלית)', 'https://onetcenter.org/IP.html', 'למלא שאלון O*NET'], ['16 Personalities', 'https://www.16personalities.com', 'למלא שאלון 16 Personalities'], ['VIA: חוזקות אופי', 'https://www.viacharacter.org', 'למלא שאלון חוזקות VIA']]), L('career_quiz_learned', 'מה למדתי מהשאלונים?'), H('2. הכוונה אישית בחינם לתעסוקה'), LINKS([['ידיד נפש: מרכז להכוונה תעסוקתית', 'https://taasuka.org/workers-info/employment-programs/', 'לקבוע הכוונה תעסוקתית בידיד נפש']])]],
+    ['⚖️ השוואת כיוונים: שוק ושכר', [T('career_dir_one', 'כיוון ראשון'), T('career_dir_two', 'כיוון שני'), T('career_dir_three', 'כיוון שלישי'), { t: 'head', l: 'השוואה לשכירים' }, LINKS([['MyRole: מקצועות ושכר', 'https://myrole.co.il/', 'להשוות מקצועות ושכר ב-MyRole'], ['עבודאטה: ביקוש ושכר לפי מקצוע', 'https://avodata.labor.gov.il', 'לבדוק ביקוש ושכר בעבודאטה']]), { t: 'head', l: 'השוואה לעצמאים' }, LINKS([['BizData: מספרים לפני שפותחים עסק', 'https://bizdata.org.il/', 'לבדוק מספרים לעסק ב-BizData']])]],
+    ['📇 אנשי קשר ויום בחיי', [{ t: 'head', l: 'מהמאגר של הקהילה, לפי נושאים' }, { t: 'advisors' }, { t: 'head', l: 'אנשי קשר שלי' }, ROWS('p_contacts', 'הוספת איש קשר', ['שם', 'באיזה תחום']), { t: 'head', l: '👀 יום בחיי: אצל מי אפשר להתנסות?' }, { t: 'note', l: 'אפשר להציע את זה לאנשי הקשר שלמעלה, למכרים מהמשפחה והחברים, או דרך פרונט לייף.' }, LINKS([['יום בחיי: פרונט לייף', 'https://www.frontlife.org.il/adayinthelife', 'לקבוע יום בחיי דרך פרונט לייף']]), ROWS('career_days', 'הוספת התנסות', ['מקצוע', 'איפה ועם מי'])]],
     ['🎓 לימודים: מה ללמוד ואיפה', [T('career_bagrut', 'ממוצע הבגרות שלי'), T('career_psycho', 'ציון הפסיכומטרי שלי'),
       H('מסלולים אופציונליים ללימודים'), ROWS('career_studies', 'הוספת מסלול', ['שם התואר או הקורס', 'איפה'], 1),
-      { t: 'head', l: 'מחשבון קבלה' }, LINKS([['חישוב קבלה לתארים: לפי ממוצע בגרות ופסיכומטרי', 'https://www.study.co.il/P39734/4']]),
-      { t: 'head', l: 'הכנה לפסיכומטרי (המלצות)' }, LINKS([['של המדינה: קורס מקוון בקמפוס IL (מסלול בסיס חינם)', 'https://www.gov.il/he/service/psychometric-online-learning'], ['פרטי: קידום', 'https://kidum.com/']]),
-      { t: 'head', l: 'ליווי ללימודים' }, LINKS([['הישגים: ייעוץ לימודים', 'https://hesegim.org.il/haskala/'], ['מרכזי צעירים: ייעוץ והכוון דרך האגף והקרן', 'https://www.hachvana.mod.gov.il/ConsultationAndDirection/Consultation/Pages/default.aspx']])]],
+      { t: 'head', l: 'מחשבון קבלה' }, LINKS([['חישוב קבלה לתארים: לפי ממוצע בגרות ופסיכומטרי', 'https://www.study.co.il/P39734/4', 'לבדוק במחשבון קבלה']]),
+      { t: 'head', l: 'הכנה לפסיכומטרי (המלצות)' }, LINKS([['של המדינה: קורס מקוון בקמפוס IL (מסלול בסיס חינם)', 'https://www.gov.il/he/service/psychometric-online-learning', 'להירשם להכנה לפסיכומטרי בקמפוס IL'], ['פרטי: קידום', 'https://kidum.com/', 'לבדוק הכנה לפסיכומטרי בקידום']]),
+      { t: 'head', l: 'ליווי ללימודים' }, LINKS([['הישגים: ייעוץ לימודים', 'https://hesegim.org.il/haskala/', 'להירשם לליווי ללימודים בהישגים'], ['מרכזי צעירים: ייעוץ והכוון דרך האגף והקרן', 'https://www.hachvana.mod.gov.il/ConsultationAndDirection/Consultation/Pages/default.aspx', 'לקבוע ייעוץ לימודים במרכז צעירים']])]],
     ['📄 חיפוש עבודה', [{ t: 'head', l: '1. קורות חיים' }, { t: 'cv' }, T('career_cv_link', 'קישור לקורות החיים שלי'),
       { t: 'head', l: '2. תיק עבודות ולינקדאין' }, T('career_portfolio', 'קישור לתיק העבודות שלי'), T('career_linkedin', 'קישור לפרופיל הלינקדאין שלי'),
-      { t: 'head', l: '3. ראיון עבודה' }, LINKS([['קורס חינם: הכנה לראיון עבודה (קמפוס IL)', 'https://campus.gov.il/course/taasuka-gov-career-interviewpreparedness101-he/']]), C('career_practiced', 'אחרי שתרגלת', ['תרגלתי ראיון']),
+      { t: 'head', l: '3. ראיון עבודה' }, LINKS([['קורס חינם: הכנה לראיון עבודה (קמפוס IL)', 'https://campus.gov.il/course/taasuka-gov-career-interviewpreparedness101-he/', 'לעשות קורס הכנה לראיון עבודה']]), C('career_practiced', 'אחרי שתרגלת', ['תרגלתי ראיון']),
       { t: 'head', l: '4. מקומות שאני מעריך ובא לי לעבוד בהם' }, { t: 'rows', k: 'career_wanted', add: 'הוספת מקום', cols: ['שם מקום העבודה'], min: 3 },
-      { t: 'head', l: '5. דרושים והזדמנויות עבודה' }, LINKS([['דרושים: סוכן AI למציאת משרה', 'https://www.drushim.co.il/onboarding/']]), Object.assign(SITE('employment.html', ['job-search'], 'career_jobs', 'career_picked', true), { chips: true })]],
+      { t: 'head', l: '5. דרושים והזדמנויות עבודה' }, LINKS([['דרושים: סוכן AI למציאת משרה', 'https://www.drushim.co.il/onboarding/', 'לחפש עבודה בדרושים'], ['חיפוש עבודה באתר שלנו', 'employment.html', 'לחפש עבודה באתר']]), Object.assign(SITE('employment.html', ['job-search'], 'career_jobs', 'career_picked', true), { chips: true })]],
     tasksPart('career'),
   ]]
 };
@@ -1391,7 +1396,7 @@ function addTip(row, t, label, key) {
       if (box.checked) list.push(id + i);
       draft.p_tips_done = list.join(',');
     });
-    body.append(el('label', { class: 'point' }, box, el('span', { text: (i + 1) + '. ' + point })));
+    body.append(el('div', { class: 'pointrow' }, el('label', { class: 'point' }, box, el('span', { text: (i + 1) + '. ' + point })), taskButton(function () { return point; })));
     return box;
   });
   t[1].forEach(function (l) { body.append(el('a', { href: l[1], target: '_blank', rel: 'noopener', text: l[0] + ' ↗' })); });
@@ -1524,7 +1529,10 @@ function planFields(list, box, isAdmin, sums) {
     if (f.t === 'checklist') return box.append(checklistBox(f));
     if (f.t === 'pick') return box.append(pickBox(f));
     if (f.t === 'rows') return box.append(rowsBox(f));
-    if (f.t === 'links') return f.list.forEach(function (l) { box.append(el('p', {}, el('a', { href: l[1], target: '_blank', rel: 'noopener', text: '🔗 ' + l[0] }))); });
+    if (f.t === 'links') return f.list.forEach(function (l) {
+      var key = (list.filter(function (x) { return x.t === 'tasks'; })[0] || {}).k || planTab + '_tasks';
+      box.append(el('p', { class: 'linkrow' }, el('a', { href: l[1], target: '_blank', rel: 'noopener', text: '🔗 ' + l[0] }), isAdmin ? null : taskButton(function () { return l[2] || l[0]; }, key)));
+    });
     if (f.t === 'split') return isAdmin ? undefined : box.append(splitBox(sums));
     if (f.t === 'saved') {
       if (isAdmin) return;
@@ -1694,7 +1702,7 @@ function youthStrip(f) {
   }
   loadSite(f.page).then(function (cats) {
     cats.filter(function (c) { return f.ids.indexOf(c.id) > -1; }).forEach(function (c) {
-      c.items.forEach(function (x) { var card = oppCard(x, f.picked || pickedKey(f.key)); card.dataset.cat = x.badge; strip.append(card); });
+      c.items.forEach(function (x) { var card = el('div', { class: 'cardwrap' }, oppCard(x, f.picked || pickedKey(f.key)), taskButton(function () { return x.t; }, /_tasks$/.test(f.key) ? f.key : planTab + '_tasks')); card.dataset.cat = x.badge; strip.append(card); });
     });
     if (f.chips) topics();
   });
@@ -1784,6 +1792,27 @@ function advisorsBox() {
   });
   return box;
 }
+/* משימה בלחיצה אחת: נכנסת לרשימת התחום, ומשם ל״המשימות שלי״ */
+function taskCalUrl(text) { return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(text || 'משימה'); }
+function hasTask(key, text) { return (draft[key] || []).some(function (r) { return r.text === text; }); }
+function addTask(key, text) {
+  var rows = draft[key] = draft[key] || [];
+  if (hasTask(key, text)) return true;
+  var empty = rows.filter(function (r) { return !r.text; })[0];
+  if (empty) empty.text = text;
+  else if (rows.length >= 30) { say('עד 30 משימות ברשימה. מחק משימות ישנות'); return false; }
+  else rows.push({ text: text, date: '', done: false });
+  if (taskBoxes[key]) taskBoxes[key].paint();
+  return true;
+}
+function taskButton(text, key) {
+  key = key || 'money_tasks';
+  var b = el('button', { type: 'button', class: 'totask' });
+  var paint = function () { b.textContent = hasTask(key, text()) ? '✓ במשימות' : '➕ למשימות'; };
+  b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (addTask(key, text())) paint(); });
+  paint(); b.paint = paint;
+  return b;
+}
 function taskList(key, noAdd, addText) {
   var box = el('div', {}), rows = draft[key] = draft[key] || [];
   if (!noAdd && !rows.length) rows.push({ text: '', date: '', done: false });
@@ -1793,8 +1822,7 @@ function taskList(key, noAdd, addText) {
       var done = el('input', { type: 'checkbox', 'aria-label': 'בוצע' }), what = el('input', { placeholder: 'משימה', 'aria-label': 'משימה' });
       done.checked = !!r.done; what.value = r.text || '';
       var cal = el('a', { class: 'cal', target: '_blank', rel: 'noopener', text: '📅 הוספה ליומן גוגל' });
-      function link() { cal.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(what.value.trim() || 'משימה'); }
-      link();
+      function link() { cal.href = taskCalUrl(what.value.trim()); }
       done.addEventListener('change', function () { r.done = done.checked; });
       what.addEventListener('input', function () { r.text = what.value; link(); });
       var line = el('div', { class: 'task' }, done, what, cal, btn('✕', function () { rows.splice(i, 1); paint(); }, 'linkb'));
@@ -1921,7 +1949,7 @@ function planScreen(u, isAdmin) {
   var sums = [];
   function save() { autoSave(true); }
   app.append(isAdmin ? card(el('p', { class: 'note', text: 'תוכנית של ' + u.name + '. המספרים הכלכליים ו"מי אני" לא מוצגים לצוות.' })) : lockNote('הפרטים האישיים והכלכליים לא מוצגים לצוות', 'התוכנית נשמרת במערכת. הצוות רואה את החזון, מפת הדרכים, כל המשימות (גם אלה שבתוך החלקים האישיים), ההזדמנויות, גלגל החיים והחלק התעסוקתי (בלי אנשי הקשר). המספרים הכלכליים, "מי אני" והפרטים האישיים (בריאות, משפחה, חברים) לא מוצגים לצוות.'));
-  app.append(tabs([['all', 'חזון'], ['personal', 'אישי'], ['money', 'כלכלי'], ['career', 'תעסוקתי']], planTab, function (t) { planTab = t; render(); }));
+  app.append(tabs([['all', 'חזון + דשבורד'], ['personal', 'אישי'], ['money', 'כלכלי'], ['career', 'תעסוקתי']], planTab, function (t) { planTab = t; render(); }));
   if (planTab === 'all') {
     var top = card(el('h2', { text: '🔭 החזון שלי ל-5 שנים' }));
     planFields([L('all_vision', 'החזון שלי ל-5 שנים', 'בדגש אישי, כלכלי ותעסוקתי')], top, isAdmin, sums);
