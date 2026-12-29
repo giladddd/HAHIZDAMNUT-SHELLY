@@ -137,12 +137,21 @@ var API = 'https://script.google.com/macros/s/AKfycby1pCBXXBJd8LUfF3Qu2r1m4_9Fs8
 var db = { users: [], matches: [], entries: [], messages: [], feedback: [] };
 var token = sessionStorage.getItem('trk_token') || localStorage.getItem('trk_token') || '', ticket = '', resetSent = '', role = '', busy = false;
 function day(n) { return new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' }); }
+// שרת עמוס מחזיר busy, ואז שום דבר לא נשמר ואפשר לנסות שוב בבטחה
+function post(body, tries) {
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      if (!r.busy || (tries || 0) >= 2) return r;
+      say('השרת עמוס, מנסים שוב...');
+      return new Promise(function (done) { setTimeout(done, 3000); }).then(function () { return post(body, (tries || 0) + 1); });
+    });
+}
 function act(action, data, ok, after) {
   if (busy) return;
   busy = true; say('רגע...');
   var body = Object.assign({ trk: action, token: token }, data || {});
-  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
-    .then(function (r) { return r.json(); })
+  post(body)
     .then(function (r) {
       busy = false; document.getElementById('msg').hidden = true;
       if (!r.ok) {
@@ -782,14 +791,15 @@ function autoSave(now) {
   if (!token || !draft || !draftFor || auto.id !== draftFor || auto.sending) return;
   var json = JSON.stringify(draft), stable = json === auto.prev;
   auto.prev = json;
-  if (json === auto.last || (!stable && !now)) return;
+  if (json === auto.last || (!now && (!stable || Date.now() < (auto.wait || 0)))) return;
   var id = draftFor, data = JSON.parse(json);
   auto.sending = true; autoNote('שומר…');
   fetch(API, { method: 'POST', keepalive: !!now && json.length < 15000, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ trk: 'savePlan', token: token, userId: id, data: data }) })
     .then(function (r) { return r.json(); })
     .then(function (r) {
       auto.sending = false;
-      if (auto.id === id) auto.last = json;
+      if (r.ok && auto.id === id) auto.last = json;
+      if (!r.ok) auto.wait = Date.now() + 15000;
       if (!r.ok) return autoNote('לא נשמר: ' + (r.error === 'session' ? 'צריך להתחבר מחדש' : r.error || 'משהו לא עבד'));
       if (db) { db.plans = (db.plans || []).filter(function (p) { return p.user !== id; }).concat([{ user: id, data: data }]); }
       autoNote('✓ נשמר אוטומטית');
@@ -798,7 +808,7 @@ function autoSave(now) {
 }
 setInterval(autoSave, 2000);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') autoSave(true); });
-window.addEventListener('pagehide', function () { autoSave(true); });
+window.addEventListener('pagehide', function () { autoSave(true); if (profileFlush) profileFlush(); });
 function planOf(id) { var p = (db.plans || []).filter(function (x) { return x.user === id; })[0]; return p ? p.data : {}; }
 function sumOf(f) {
   var add = function (keys) { return keys.reduce(function (s, k) { return s + (Number(draft[k]) || 0); }, 0); };
@@ -1694,16 +1704,30 @@ function shrink(file, done) {
 }
 function avatar(src) { return el('img', { class: 'avatar', src: src, alt: 'תמונת פרופיל' }); }
 function buddyGender() { return (me.q && me.q.buddyGender) || 'גם וגם'; }
+var profileTimer = 0, profileFlush = null;
 function profileCard() {
   var p = me.profile || {}, photo = p.photo || '', box = el('div', {}), file = input('התמונה שלי', { type: 'file', accept: 'image/*' });
   var bio = input('במילה על עצמי (מי אני, מה אני אוהב)', { rows: '4', maxlength: '500' }, 'textarea');
   bio.i.value = p.bio || '';
-  function paint() { box.replaceChildren(); if (photo) box.append(avatar(photo), btn('הסרת התמונה', function () { photo = ''; file.i.value = ''; paint(); }, 'linkb')); }
-  file.i.addEventListener('change', function () { if (file.i.files[0]) shrink(file.i.files[0], function (d) { photo = d; paint(); }); });
+  function paint() { box.replaceChildren(); if (photo) box.append(avatar(photo), btn('הסרת התמונה', function () { photo = ''; file.i.value = ''; paint(); save(); }, 'linkb')); }
+  var note = el('p', { class: 'note', text: '✓ נשמר אוטומטית' }), mine = me, mineToken = token;
+  function save() {
+    clearTimeout(profileTimer); profileFlush = null;
+    if (token !== mineToken) return;
+    var data = { trk: 'saveProfile', token: token, photo: photo, bio: bio.i.value, meet: !!p.meet, gender: mine.role === 'young' ? buddyGender() : '' };
+    mine.profile = p = Object.assign({}, p, { photo: photo, bio: bio.i.value });
+    note.textContent = 'שומר…';
+    fetch(API, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { note.textContent = r.ok ? '✓ נשמר אוטומטית' : 'לא נשמר: ' + (r.error || 'נסה שוב'); if (!r.ok) profileFlush = save; })
+      .catch(function () { note.textContent = 'לא נשמר, בודקים את החיבור ומנסים שוב'; profileFlush = save; profileTimer = setTimeout(save, 10000); });
+  }
+  bio.i.addEventListener('input', function () { clearTimeout(profileTimer); profileFlush = save; note.textContent = 'שומר…'; profileTimer = setTimeout(save, 1500); });
+  file.i.addEventListener('change', function () { if (file.i.files[0]) shrink(file.i.files[0], function (d) { photo = d; paint(); save(); }); });
   paint();
   return card(el('h2', { text: 'קצת עליי' }), box, file.box, bio.box,
     el('p', { class: 'muted', text: 'התמונה והמילה על עצמך נשמרות במערכת ומוצגות לצוות ההזדמנות שלי, לצורך התאמות.' }),
-    btn('💾 שמירה', function () { act('saveProfile', { photo: photo, bio: bio.i.value, meet: !!p.meet, gender: me.role === 'young' ? buddyGender() : '' }, 'נשמר'); }, 'btn full'));
+    note);
 }
 function buddySettings() {
   var p = me.profile || {};

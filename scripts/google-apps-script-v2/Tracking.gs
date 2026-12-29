@@ -5,6 +5,8 @@
 var T_DATA = '_נתוני מערכת';
 var T_TYPES = { weekly: 'שבועי', monthly: 'חודשי', quarterly: 'רבעוני' };
 var T_SESSION = 21600; // 6 שעות
+// קוד פתיחת "התוכנית שלי". לא נשמר בקוד (המאגר ציבורי): הגדרות הפרויקט > מאפייני סקריפט > PLAN_CODE
+var T_PLAN_CODE = PropertiesService.getScriptProperties().getProperty('PLAN_CODE') || '';
 
 function trkBody_(e) {
   if (!e || !e.postData) return null;
@@ -15,8 +17,9 @@ function trkBody_(e) {
 }
 
 function trk_(b) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  // קריאה בלבד לא צריכה נעילה, כך שבקשה תקועה לא עוצרת כניסה וטעינה
+  var lock = b.trk === 'state' ? null : LockService.getScriptLock();
+  if (lock && !lock.tryLock(20000)) return { ok: false, busy: true, error: 'השרת עמוס כרגע, מנסים שוב' };
   var mails = [], out;
   try {
     out = tRoute_(b, mails);
@@ -25,9 +28,9 @@ function trk_(b) {
     if (!err.user) Logger.log(err.stack || err);
     out = { ok: false, error: err.user ? err.message : 'שגיאה במערכת, נסה שוב' };
   } finally {
-    lock.releaseLock();
+    if (lock) lock.releaseLock();
   }
-  mails.forEach(function (m) { try { MailApp.sendEmail(m); } catch (err) { Logger.log(err); } });
+  mails.forEach(function (m) { try { MailApp.sendEmail(rtlMail_(m)); } catch (err) { Logger.log(err); if (m.must) out = { ok: false, error: 'המייל לא נשלח. העתק את התשובות ונסה שוב.' }; } });
   return out;
 }
 
@@ -40,20 +43,25 @@ function tRoute_(b, mails) {
   if (a === 'forgot') return tForgot_(b, mails);
   if (a === 'reset') return tReset_(b);
 
-  var who = b.token && CacheService.getScriptCache().get('s:' + tHash_(String(b.token), 'session'));
+  var who = b.token && tWho_(String(b.token));
   if (!who) tFail_('session');
   var db = tLoad_(), admin = who === 'admin', me = admin ? null : tFind_(db.users, who);
   if (!admin && !me) tFail_('session');
   if (a === 'logout') {
-    CacheService.getScriptCache().remove('s:' + tHash_(String(b.token), 'session'));
+    tForget_(String(b.token));
     return { ok: true };
   }
 
-  if (a === 'saveQ') tSaveQ_(admin ? tFind_(db.users, b.userId) : me, b.q);
+  if (a === 'savePlan') tSavePlan_(db, admin ? tFind_(db.users, b.userId) : me, b.data, admin);
+  else if (a === 'unlockPlan' && me) tUnlockPlan_(me, b.code);
+  else if (a === 'mailPlan' && me) tMailPlan_(me, b.body, mails, b.ai === true);
+  else if (a === 'saveQ') tSaveQ_(admin ? tFind_(db.users, b.userId) : me, b.q);
+  else if (a === 'saveProfile' && me) tSaveProfile_(me, b);
+  else if (a === 'likePerson' && me) tLike_(db, me, b);
   else if (a === 'entry' && me) tEntry_(db, me, b, mails);
   else if (a === 'rate' && me) tRate_(db, me, b);
   else if (a === 'feedback' && me) {
-    if (!T_TYPES[b.type]) tFail_('נתון לא תקין');
+    if (b.type !== 'general' && !T_TYPES[b.type]) tFail_('נתון לא תקין');
     var mine = db.feedback.filter(function (f) { return f.user === me.id && f.date === tDay_(); });
     if (mine.length >= 5) tFail_('שלחת מספיק משובים להיום');
     tSave_({ kind: 'feedback', id: tId_(), user: me.id, type: b.type, rate: tNum_(b.rate, 1, 5), text: cut_(b.text, 600), date: tDay_() });
@@ -106,6 +114,7 @@ function tReset_(b) {
   u.pass = tHash_(pass, u.salt);
   tSave_(u);
   cache.remove('r:' + email);
+  tForgetAll_(u.id);
   return tSession_(u.id);
 }
 function tAdminLogin_(b, mails) {
@@ -130,9 +139,32 @@ function tAdminCode_(b) {
   cache.remove(key);
   return tSession_('admin');
 }
+/* מנהל: 6 שעות בלבד. משתמש: נשאר מחובר 30 יום מהכניסה האחרונה, או עד שמתנתק */
+var T_STAY = 30 * 864e5;
+function tKey_(token) { return 's:' + tHash_(token, 'session'); }
+function tKeep_(token, who) {
+  if (who === 'admin') return CacheService.getScriptCache().put(tKey_(token), who, T_SESSION);
+  var props = PropertiesService.getScriptProperties(), all = props.getProperties();
+  Object.keys(all).forEach(function (k) { if (k.indexOf('s:') === 0 && Number(all[k].split('|')[1]) < Date.now()) props.deleteProperty(k); });
+  props.setProperty(tKey_(token), who + '|' + (Date.now() + T_STAY));
+}
+function tWho_(token) {
+  var key = tKey_(token), admin = CacheService.getScriptCache().get(key);
+  if (admin) return admin;
+  var props = PropertiesService.getScriptProperties(), saved = String(props.getProperty(key) || '').split('|'), left = Number(saved[1]) - Date.now();
+  if (!(left > 0)) return '';
+  if (left < T_STAY - 864e5) props.setProperty(key, saved[0] + '|' + (Date.now() + T_STAY));
+  return saved[0];
+}
+function tForget_(token) { CacheService.getScriptCache().remove(tKey_(token)); PropertiesService.getScriptProperties().deleteProperty(tKey_(token)); }
+/* החלפת סיסמה מנתקת את כל המכשירים */
+function tForgetAll_(id) {
+  var props = PropertiesService.getScriptProperties(), all = props.getProperties();
+  Object.keys(all).forEach(function (k) { if (k.indexOf('s:') === 0 && all[k].split('|')[0] === id) props.deleteProperty(k); });
+}
 function tSession_(who) {
   var token = Utilities.getUuid() + Utilities.getUuid();
-  CacheService.getScriptCache().put('s:' + tHash_(token, 'session'), who, T_SESSION);
+  tKeep_(token, who);
   var out = tView_(who);
   out.token = token;
   return out;
@@ -166,6 +198,101 @@ function tSaveQ_(u, q) {
   tSave_(u);
   tSheets_();
 }
+function tSavePlan_(db, u, data, admin) {
+  if (!u || u.role !== 'young' || u.status !== 'active' || !u.premium || !data || typeof data !== 'object') tFail_('אין הרשאה');
+  var old = db.plans.filter(function (p) { return p.user === u.id; })[0];
+  var kept = old ? JSON.parse(JSON.stringify(old.data)) : {};
+  var text = function (x) { return cut_(x, 1500); };
+  Object.keys(data).slice(0, 250).forEach(function (k) {
+    if (!/^[A-Za-z_]{2,30}$/.test(k) || (admin && k.indexOf('p_') === 0)) return;
+    var v = data[k];
+    if (k === 'wheel_log') kept[k] = [].concat(v).slice(-12).map(function (w) {
+      var scores = {};
+      Object.keys((w && w.scores) || {}).slice(0, 10).forEach(function (a) { scores[cut_(a, 30)] = tNum_(w.scores[a], 0, 10); });
+      return { date: cut_(w && w.date, 10), scores: scores };
+    });
+    else if (/_tasks$/.test(k)) kept[k] = [].concat(v).slice(0, 30).map(function (r) { return { text: cut_(r && r.text, 200), date: cut_(r && r.date, 10), done: !!(r && r.done) }; });
+    else kept[k] = Array.isArray(v) ? v.slice(0, 40).map(text) : text(v);
+  });
+  if (JSON.stringify(kept).length > 45000) tFail_('התוכנית ארוכה מדי, קצר חלק מהטקסטים');
+  tSave_({ kind: 'plan', id: u.id, user: u.id, data: kept, updated: tDay_() });
+}
+function tUnlockPlan_(me, code) {
+  if (me.role !== 'young' || me.status !== 'active') tFail_('אפשר אחרי אישור ההרשמה');
+  var cache = CacheService.getScriptCache(), key = 'p:' + me.id, tries = Number(cache.get(key)) || 0;
+  if (tries >= 5) tFail_('יותר מדי ניסיונות, נסה שוב בעוד רבע שעה');
+  if (!T_PLAN_CODE || String(code || '').trim() !== T_PLAN_CODE) { cache.put(key, String(tries + 1), 900); tFail_('קוד שגוי'); }
+  me.premium = true;
+  tSave_(me);
+}
+function tSaveProfile_(me, b) {
+  var photo = String(b.photo || '');
+  if (photo && (photo.length > 20000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(photo))) tFail_('התמונה לא תקינה');
+  var likes = (me.profile && me.profile.likes) || [];
+  me.profile = { photo: photo, bio: cut_(b.bio, 500), meet: b.meet === true, likes: likes };
+  if (me.role === 'young' && me.q && ['בן', 'בת', 'גם וגם'].indexOf(b.gender) > -1) me.q.buddyGender = b.gender;
+  tSave_(me);
+}
+/* הצעות לחבר מחויבות: רק צעירים מאושרים, מגיל 18, ששניהם סימנו שהם מעוניינים. כולל טלפון (לפי ההסכמה בסימון), בלי מייל */
+function tOpen_(u) {
+  return !!(u && u.role === 'young' && u.status === 'active' && !u.demo && u.profile && u.profile.meet && u.q && Number(u.q.age) >= 18);
+}
+function tFits_(pref, gender) { return !pref || pref === 'גם וגם' || (pref === 'בן') === (gender === 'זכר'); }
+function tScore_(a, b) {
+  if (!tFits_(a.buddyGender, b.gender) || !tFits_(b.buddyGender, a.gender)) return null;
+  var list = function (v) { return [].concat(v || []); }, pts = 20, why = [];
+  var theirs = list(b.buddyFields), text = String(b.fields || '');
+  var common = list(a.buddyFields).filter(function (x) { return x !== 'בתחום שלי' && (theirs.indexOf(x) > -1 || text.indexOf(x) > -1); });
+  if (common.length) { pts += 40; why.push('תחום משותף: ' + common.join(', ')); }
+  if (a.area && String(a.area).trim() === String(b.area || '').trim()) { pts += 20; why.push('אותו אזור'); }
+  if (Math.abs(Number(a.age) - Number(b.age)) <= 3) { pts += 10; why.push('גיל קרוב'); }
+  if (a.format === b.format || a.format === 'גם וגם' || b.format === 'גם וגם') { pts += 10; why.push('אופן מפגש'); }
+  return { pts: pts, why: why.join(' · ') };
+}
+function tSuggest_(users, me) {
+  if (!tOpen_(me)) return [];
+  return users.filter(function (u) { return u.id !== me.id && tOpen_(u); }).map(function (u) {
+    var s = tScore_(me.q, u.q);
+    return s && { id: u.id, name: String(u.name).split(' ')[0], phone: u.q.phone || '', photo: u.profile.photo, bio: u.profile.bio, pts: s.pts, why: s.why, liked: (me.profile.likes || []).indexOf(u.id) > -1 };
+  }).filter(Boolean).sort(function (x, y) { return y.pts - x.pts; }).slice(0, 5);
+}
+/* אנשים שדומים לי: מאותו מאגר שסימנו, בלי סינון מין, ובלי מי שכבר בהצעות */
+function tSimilar_(users, me, skip) {
+  if (!tOpen_(me)) return [];
+  var list = function (v) { return [].concat(v || []); };
+  return users.filter(function (u) { return u.id !== me.id && tOpen_(u) && skip.indexOf(u.id) < 0 && tFits_(me.q.buddyGender, u.q.gender) && tFits_(u.q.buddyGender, me.q.gender); }).map(function (u) {
+    var a = me.q, b = u.q, n = 0, why = [], theirs = list(b.fields);
+    var common = list(a.fields).filter(function (x) { return theirs.indexOf(x) > -1; });
+    if (common.length) { n += 3; why.push('תחום משותף: ' + common.join(', ')); }
+    if (a.area && String(a.area).trim() === String(b.area || '').trim()) { n += 2; why.push('אותו אזור'); }
+    if (Math.abs(Number(a.age) - Number(b.age)) <= 3) { n += 1; why.push('גיל קרוב'); }
+    return { n: n, id: u.id, name: String(u.name).split(' ')[0], phone: b.phone || '', photo: u.profile.photo, bio: u.profile.bio, why: why.join(' · ') || 'מהקהילה' };
+  }).sort(function (x, y) { return y.n - x.n; }).slice(0, 8);
+}
+/* מאגר להתייעצות: רק מי שסימן בשאלון שמסכים, ורק למי שיש לו את התוכנית */
+function tAdvisors_(users, me) {
+  if (!me || me.status !== 'active' || !me.premium) return [];
+  return users.filter(function (u) { return u.id !== me.id && u.status === 'active' && !u.demo && u.q && u.q.help === 'כן' && Number(u.q.age) >= 18; }).map(function (u) {
+    var q = u.q, topics = [].concat(q.helpTopics || []).concat(q.helpTopics_other || []).filter(Boolean);
+    var info = [u.role === 'mentor' ? 'מנטור' : q.education, q.study, u.role === 'mentor' ? '' : q.fields].filter(Boolean).join(' · ');
+    return { name: String(u.name).split(' ')[0], phone: q.phone || '', topics: topics, info: info };
+  }).slice(0, 100);
+}
+function tLike_(db, me, b) {
+  var other = tFind_(db.users, b.id);
+  if (!tOpen_(me) || !tOpen_(other) || other.id === me.id) tFail_('אין הרשאה');
+  var likes = (me.profile.likes || []).filter(function (id) { return id !== other.id; });
+  if (b.on === true) likes.push(other.id);
+  me.profile.likes = likes.slice(-20);
+  tSave_(me);
+}
+function tMailPlan_(me, body, mails, ai) {
+  if (!me.premium) tFail_('התוכנית נעולה');
+  if (me.status !== 'active' || me.demo) tFail_('אפשר לשלוח אחרי אישור ההרשמה');
+  if (!quota_('PLANMAIL_' + me.id, 5)) tFail_('אפשר לשלוח עד 5 פעמים ביום');
+  if (!quota_('TRACKMAIL', 70)) tFail_('לא הצלחנו לשלוח היום, נסה מחר');
+  mails.push({ must: true, to: me.email, name: 'ההזדמנות שלי', subject: ai ? 'הסוכן האישי שלי: הוראות ופרומפט ל-AI' : 'התוכנית שלי', body: cut_(body, 60000) });
+}
 function tEntry_(db, me, b, mails) {
   if (me.role !== 'young' || !T_TYPES[b.type]) tFail_('אין הרשאה');
   var d = b.data || {}, data = { scores: {} };
@@ -174,11 +301,13 @@ function tEntry_(db, me, b, mails) {
     if (!data[k]) tFail_('יש למלא את כל השאלות');
   });
   Object.keys(d.scores || {}).slice(0, 10).forEach(function (k) { data.scores[cut_(k, 30)] = tNum_(d.scores[k], 1, 10); });
-  data.together = d.together === true;
-  if (d.withWhom) data.withWhom = { name: cut_(d.withWhom.name, 60), email: cut_(d.withWhom.email, 100) };
+  var kept = { together: d.together === true };
+  if (d.withWhom) kept.withWhom = { name: cut_(d.withWhom.name, 60), email: cut_(d.withWhom.email, 100) };
+  if (me.status !== 'active') tFail_('אפשר לשלוח אחרי אישור ההרשמה');
+  if (!me.demo && !quota_('TRACKMAIL', 70)) tFail_('לא הצלחנו לשלוח היום. העתק את התשובות ונסה מחר.');
   var day = tDay_();
-  tSave_({ kind: 'entry', id: me.id + '|' + b.type + '|' + day, user: me.id, type: b.type, date: day, data: data });
-  if (data.together && b.type !== 'weekly') {
+  tSave_({ kind: 'entry', id: me.id + '|' + b.type + '|' + day, user: me.id, type: b.type, date: day, data: kept });
+  if (kept.together && b.type !== 'weekly') {
     var want = b.type === 'monthly' ? 'buddy' : 'mentor';
     db.matches.forEach(function (m) {
       if (m.ended || m.type !== want || (m.a !== me.id && m.b !== me.id)) return;
@@ -187,13 +316,29 @@ function tEntry_(db, me, b, mails) {
     });
   }
   // מייל רק למשתמש שאושר, לכתובת שלו בלבד
-  if (me.status !== 'active' || me.demo || !quota_('TRACKMAIL', 40)) return;
+  if (me.demo) return;
   var days = { weekly: 7, monthly: 30, quarterly: 90 }[b.type];
   var next = Utilities.formatDate(new Date(Date.now() + days * 864e5), TZ, 'yyyyMMdd');
   var lines = ['איך הרגשתי: ' + data.feel, 'במה התמקדתי: ' + data.did, 'במה אתמקד: ' + data.next, 'איך אמדוד: ' + data.measure];
-  Object.keys(data.scores).forEach(function (k) { lines.push(k + ': ' + data.scores[k] + '/10'); });
-  lines.push('', 'לקבוע ביומן את הפעם הבאה:', 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('מעקב ' + T_TYPES[b.type]) + '&dates=' + next + '/' + next);
-  mails.push({ to: me.email, name: 'ההזדמנות שלי', subject: 'המעקב ה' + T_TYPES[b.type] + ' שלך', body: lines.join('\n') });
+  var scores = Object.keys(data.scores).map(function (k) { return k + ': ' + data.scores[k] + '/10'; });
+  if (scores.length) lines.push(scores.join('\n'));
+  var when = { weekly: 'השבועי של שבוע הבא', monthly: 'החודשי של החודש הבא', quarterly: 'הרבעוני של הרבעון הבא' }[b.type];
+  var link = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('סיכום ' + T_TYPES[b.type]) + '&dates=' + next + 'T180000/' + next + 'T183000&ctz=' + TZ;
+  var ask = 'לקביעת תאריך ושעה לסיכום ' + when;
+  var text = lines.join('\n\n');
+  mails.push({ must: true, to: me.email, name: 'ההזדמנות שלי', subject: 'המעקב ה' + T_TYPES[b.type] + ' שלך', body: text + '\n\n' + ask + ':\n' + link,
+    htmlBody: rtlHtml_(text, '<p><b>' + ask + '</b><br><a href="' + link.replace(/&/g, '&amp;') + '">לחצו כאן לקביעה ביומן גוגל</a></p>') });
+}
+/* כל המיילים נשלחים מימין לשמאל, עם שמירה על ירידות שורה */
+function rtlHtml_(text, extra) {
+  var safe = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    .replace(/https?:\/\/[^\s]+/g, function (u) { return '<a dir="ltr" href="' + u + '">' + u + '</a>'; })
+    .replace(/\n/g, '<br>');
+  return '<div dir="rtl" style="direction:rtl;text-align:right;font-family:Arial,sans-serif;font-size:15px;line-height:1.7">' + safe + (extra || '') + '</div>';
+}
+function rtlMail_(m) {
+  if (!m.htmlBody) m.htmlBody = rtlHtml_(m.body);
+  return m;
 }
 function tRate_(db, me, b) {
   var m = tFind_(db.matches, b.matchId);
@@ -207,12 +352,18 @@ function tRate_(db, me, b) {
 /* ───── ניהול ───── */
 function tAdmin_(db, a, b) {
   if (a === 'state') return;
-  if (a === 'approve') {
+  if (a === 'setPremium') {
+    var p = tFind_(db.users, b.id);
+    if (!p || p.role !== 'young' || p.status !== 'active') tFail_('אפשר לפתוח תוכנית רק לצעיר מאושר');
+    p.premium = b.premium === true;
+    tSave_(p);
+  } else if (a === 'approve') {
     var u = tFind_(db.users, b.id);
     if (!u || u.status === 'active') return;
     u.status = 'active';
+    u.premium = u.role === 'young' && b.premium === true;
     tSave_(u);
-    if (!u.demo && quota_('TRACKMAIL', 40)) MailApp.sendEmail({ to: u.email, name: 'ההזדמנות שלי', subject: 'ההרשמה שלך אושרה 🎉', body: 'אפשר להתחבר: https://hahizdamnut-shelly.com/tracking.html\nאחרי ההתחברות נפתחים כל השלבים הנעולים במדריך.' });
+    if (!u.demo && quota_('TRACKMAIL', 40)) MailApp.sendEmail(rtlMail_({ to: u.email, name: 'ההזדמנות שלי', subject: 'ההרשמה שלך אושרה 🎉', body: 'אפשר להתחבר: https://hahizdamnut-shelly.com/tracking.html\nאחרי ההתחברות נפתחים כל השלבים הנעולים במדריך.' }));
     if (u.role === 'young' && !u.demo) add_('members', [now_(), u.name, (u.q && u.q.phone) || '', u.email, 'פעיל']);
   } else if (a === 'connect') {
     var young = tFind_(db.users, b.a), other = tFind_(db.users, b.b);
@@ -230,22 +381,20 @@ function tAdmin_(db, a, b) {
   } else if (a === 'message') {
     if (!tFind_(db.users, b.to) || !cut_(b.text, 600)) tFail_('ההודעה ריקה');
     tSave_({ kind: 'message', id: tId_(), to: b.to, text: cut_(b.text, 600), date: tDay_() });
-  } else if (a === 'resetPass') {
-    var target = tFind_(db.users, b.id), phone = String((target && target.q && target.q.phone) || '').replace(/\D/g, '');
-    if (phone.length < 9) tFail_('אין למשתמש טלפון בשאלון');
-    target.salt = Utilities.getUuid();
-    target.pass = tHash_(phone, target.salt);
-    tSave_(target);
-    return;
   } else tFail_('פעולה לא מוכרת');
   tSheets_();
 }
 
 /* ───── מה כל אחד רואה ───── */
 function tView_(who) {
-  var db = tLoad_(), strip = function (u) { var c = JSON.parse(JSON.stringify(u)); delete c.pass; delete c.salt; delete c.kind; return c; };
+  var db = tLoad_();
+  // גם רשומות ישנות יוצאות בלי טקסט וציונים
+  db.entries.forEach(function (e) { e.data = { together: !!(e.data && e.data.together) }; });
+  var strip = function (u) { var c = JSON.parse(JSON.stringify(u)); delete c.pass; delete c.salt; delete c.kind; return c; };
   if (who === 'admin') {
     db.users = db.users.map(strip);
+    // שדות p_ (מספרים כלכליים ו"מי אני") לא יוצאים למסך הניהול
+    db.plans.forEach(function (p) { Object.keys(p.data).forEach(function (k) { if (k.indexOf('p_') === 0) delete p.data[k]; }); });
     return { ok: true, admin: true, db: db };
   }
   var me = tFind_(db.users, who);
@@ -256,6 +405,9 @@ function tView_(who) {
     ok: true,
     meId: who,
     db: {
+      suggestions: tSuggest_(db.users, me),
+      advisors: tAdvisors_(db.users, me),
+      similar: tSimilar_(db.users, me, tSuggest_(db.users, me).map(function (x) { return x.id; })),
       users: [strip(me)].concat(db.users.filter(function (u) { return partners[u.id]; }).map(function (u) {
         return { id: u.id, role: u.role, name: u.name, email: u.email, q: { phone: u.q && u.q.phone } };
       })),
@@ -264,6 +416,7 @@ function tView_(who) {
       entries: db.entries.filter(function (e) { return e.user === who; }),
       messages: db.messages.filter(function (m) { return m.to === who; }),
       feedback: [],
+      plans: me.premium ? db.plans.filter(function (p) { return p.user === who; }) : [],
     },
   };
 }
@@ -279,8 +432,8 @@ function tTab_() {
   return sheet;
 }
 function tLoad_() {
-  var db = { users: [], matches: [], entries: [], messages: [], feedback: [] };
-  var list = { user: db.users, match: db.matches, entry: db.entries, message: db.messages, feedback: db.feedback };
+  var db = { users: [], matches: [], entries: [], messages: [], feedback: [], plans: [] };
+  var list = { plan: db.plans, user: db.users, match: db.matches, entry: db.entries, message: db.messages, feedback: db.feedback };
   tTab_().getDataRange().getValues().slice(1).forEach(function (r) {
     if (list[r[0]]) list[r[0]].push(JSON.parse(r[2]));
   });
