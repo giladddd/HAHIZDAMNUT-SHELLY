@@ -79,7 +79,7 @@ function handle_(e) {
       }
       // שולחים אחרי השמירה: כישלון במייל לא מאבד את הליד
       mails.forEach(function (m) {
-        try { MailApp.sendEmail(m); } catch (err) { Logger.log(err); }
+        try { MailApp.sendEmail(rtlMail_(m)); } catch (err) { Logger.log(err); }
       });
     }
   } catch (err) {

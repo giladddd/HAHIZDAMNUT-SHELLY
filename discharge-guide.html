@@ -432,7 +432,7 @@ var STEPS = [
   {id:5, cat:'כסף', emoji:'💳', title:'כרטיסי אשראי — הטבות, הנחות וטיולים בחו"ל',
    desc:'הכרטיס הנכון חוסך לך כסף בקניות, בחו"ל ובטיול הגדול.',
    calc:'card',
-   links:[{text:'כרטיס בהצדעה', url:'https://www.max.co.il/cards/behatsdaa'},{text:'מקס I NEED IT', url:'https://www.max.co.il/cards/i-need-it-executive'}]},
+   links:[{text:'כרטיס בהצדעה', url:'https://www.max.co.il/cards/behatsdaa'},{text:'מקס I NEED IT', url:'https://www.max.co.il/cards/i-need-it-executive'}, {text:'מקס מוצ׳ילר (חשבון מט״ח לחו״ל)', url:'https://www.max.co.il/travel'}, {text:'פספורטכארד (ביטוח נסיעות)', url:'https://www.passportcard.co.il/'}]},
 
   {id:6, cat:'כסף', emoji:'🏛️', title:'סדר בפנסיה, ביטוחים, השתלמות ופיננסים',
    desc:'<strong>💎 הדבר הזה שווה זהב.</strong> שתי בדיקות חינמיות: הר הכסף (דמי ניהול וכספים שנשכחו) והר הביטוח (כפל ביטוחים).',
@@ -543,12 +543,13 @@ function buildCalc(id) {
   var h = 'font-weight:900;font-size:.92rem;color:#0F172A;margin:14px 0 6px';
   var a = function(url, t) { return '<a href="' + url + '" target="_blank" rel="noopener" style="color:#1A56A0;font-weight:800">' + t + '</a>'; };
   return cShell('💰 כמה אתה שווה היום?', 'קודם מכניסים את הנתונים. את ההדמיה לפנסיה נעשה בסוף.',
-    '<div style="' + g + ';grid-template-columns:1fr 1fr 1fr">' + cField(id, '', 'c', 'עו"ש (₪)', 0, 1000) + cField(id, '', 's', 'חסכונות (₪)', 0, 1000) + cField(id, '', 'v', 'השקעות אחרות (₪)', 0, 1000) + '</div>' +
+    '<div style="' + g + ';grid-template-columns:1fr 1fr 1fr">' + cField(id, '', 'c', 'עו"ש (₪)', 0, 1000) + cField(id, '', 's', 'חסכונות (₪)', 0, 1000) + cField(id, '', 'v', 'קרן חירום (₪)', 0, 1000) + '</div>' +
     '<div style="' + h + '">🏦 קופת גמל להשקעה</div>' +
     cField(id, '', 'gemel', 'סכום (₪)', 0, 1000) +
     '<div style="' + g + ';margin:6px 14px 0 0;font-size:.9em">' + cField(id, '', 'feeg', 'דמי ניהול מהצבירה (%)', 0.8, 0.1) + cField(id, '', 'gdep', 'דמי ניהול מהפקדה (%)', 0, 0.5) + '</div>' +
     '<div style="' + h + '">📈 תיק מסחר עצמאי</div>' +
-    '<div style="' + g + '">' + cField(id, '', 'self', 'סכום (₪)', 0, 1000) + cField(id, '', 'feehi', 'דמי ניהול (%)', 1, 0.1) +
+    '<div style="max-width:260px;margin-bottom:8px">' + cSel(id, 'hasself', 'יש לך תיק מסחר עצמאי?', [['0', 'אין לי'], ['1', 'יש לי']], '0') + '</div>' +
+    '<div id="calc-selfbox-' + id + '" style="' + g + '">' + cField(id, '', 'self', 'סכום (₪)', 0, 1000) + cField(id, '', 'feehi', 'דמי ניהול (%)', 1, 0.1) +
       cField(id, '', 'buyhi', 'קנייה/מכירה (₪)', 40, 5) + cField(id, '', 'fxhi', 'המרת מט"ח (%)', 0.5, 0.1) + '</div>' +
     '<div style="font-size:.9rem;margin-top:14px">' + a('https://www.mygamel.net/', 'MyGamel.net') + ' — השוואת פיננסים · ' + a('https://www.ibi.co.il/', 'IBI') + ' — מסחר עצמאי</div>' +
     '<div id="calc-save-' + id + '" style="margin-top:12px"></div>', id);
@@ -563,17 +564,22 @@ function calcFV(init, monthly, rate, years) {
 }
 
 function calcRun(id) {
+  var sel = document.getElementById('calc-hasself-' + id), chosen;
+  try { chosen = JSON.parse(localStorage.getItem('hahizd_calcin') || '{}')['calc-hasself-' + id]; } catch (e) {}
+  if (chosen === undefined && cVal(id, 'self') > 0) sel.value = '1';
+  var has = sel.value === '1', self = has ? cVal(id, 'self') : 0;
+  document.getElementById('calc-selfbox-' + id).style.display = has ? 'grid' : 'none';
   var init = cVal(1, 'grant') + cVal(1, 'dep') + cVal(2, 'kid') + cVal(id, 'c') + cVal(id, 's') + cVal(id, 'v');
   savSet('worth', init);
-  cOut(id, cTotal('כולל מענק, פיקדון וחיסכון לכל ילד', init + cVal(id, 'gemel') + cVal(id, 'self')));
-  var bal = cVal(id, 'gemel') + cVal(id, 'self'), monthly = cGet('calc-monthly-18', 0) + cGet('calc-mgemel-18', 0), rate = cGet('calc-rate-18', 7), years = lifeYears();
-  var fee = bal ? (cVal(id, 'gemel') * cVal(id, 'feeg') + cVal(id, 'self') * cVal(id, 'feehi')) / bal : (cVal(id, 'feeg') + cVal(id, 'feehi')) / 2;
+  cOut(id, cTotal('כולל מענק, פיקדון וחיסכון לכל ילד', init + cVal(id, 'gemel') + self));
+  var bal = cVal(id, 'gemel') + self, monthly = cGet('calc-monthly-18', 0) + cGet('calc-mgemel-18', 0), rate = cGet('calc-rate-18', 7), years = lifeYears();
+  var fee = bal ? (cVal(id, 'gemel') * cVal(id, 'feeg') + self * cVal(id, 'feehi')) / bal : has ? (cVal(id, 'feeg') + cVal(id, 'feehi')) / 2 : cVal(id, 'feeg');
   var mgmt = Math.max(0, calcFV(bal, monthly, Math.max(0, rate - 0.3), years) - calcFV(bal, monthly, Math.max(0, rate - fee), years));
   mgmt += calcFV(0, cGet('calc-mgemel-18', 0) * cVal(id, 'gdep') / 100, rate, years);
-  var trade = Math.max(0, cVal(id, 'buyhi') - 5) * 12 * years;
-  var fxs = monthly * Math.max(0, cVal(id, 'fxhi') - 0.1) / 100 * 12 * years;
+  var trade = !has ? 0 : Math.max(0, cVal(id, 'buyhi') - 5) * 12 * years;
+  var fxs = !has ? 0 : monthly * Math.max(0, cVal(id, 'fxhi') - 0.1) / 100 * 12 * years;
   savSet('track', mgmt + trade + fxs);
-  var gift = !cVal(id, 'gemel') || !cVal(id, 'self');
+  var gift = !cVal(id, 'gemel') || !self;
   savSet('gift', gift ? 400 : 0);
   document.getElementById('calc-save-' + id).innerHTML = cBox('💸 כמה תחסוך אם תעבור',
       cRow('דמי ניהול', cFmt(mgmt)) + cRow('עמלות קנייה ומכירה', cFmt(trade)) + cRow('עמלות המרת מט"ח', cFmt(fxs)) + cRow('סך הכל עד הפנסיה', cFmt(mgmt + trade + fxs), true)) +
@@ -736,14 +742,23 @@ function feeRun(id) {
   cOut(id, unknown ? cBox('⚠️ כפל ביטוחים — יכול להיות לך עד', cRow('בחודש', '₪200') + cRow('בכל החיים (' + yrs + ' שנים)', cFmt(2400 * yrs), true)) : '');
 }
 
+// שאלת כן/לא על ליווי חינם, ואם עוד לא עשו מופיע קישור
+function freeHelp(id, key, question, url, linkText) {
+  return '<div style="max-width:340px;margin-bottom:8px">' + cSel(id, key, question, [['0', 'לא'], ['1', 'כן']], '0') + '</div>' +
+    '<div id="calc-' + key + 'link-' + id + '" style="margin-bottom:12px"><a href="' + url + '" target="_blank" rel="noopener" style="color:#1A56A0;font-weight:800;font-size:.9rem">' + linkText + ' ←</a></div>';
+}
+function freeHelpRun(id, key) { document.getElementById('calc-' + key + 'link-' + id).style.display = cVal(id, key) === 1 ? 'none' : ''; }
+
 // שלב 10 — לימודים ומלגות
 function buildStudyCalc(id) {
-  return '<div id="calc-wrap-' + id + '">' + cShell('🎓 כמה אפשר לקבל?', 'הזז את המד.',
+  return '<div id="calc-wrap-' + id + '">' + cShell('🎓 כמה אפשר לקבל?', '',
+    freeHelp(id, 'studyhelp', 'עשית הכוונה ללימודים, כולל התאמת מלגות בחינם?', 'https://hesegim.org.il/haskala/', 'להכוונה והתאמת מלגות בחינם ב״הישגים״') +
     cRange(id, 'schol', 'מלגה בחודש', 1000, 5000, 250, 3500), id) + '</div>';
 }
 function studyRun(id) {
   var s = cVal(id, 'schol'), yes = cVal(id, 'study') === 1;
   cRV(id, 'schol', cFmt(s));
+  freeHelpRun(id, 'studyhelp');
   document.getElementById('calc-wrap-' + id).style.display = yes ? '' : 'none';
   savSet('study', yes ? s * 30 : 0);
   cOut(id, cTotal('ב-3 שנות לימוד', s * 30) + '<div style="font-size:.74rem;color:#64748B;margin-top:4px">לפי 10 חודשי לימוד בשנה.</div>');
@@ -751,12 +766,14 @@ function studyRun(id) {
 // שלב 12 — עבודה
 function buildSalaryCalc(id) {
   return '<div id="calc-wrap-' + id + '">' + cShell('💼 כמה שווה לבחור נכון?', '',
+    freeHelp(id, 'jobhelp', 'עשית ייעוץ תעסוקתי, כולל התאמת עבודה אישית בחינם?', 'https://taasuka.org/workers-info/employment-programs/', 'לייעוץ והתאמת עבודה בחינם ב״ידיד נפש״') +
     '<div style="max-width:260px">' + cField(id, '', 'base', 'המשכורת שלי היום (או ממוצעת)', 7500, 500) + '</div>' +
     '<div style="margin-top:10px">' + cRange(id, 'better', 'בעבודה שתקדם אותי', 8000, 16000, 500, 12000) + '</div>' +
     '<div style="margin-top:10px">' + cRange(id, 'jyrs', 'כמה זמן אעבוד בה', 1, 5, 1, 3) + '</div>', id) + '</div>';
 }
 function salaryRun(id) {
   var base = cVal(id, 'base'), better = cVal(id, 'better'), y = cVal(id, 'jyrs'), gap = base ? Math.max(0, better - base) : 0, yes = cVal(id, 'work') === 1;
+  freeHelpRun(id, 'jobhelp');
   cRV(id, 'better', cFmt(better)); cRV(id, 'jyrs', y + (y === 1 ? ' שנה' : ' שנים'));
   document.getElementById('calc-wrap-' + id).style.display = yes ? '' : 'none';
   savSet('salary', yes ? gap * 12 * y : 0);
@@ -882,7 +899,7 @@ function renderSim() {
   if (!out) return;
   var id = 18, S = savGet(), age = cVal(id, 'age') || 21, ret = Math.min(cVal(id, 'ret') || 67, 100), years = Math.max(1, ret - age);
   var saved; try { saved = JSON.parse(localStorage.getItem(CIN_KEY) || '{}'); } catch (e) { saved = {}; }
-  var from = { pen: cGet('calc-pen-6', 0), hish: cGet('calc-hish-6', 0), gemel: cGet('calc-gemel-7', 0), self: cGet('calc-self-7', 0), cash: S.worth || 0 };
+  var from = { pen: cGet('calc-pen-6', 0), hish: cGet('calc-hish-6', 0), gemel: cGet('calc-gemel-7', 0), self: cGet('calc-hasself-7', cGet('calc-self-7', 0) > 0 ? 1 : 0) ? cGet('calc-self-7', 0) : 0, cash: S.worth || 0 };
   Object.keys(from).forEach(function(k) {
     var el = document.getElementById('calc-' + k + '-18');
     if (el && el !== document.activeElement && saved[el.id] === undefined) el.value = from[k] || '';
